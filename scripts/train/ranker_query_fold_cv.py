@@ -300,7 +300,8 @@ def summarize(pq, spec):
     return dict(status="incomplete" if missing else "complete", missing_sets=missing,
                 overall=dict(n_queries=int(len(pq)), n_structs=int(pq.sid.nunique()), mrr=float(pq.rr.mean())),
                 per_fold=folds, per_set=sets, l13_truth_lib_max=lib_exact_summary(pq, masks),
-                l13_note="記録だけ。値で列を選ばない。見える test は 400/400 が完全一致（#311）")
+                l13_note="記録だけ。値で列を選ばない。見える test は 400/400 が完全一致（#311）",
+                scope_note="fold の外なのはランカーの段だけ。段 1・2 の特徴を作るモデル（FPNet のバンク、model views）の学習の分け方は rows の作り方で決まる")
 
 
 # ---------------------------------------------------------------- compare (paired bootstrap)
@@ -353,6 +354,7 @@ def main(argv=None):
     c.add_argument("--required-sets", default=str(REQUIRED_SETS))
     c.add_argument("--v4b-json", default=str(V4B_JSON))
     c.add_argument("--label", default="")
+    c.add_argument("--allow-non-v4b-features", action="store_true", help="族ありで v4b の 160 列と違う並びを許す（記録用）")
     k = sub.add_parser("compare")
     k.add_argument("--a", required=True); k.add_argument("--b", required=True); k.add_argument("--out", required=True)
     k.add_argument("--required-sets", default=str(REQUIRED_SETS))
@@ -372,6 +374,9 @@ def main(argv=None):
     if a.only:
         only = [x.strip() for x in Path(a.only).read_text().replace("\n", ",").split(",") if x.strip()]
     X, y, ug, names, meta = load_rows(a.rows, a.family_dir, fams, only)
+    if fams and not a.allow_non_v4b_features:
+        v4b_features = json.load(open(a.v4b_json))["features"]
+        assert names == v4b_features, "feature layout differs from ranker_v4b.json features (pass the v4b --fams/--only)"
     meta = attach_folds(meta)
     pq, log, _ = run_cv(X, y, ug, names, meta, params, rounds, seeds)
     rep = summarize(pq, spec)

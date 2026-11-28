@@ -159,3 +159,32 @@ def test_load_rows_roundtrip(tmp_path):
     X2, y2, ug2, n2, meta2 = Q.load_rows([tmp_path])
     assert np.array_equal(X2, X) and np.array_equal(y2, y) and np.array_equal(ug2, ug) and n2 == names
     assert list(meta2.index) == list(meta.index)
+
+
+def test_family_columns_only_and_multishard(tmp_path):
+    X, y, ug, names, meta, _ = synth()
+    for shard in (0, 1):
+        sel = meta.index.values % 2 == shard
+        gids = meta.index.values[sel]
+        rows = np.isin(ug, gids)
+        m = meta[sel].reset_index().rename(columns={"ug": "gid"})
+        m["shard"] = shard
+        np.savez(tmp_path / f"rows_{shard}_p000.npz", X=X[rows], y=y[rows].astype(np.int8), g=ug[rows].astype(np.int32),
+                 features=np.array(names))
+        m.drop(columns=["cv_fold", "canon_key"]).to_parquet(tmp_path / f"rows_{shard}_p000_meta.parquet")
+    fam = tmp_path / "fams" / "famx"
+    fam.mkdir(parents=True)
+    gu, st, en = Q.group_bounds(ug)
+    ugs = [(gid % 2) * 10_000_000 + gid for gid in gu]
+    F = np.concatenate([np.c_[np.full(b - a, u, np.float32), np.full(b - a, -u, np.float32), np.arange(b - a, dtype=np.float32)]
+                        for u, a, b in zip(ugs, st, en)])
+    np.savez(fam / "part0.npz", names=np.array(["a", "b", "c"]), n=en - st, ug=np.array(ugs), F=F)
+    X2, y2, ug2, n2, meta2 = Q.load_rows([tmp_path], tmp_path / "fams", ["famx"], only=["famx:c", "a"])
+    assert n2 == names + ["famx__a", "famx__c"]
+    assert sorted(ug2.tolist()) == ug2.tolist()
+    assert set(np.unique(ug2)) == set(ugs)
+    for u in np.unique(ug2):
+        r = ug2 == u
+        assert (X2[r, 2] == u).all()  # 族の列 a は自分の群の値
+        assert np.array_equal(X2[r, 3], np.arange(r.sum()))
+    assert list(meta2.index) == sorted(ugs)
