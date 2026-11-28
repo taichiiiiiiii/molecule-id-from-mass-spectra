@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""baseline（taichiiiii/casmi26-ttp-baseline、#312）の Engine 1 を自前の組（FPNet + ランカー）に替えたノートを作る。
+
+    python scripts/submit/make_ttp_ownfp_lgbm_kernel.py --base <pull した casmi26-ttp-baseline.ipynb> \
+        --base-meta <その kernel-metadata.json> --ranker-sha256 <作り直した ranker_v4b.pkl の sha256>
+
+出力: kernels/casmi26-ttp-ownfp-lgbm/{notebook.ipynb, kernel-metadata.json, diff.md}
+
+変えるのは凍結パイプライン（セル 4 の FROZEN_B64 = 0.465 系の内側ノート、sha256 d1e757c2…）のセル 37 だけ:
+  14–16 行  エンジンの FP バンク fpnet_full1.pt → 自前の fpnet_final.pt（明示のパス → 無ければ glob がちょうど 1 本、sha256 固定）
+  23 行     ランカー v4b ranker_v4b.pkl → 自前で作り直した ranker_v4b.pkl（同上）
+P5 tail（外側セル 17）は同じ FROZEN の 2–38 を実行し直すので、同じ差し替えが自動で入る（FROZEN_SHA256 を共有）。
+外側の変更: セル 4 の FROZEN_B64 と FROZEN_SHA256 の 2 か所だけ。metadata は id・title・kernel_sources の 3 か所。
+--ranker-sha256 を渡さないときは 'PENDING' を埋め込み、カーネルは Engine 1 の初期化で例外を出す（push しないこと）。
+"""
+import argparse
+import base64
+import difflib
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+KDIR = ROOT / "kernels" / "casmi26-ttp-ownfp-lgbm"
+SLUG = "taichiiiii/casmi26-ttp-ownfp-lgbm"
+BASE_FROZEN_SHA = "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88"
+OWN_FPNET_SHA = "3b653e76c457885af6824b4ea2f5f0a225ca608f840259807c68f45066aee332"
+FP_KERNEL = "taichiiiii/casmi26-fpnet-full-train-s2"
+RK_KERNEL = "taichiiiii/casmi26-v4b-retrain-ownfp"
+CELL = 37
+
+OLD_BANK = """_FULL = glob.glob('/kaggle/input/**/casmi26-fpnet-full1/**/fpnet_full1.pt', recursive=True)   # v4m
+bank = fpnet.ModelBank([_FULL[0] if _FULL else os.path.join(V4MOD, 'fpnet_0.pt')], device=dev)
+print('engine FP bank:', _FULL[0] if _FULL else 'fpnet_0 (A) FALLBACK', flush=True)
+"""
+OLD_RK = "RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'))\n"
+
+
+def _own_file(var, kernel, name, sha):
+    slug = kernel.split("/")[1]
+    return (f"def _own_{var}():\n"
+            f"    import hashlib as _h\n"
+            f"    p = '/kaggle/input/notebooks/{kernel}/{name}'\n"
+            f"    route = 'explicit'\n"
+            f"    if not os.path.exists(p):\n"
+            f"        hits = glob.glob('/kaggle/input/**/{slug}/**/{name}', recursive=True)\n"
+            f"        assert len(hits) == 1, ('OWN_{var.upper()} glob', hits)\n"
+            f"        p, route = hits[0], 'glob'\n"
+            f"    s = _h.sha256(open(p, 'rb').read()).hexdigest()\n"
+            f"    assert s == '{sha}', ('OWN_{var.upper()} sha256 mismatch', p, s)\n"
+            f"    print('OWN_{var.upper()} path', p, 'route=' + route, flush=True)\n"
+            f"    print('OWN_{var.upper()} ok', s, flush=True)\n"
+            f"    return p\n")
+
+
+def new_bank():
+    return (_own_file("fpnet", FP_KERNEL, "fpnet_final.pt", OWN_FPNET_SHA)
+            + "_OWNFP = _own_fpnet()\n"
+              "bank = fpnet.ModelBank([_OWNFP], device=dev)\n"
+              "assert len(bank.models) == 1 and bank.nbits == 10226, (len(bank.models), bank.nbits)\n"
+              "print('engine FP bank:', _OWNFP, flush=True)\n")
+
+
+def new_rk(ranker_sha):
+    return (_own_file("ranker", RK_KERNEL, "ranker_v4b.pkl", ranker_sha)
+            + "RK = pickle.load(open(_own_ranker(), 'rb'))\n"
+              "assert len(RK['features']) == 160 and len(RK['boosters']) == 4, (len(RK['features']), len(RK['boosters']))\n")
+
+
+def encode_inner(inner):
+    return json.dumps(inner, ensure_ascii=True, separators=(",", ":")).encode()
+
+
+def build(base_nb, base_meta, ranker_sha):
+    cells = base_nb["cells"]
+    c4 = "".join(cells[4]["source"])
+    m = re.search(r"FROZEN_B64\s*=\s*(['\"])([A-Za-z0-9+/=]+)\1", c4)
+    raw = base64.b64decode(m.group(2))
+    assert hashlib.sha256(raw).hexdigest() == BASE_FROZEN_SHA
+    inner = json.loads(raw)
+    assert encode_inner(inner) == raw, "re-encoding the inner notebook is not byte-identical"
+    src = "".join(inner["cells"][CELL]["source"])
+    assert src.count(OLD_BANK) == 1 and src.count(OLD_RK) == 1
+    new_src = src.replace(OLD_BANK, new_bank()).replace(OLD_RK, new_rk(ranker_sha))
+    compile(new_src, "<frozen cell 37>", "exec")
+    inner["cells"][CELL]["source"] = new_src
+    new_raw = encode_inner(inner)
+    new_sha = hashlib.sha256(new_raw).hexdigest()
+    assert c4.count(BASE_FROZEN_SHA) == 1 and c4.count(m.group(2)) == 1
+    c4n = c4.replace(m.group(2), base64.b64encode(new_raw).decode()).replace(BASE_FROZEN_SHA, new_sha)
+    nb = json.loads(json.dumps(base_nb))
+    nb["cells"][4]["source"] = c4n
+    meta = dict(base_meta)
+    meta["id"] = SLUG
+    meta["title"] = "casmi26 ttp ownfp lgbm"
+    meta.pop("id_no", None)
+    ks = list(meta.get("kernel_sources") or [])
+    for k in (FP_KERNEL, RK_KERNEL):
+        if k not in ks:
+            ks.append(k)
+    meta["kernel_sources"] = ks
+    meta["is_private"] = True
+    diff = "".join(difflib.unified_diff(src.splitlines(True), new_src.splitlines(True),
+                                        "frozen/cell37 (baseline)", "frozen/cell37 (ownfp-lgbm)"))
+    return nb, meta, dict(new_frozen_sha256=new_sha, diff=diff)
+
+
+def source_bytes(nb):
+    nb2 = json.loads(json.dumps(nb))
+    for c in nb2["cells"]:
+        c["outputs"] = [] if c["cell_type"] == "code" else c.get("outputs")
+        if isinstance(c["source"], list):
+            c["source"] = "".join(c["source"])
+    return len(json.dumps(nb2).encode())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", type=Path, required=True)
+    ap.add_argument("--base-meta", type=Path, required=True)
+    ap.add_argument("--ranker-sha256", default="PENDING")
+    ap.add_argument("--out", type=Path, default=KDIR)
+    a = ap.parse_args()
+    base_nb = json.loads(a.base.read_text())
+    nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256)
+    for i, c in enumerate(nb["cells"]):
+        if c["cell_type"] == "code":
+            s = "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+            compile(s, f"<cell{i}>", "exec") if not s.lstrip().startswith(("!", "%")) else None
+    changed = [i for i, (x, y) in enumerate(zip(base_nb["cells"], nb["cells"]))
+               if "".join(x["source"]) != ("".join(y["source"]) if isinstance(y["source"], list) else y["source"])]
+    nbytes = source_bytes(nb)
+    assert nbytes < 1_000_000, nbytes
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "notebook.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1) + "\n")
+    meta["code_file"] = "notebook.ipynb"
+    (a.out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (a.out / "diff.md").write_text(
+        f"# baseline → ownfp-lgbm の差分\n\n- 外側で変わったセル: {changed}（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）\n"
+        f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
+        f"- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
+    print("wrote", a.out, "changed outer cells", changed, "frozen", info["new_frozen_sha256"], "bytes", nbytes)
+
+
+if __name__ == "__main__":
+    main()
