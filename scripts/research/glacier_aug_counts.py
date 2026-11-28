@@ -15,7 +15,8 @@
   さらに別の段として:
   5. fold-safe の split（data/ext/foldsafe/split.parquet）の hold と np（v3 で測る版 3 を作るとき = fold 0 側を外す）
 並べて出す: MSG（MassSpecGym 1.0 ∪ 1.5）の train ∪ val と重なる数（GLACIER がその構造の実測を学習で見た）、
-MSG 全行と重なる数（保守的）。照会 fold・v3 の正解のうち MSG と重なる数（論文 Table 1 の設定 2 型の漏れの道）も出す。
+MSG 全行と重なる数（保守的）。MSG の鍵は train の別名（同じ正準の鍵）まで広げて照合する。
+(P) の src 2（COCONUT にだけある）の行は生の鍵が分からないので正準の鍵だけで照合する（MSG の列はその分の下限）。照会 fold・v3 の正解のうち MSG と重なる数（論文 Table 1 の設定 2 型の漏れの道）も出す。
 
 メモリ: COCONUT CSV は 1 列、MSG tsv は inchikey と fold の 2 列を chunksize で読む。ピーク < 3 GB（/usr/bin/time -l）。
 集合の判定は pandas の isin（np.isin は使わない）。
@@ -107,8 +108,9 @@ def main() -> None:
     canon_of_raw.update({r: k for r, k in zip(st.rawkey, st.key) if isinstance(r, str)})
 
     msg = read_msg(MSG)
-    msg_tv = msg.get("train", set()) | msg.get("val", set())
-    msg_all = set().union(*msg.values())
+    # MSG の生の鍵を train の別名まで広げる（MSG の鍵の構造と同じ正準の鍵を持つ構造の生の鍵・正準の鍵も足す）
+    msg_tv = excl(msg.get("train", set()) | msg.get("val", set()))
+    msg_all = excl(set().union(*msg.values()))
 
     def p_mask(ex: set[str]) -> pd.Series:
         hit = P.key.isin(ex)
@@ -158,10 +160,24 @@ def main() -> None:
         f: dict(structures=int(len(g)), msg_train_val=msg_ov(g.inchikey14, g.key, msg_tv),
                 msg_all=msg_ov(g.inchikey14, g.key, msg_all))
         for f, g in qs.groupby("fold")}
-    fsg = fs
     res["eval_side_msg_overlap"]["foldsafe_hold_np"] = dict(
-        structures=int(len(fsg)), msg_train_val=msg_ov(fsg.inchikey14, fsg.key, msg_tv),
-        msg_all=msg_ov(fsg.inchikey14, fsg.key, msg_all))
+        structures=int(len(fs)), msg_train_val=msg_ov(fs.inchikey14, fs.key, msg_tv),
+        msg_all=msg_ov(fs.inchikey14, fs.key, msg_all))
+    # v3 の各集合の正解（truth.csv の行）: fold-safe split の fold と、MSG（別名まで広げた）との重なり
+    fs_hold = set(fs.inchikey14[fs.fold.eq("hold")]) | set(fs.key[fs.fold.eq("hold")])
+    fs_any = set(fs.inchikey14) | set(fs.key)
+    v3_rows = {}
+    for n in fc.V3_SETS + ("enveda_v1",):
+        ps = tf.get(n, [])
+        if not ps:
+            continue
+        t = pd.read_csv(ps[0], usecols=lambda c: c in ("inchikey14", "scorer_key"), dtype=str)
+        cols = [c for c in ("inchikey14", "scorer_key") if c in t.columns]
+        def row_in(S):
+            return int(t[cols].isin(S).any(axis=1).sum())
+        v3_rows[n] = dict(truth_csv=str(ps[0].relative_to(fc.ROOT)), rows=int(len(t)), in_foldsafe_split=row_in(fs_any),
+                          in_foldsafe_hold=row_in(fs_hold), msg_train_val=row_in(msg_tv), msg_all=row_in(msg_all))
+    res["v3_truth_rows"] = v3_rows
 
     def cost(n_mol: int, cond: int = CONDITIONS_PER_MOL) -> dict:
         jobs = n_mol * cond

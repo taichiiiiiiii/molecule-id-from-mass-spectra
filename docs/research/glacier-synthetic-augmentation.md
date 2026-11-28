@@ -1,6 +1,6 @@
 # 調査: GLACIER の合成スペクトルで FPNet の学習データを増やす案 — 漏れの条件と費用（#329）
 
-計画 2026-11-29 朝 項目 6（日報 Q5・C3 の続き）。**版 3（版 2 の後）の候補にするかを決める材料**で、版 2（#315、`fpnet-v2-prereg.md` で固定）には入れない。学習・生成・GPU は使っていない。ローカルの数え上げ 1 本（9 s、最大 RSS 1.25 GB）だけ。
+計画 2026-11-29 朝 項目 6（日報 Q5・C3 の続き）。**版 3（版 2 の後）の候補にするかを決める材料**で、版 2（#315、`fpnet-v2-prereg.md` で固定）には入れない。学習・生成・GPU は使っていない。ローカルの数え上げ 1 本（11 s、最大 RSS 1.27 GB）だけ。
 
 印: **確認** = 一次資料（論文の本文・表、ファイル、こちらの集計）を開いて確かめた。**未確認** = 資料が見つからない、または今回は確かめていない。**推測** = こちらの読み。
 
@@ -44,12 +44,12 @@ Table 1 の見出し（原文）: 「Leakage from Synthetic Spectrum Augmentatio
 - Kaggle の写し（`casmi26-glacier/README.md`、**確認**）: 「ms-pred `glacier.JointModel`, MassSpecGym checkpoint」とだけ書く。**学習の分割（train だけか、val・test を含むか）は README・付属のファイルに見つからない**
 - `ahmedberatozer/casmi26-glacier` の `LICENSE-NOTICE.txt`（#86 で確認）: 上流 ms-pred の旧リンク（`GLACIER_checkpoint.zip -> best.ckpt`）の保存し直し。ここにも分割の記載は**見つからない**
 - 上流の学習コード（ms-pred commit 708148c2、#86 で確認）: `configs/glacier/joint_train_msg.yaml` は `split-name: split.tsv`。`train_joint.py` は split の train で学習、val の `val_loss` で best.ckpt を選び、test は `trainer.test` の評価だけ。つまり**コードの作りは「train で学習・val で選ぶ」**。ただし配布された旧チェックポイントの学習に使われた split.tsv そのもの、行数（MSG simulation 部分集合 119,029 行か、全 231,104 行か）は**未確認**
-- 論文（出典 1）の「漏れの無い GLACIER」は著者らが今回学習し直したもので、こちらが使う Kaggle の写し（旧リンク）とは別物（**確認**: A.2.1 は「We train two GLACIER variants」）。Kaggle の写しが設定 3・4 の「MSG Train」に当たるかは言えない
+- 論文（出典 1）の「漏れの無い GLACIER」は著者らが学習し直したもの（**確認**: A.2.1 は「We train two GLACIER variants」）。こちらが使う Kaggle の写し（旧リンク）とは別物と読む（**推測**: 同じファイルである記録も、違う記録も見ていない）。Kaggle の写しが設定 3・4 の「MSG Train」に当たるかは言えない
 - この文書での扱い: **GLACIER は MSG の train ∪ val を見た（少なくとも val は選択に使った）とみなし、保守的には MSG 全行（test を含む）を見たとみなす**。下の (c)・(e) の数はこの 2 通りで出す
 
 ## (c) 除いた後の COCONUT の構造の数（実行ログつき）
 
-スクリプト: `scripts/research/glacier_aug_counts.py`（`fpnet_v2_counts.py` の `truth_files`・`truth_keys`・`expand_by_canon` を流用）。2026-11-29 08:2x JST に実行、rc 0、9.24 s、最大 RSS 1,252,720,640 B。出力 `docs/research/glacier-aug-counts.json`。
+スクリプト: `scripts/research/glacier_aug_counts.py`（`fpnet_v2_counts.py` の `truth_files`・`truth_keys`・`expand_by_canon` を流用）。2026-11-29 08:16 JST に実行（レビューの指摘で MSG の鍵を別名まで広げた後の 2 回目。1 回目は 08:10 頃）、rc 0、10.96 s、最大 RSS 1,269,645,312 B。出力 `docs/research/glacier-aug-counts.json`。
 
 COCONUT の定義は 2 通り:
 - (P) pool の定義: v2-pool `pool_meta` の src ∈ {2,3} の正準の鍵 462,261（SMILES があるので GLACIER にそのまま渡せる。**拡張に使うのはこちら**）
@@ -61,43 +61,45 @@ COCONUT の定義は 2 通り:
 |---|---|---|---|---|
 | COCONUT 全体 | 462,261 | — | — | 479,721 |
 | − TC split の train 以外（np・nplib・syn・plusk・twin、5,597 鍵） | 460,745 | 13,725 | 14,671 | 478,168 |
-| − v3 の正解（truth.csv と drop_keys.txt、613 鍵） | 460,559 | 13,623 | 14,559 | 477,985 |
+| − v3 の正解（v3_c1・v3_c2・v3_c2n の truth.csv と drop_keys.txt、613 鍵。enveda_v1 は次の dev の段で除く） | 460,559 | 13,623 | 14,559 | 477,985 |
 | − dev の正解（ラベル付きホールドアウト 71 集合、6,818 鍵） | 458,975 | 12,632 | 13,507 | 476,391 |
 | − 見える test の正解（400 鍵） | **458,975** | 12,632 | 13,507 | 476,391 |
 | さらに − fold-safe split の hold と np（55,927 鍵。v3 で測る版 3 の場合） | **454,706** | 10,275 | 10,971 | 472,049 |
 
-- 最後の行の (P) の内訳（fold-safe を除く前）: src 2（COCONUT だけ）436,512、src 3（train にもある）22,463
+- 見える test を除いた段（458,975）の (P) の内訳: src 2（COCONUT だけ）436,512、src 3（train にもある）22,463
 - 見える test の正解は COCONUT に 0 件で、段は減らない（`fpnet-v2-prereg.md` (d) と同じ）
-- 「MSG train∪val」の列は、GLACIER がその構造の実測を学習で見た可能性がある分子の数。拡張の池の側にあるのは漏れではない（評価の構造ではない）が、記録として出す
+- 「MSG train∪val」の列は、GLACIER がその構造の実測を学習で見た可能性がある分子の数。拡張の池の側にあるのは漏れではない（評価の構造ではない）が、記録として出す。MSG の鍵は train の別名（同じ正準の鍵）まで広げて照合した。src 2（COCONUT にだけある）の行は生の鍵が分からず正準の鍵だけで照合したので、この列は下限
 
 実行ログ（抜粋、`/usr/bin/time -l` つき）:
 
 ```
 "pool_coconut_keys": 462261, "coconut_csv_unique_ik14": 479721,
-"msg_folds": {"test": 2998, "train": 22746, "val": 3185}, "msg_train_val": 25931, "msg_all": 28929,
+"msg_folds": {"test": 2998, "train": 22746, "val": 3185}, "msg_train_val": 27293, "msg_all": 30501,   (別名まで広げた鍵の数)
 "n_keys": {"query_folds": 5597, "v3": 613, "dev": 6818, "visible": 400, "foldsafe_hold_np": 55927}
 pool_def: 462261 → 460745 → 460559 → 458975 → 458975 → (foldsafe) 454706
 csv_def:  479721 → 478168 → 477985 → 476391 → 476391 → (foldsafe) 472049
-"seconds": 8.9
-        9.24 real         8.91 user         0.29 sys
-          1252720640  maximum resident set size
+"seconds": 10.7
+       10.96 real        10.68 user         0.28 sys
+          1269645312  maximum resident set size
 ```
 
 ### 評価側の構造と MSG の重なり（論文の設定 2 型の漏れの道）
 
-論文の設定 2 と 4 の差（+3.11 pt）は「合成器が評価の構造の実測を学習で見た」だけで出る上乗せ。こちらで評価に使う構造と MSG の重なり（同じ実行、**確認**）:
+論文の設定 2 と 4 の差（+3.11 pt）は「合成器が評価の構造の実測を学習で見た」だけで出る上乗せ。こちらで評価に使う構造と MSG の重なり（同じ実行、**確認**。MSG の鍵は別名まで広げ、評価の構造は生の鍵・正準の鍵の両方で照合）:
 
 | 評価側 | 構造 | MSG train∪val と重なる | MSG 全行と重なる | 重ならない（保守的） |
 |---|---|---|---|---|
-| 照会 fold np | 250 | 225 | 235 | 15 |
-| 照会 fold nplib | 3,000 | 1,011 | 1,116 | 1,884 |
+| 照会 fold np | 250 | 226 | 236 | 14 |
+| 照会 fold nplib | 3,000 | 1,056 | 1,166 | 1,834 |
 | 照会 fold plusk | 600 | 169 | 200 | 400 |
 | 照会 fold syn | 1,500 | 0 | 0 | 1,500 |
-| twin | 156 | 61 | 68 | 88 |
-| fold-safe hold ∪ np | 55,367 | 5,293 | 5,921 | 49,446 |
-| v3_c1 / v3_c2 / enveda_v1 / v3_c2n（`msg_overlap.json`） | 200 / 200 / 202 / 200 | 1 / 0 / 0 / 106 | 1 / 0 / 0 / 117 | 199 / 200 / 202 / 83 |
+| twin | 156 | 106 | 126 | 30 |
+| fold-safe hold ∪ np | 55,367 | 5,497 | 6,160 | 49,207 |
+| v3_c1 / v3_c2 / enveda_v1 / v3_c2n（今の truth.csv の行、JSON の `v3_truth_rows`） | 200 / 200 / 200 / 195 | 1 / 0 / 0 / 110 | 1 / 0 / 0 / 121 | 199 / 200 / 200 / 74 |
 
-→ **照会 fold の np は 250 中 235 が MSG にあり、GLACIER の拡張を測る集合として使えない**（15 しか残らない）。nplib・plusk も 1/3 前後が重なる。
+- 参考: #86 の `msg_overlap.json`（drop_keys の 200 鍵が母数、別名は広げていない）では v3_c2n の重なりは 106（保守的 117）、enveda_v1 は 202 中 0。母数と照合の仕方が違うだけで、どちらでも v3_c2n の残りは 100 未満
+
+→ **照会 fold の np は 250 中 236 が MSG にあり、GLACIER の拡張を測る集合として使えない**（14 しか残らない）。twin も 156 中 126。nplib・plusk は 1/3 前後が重なる。
 
 ## (d) 生成の費用
 
@@ -118,14 +120,14 @@ csv_def:  479721 → 478168 → 477985 → 476391 → 476391 → (foldsafe) 4720
 ## (e) v3 で測れる条件と、測る案
 
 ### v3 で測れる条件
-- v3（v3_c1・v3_c2・v3_c2n・enveda_v1）の正解は **すべて fold-safe split の hold**（v3_c1 200/200、v3_c2 200/200、v3_c2n 195/195、enveda_v1 200/200。今回集計、**確認**）
+- v3（v3_c1・v3_c2・v3_c2n・enveda_v1）の正解は **すべて fold-safe split の hold**（truth.csv の行で v3_c1 200/200、v3_c2 200/200、v3_c2n 195/195、enveda_v1 200/200。JSON の `v3_truth_rows`、**確認**）
 - だから v3 で測れるのは、版 3 の FPNet が **fold-safe（fold-safe split の hold と np の 55,367 構造を実測からも拡張の池からも除く。池は 454,706 分子）** で学習されたときだけ。版 1・版 2 の FPNet（TC split の train = v3 の正解を含む）では v3 で採否を決めない
-- さらに GLACIER が v3 の正解の実測を見ていないこと: MSG train∪val との重なりで v3_c1 1、v3_c2 0、enveda_v1 0、v3_c2n 106（保守的 117）。#86 と同じ事前の規則（残り 100 未満は測定不能）で **v3_c2n は測定不能**。4 集合がそろわないので、v3 は「記録」にしかならず、v3 だけでは採用を決められない（#86 の GLACIER の段と同じ結論）
+- さらに GLACIER が v3 の正解の実測を見ていないこと: MSG train∪val との重なり（truth.csv の行、別名まで広げた）で v3_c1 1、v3_c2 0、enveda_v1 0、v3_c2n 195 中 110（保守的 121）。#86 と同じ事前の規則（残り 100 未満は測定不能）で **v3_c2n は測定不能**（残り 85、保守的 74。#86 の数え方でも 94・83）。4 集合がそろわないので、v3 は「記録」にしかならず、v3 だけでは採用を決められない（#86 の GLACIER の段と同じ結論）
 - 下流（v3 の局所評価 `scripts/local_eval/run.py --stages score,prior,frag`）は fold0 の模型の logits で動く。版 3 の fold-safe FPNet の logits に差し替え、拡張なし（同じ fold-safe の版 3 の学習を合成なしで）との 1 点の差で読む
 
 ### そうでない場合（版 3 を TC split で学習する場合）: 照会 fold CV
 - 項目 8 の道具（照会 fold で分けたランカー CV）で、拡張あり・なしの FPNet の logits から作ったランカーを比べる
-- 読む集合は **MSG 全行と重ならない照会の構造だけ**（保守的。syn 1,500、nplib 1,884、plusk 400。np は 15 で読まない）。重なる構造の値は別に出し、差が大きければ設定 2 型の漏れの印として記録する
+- 読む集合は **MSG 全行と重ならない照会の構造だけ**（保守的。syn 1,500、nplib 1,834、plusk 400。np は 14 で読まない）。重なる構造の値は別に出し、差が大きければ設定 2 型の漏れの印として記録する
 - 拡張の池からは照会 fold・v3・dev・見える test の正解を除く（(c) の 458,975 分子）。池の選び方に評価の構造の情報を使わない（論文の推奨。COCONUT は「天然物」という公式の Data ページの記述だけで選ぶ）
 - (答えの出所 × 参照の有無) の組ごとに値を分けて出す（共通の決まり）
 
@@ -137,7 +139,7 @@ csv_def:  479721 → 478168 → 477985 → 476391 → 476391 → (foldsafe) 4720
 ## 版 3 の候補にするか（材料のまとめ、決めるのは ②）
 
 - 規則: GLACIER は主催者が名指しで承認（744338・745841）。ただし 748882 の条件 2 点は未充足（#86）
-- 漏れの条件: 池から評価の構造を除くのは数で済む（(c)、池は 45 万分子残る）。合成器の学習側の漏れ（設定 2 型）は、MSG と重ならない評価の構造だけで読めば避けられるが、np の照会 fold は使えない。v3 は v3_c2n が測定不能
+- 漏れの条件: 池から評価の構造を除くのは数で済む（(c)、池は 45 万分子残る）。合成器の学習側の漏れ（設定 2 型）は、MSG と重ならない評価の構造だけで読めば避けられるが、np の照会 fold（14 残り）と twin（30 残り）は使えない。v3 は v3_c2n が測定不能
 - 費用: 全 COCONUT × 20 条件は 25.75 h で週の枠に入らない。100 万本（例: 池から seed 固定で 10 万分子 × 10 条件）なら 2.81 h ＋ 学習。ms/本は COCONUT で測り直しが要る
 - 期待の効果: 論文の +30.7 pt は実測 19.4 万対の MIST の値で、実測が 12 倍あるこちらの FPNet に移る根拠は無い（未測定）
 - 推奨（**推測**、② の判断材料）: 版 2 の結果を読む前に版 3 の形を決めない。候補には残し、先に安い確認 2 つ（COCONUT 1 万本での ms/本、照会の正解と池の最も近い Tanimoto の分布）を行う
