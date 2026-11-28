@@ -7,11 +7,13 @@
 出力: kernels/casmi26-ttp-ownfp-lgbm/{notebook.ipynb, kernel-metadata.json, diff.md}
 
 変えるのは凍結パイプライン（セル 4 の FROZEN_B64 = 0.465 系の内側ノート、sha256 d1e757c2…）のセル 37 だけ:
-  14–16 行  エンジンの FP バンク fpnet_full1.pt → 自前の fpnet_final.pt（明示のパス → 無ければ glob がちょうど 1 本、sha256 固定）
-  23 行     ランカー v4b ranker_v4b.pkl → 自前で作り直した ranker_v4b.pkl（同上）
+  14–16 行  エンジンの FP バンク fpnet_full1.pt → 自前の FPNet（--variant で選ぶ。1a = A′ 既定、1b = full1′。どちらも
+            TC 06_train_fpnet.py で学習、#82 の fpnet_final.pt ではない。明示のパス → 無ければ glob がちょうど 1 本、sha256 固定）
+  23 行     ランカー v4b ranker_v4b.pkl → 自前で作り直した ranker_v4b.pkl（段 1 のバンク = 自前 A′、同上）
+差し替えるのはこのバンクとランカーの 2 つだけ。model views の fe_A / fe_B / fe_D（セル 37 18 行）は作者のまま。
 P5 tail（外側セル 17）は同じ FROZEN の 2–38 を実行し直すので、同じ差し替えが自動で入る（FROZEN_SHA256 を共有）。
 外側の変更: セル 4 の FROZEN_B64 と FROZEN_SHA256 の 2 か所だけ。metadata は id・title・kernel_sources の 3 か所。
---ranker-sha256 を渡さないときは 'PENDING' を埋め込み、カーネルは Engine 1 の初期化で例外を出す（push しないこと）。
+--fpnet-sha256 / --ranker-sha256 を渡さないときは 'PENDING_full1prime' / 'PENDING' を埋め込み、カーネルは Engine 1 の初期化で例外を出す（push しないこと）。
 """
 import argparse
 import base64
@@ -25,8 +27,17 @@ ROOT = Path(__file__).resolve().parents[2]
 KDIR = ROOT / "kernels" / "casmi26-ttp-ownfp-lgbm"
 SLUG = "taichiiiii/casmi26-ttp-ownfp-lgbm"
 BASE_FROZEN_SHA = "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88"
-OWN_FPNET_SHA = "3b653e76c457885af6824b4ea2f5f0a225ca608f840259807c68f45066aee332"
-FP_KERNEL = "taichiiiii/casmi26-fpnet-full-train-s2"
+# 推論のバンクの選択（#317 の決定: 版 1a / 1b）。どちらも TC 06_train_fpnet.py で学習（まだ無い）
+#   1a（既定）: 推論も A′（段 1 の学習データづくりと同じ自前 FPNet、既定 --holdout np,nplib,syn,plusk,twin --steps 40000）
+#   1b: 推論は full1′（--holdout "" --val_every 40000 --steps 40000）
+INFER_FPNET = {
+    "1a": dict(kernel="taichiiiii/casmi26-fpnet06-aprime", file="fpnet_aprime.pt", sha256="PENDING_Aprime"),
+    "1b": dict(kernel="taichiiiii/casmi26-fpnet06-full1prime", file="fpnet_full1prime.pt", sha256="PENDING_full1prime"),
+}
+DEFAULT_VARIANT = "1a"
+OWN_FPNET_SHA = INFER_FPNET[DEFAULT_VARIANT]["sha256"]
+FP_KERNEL = INFER_FPNET[DEFAULT_VARIANT]["kernel"]
+FP_FILE = INFER_FPNET[DEFAULT_VARIANT]["file"]
 RK_KERNEL = "taichiiiii/casmi26-v4b-retrain-ownfp"
 CELL = 37
 
@@ -54,8 +65,9 @@ def _own_file(var, kernel, name, sha):
             f"    return p\n")
 
 
-def new_bank():
-    return (_own_file("fpnet", FP_KERNEL, "fpnet_final.pt", OWN_FPNET_SHA)
+def new_bank(fpnet_sha=None, variant=DEFAULT_VARIANT):
+    fp = INFER_FPNET[variant]
+    return (_own_file("fpnet", fp["kernel"], fp["file"], fpnet_sha or fp["sha256"])
             + "_OWNFP = _own_fpnet()\n"
               "bank = fpnet.ModelBank([_OWNFP], device=dev)\n"
               "assert len(bank.models) == 1 and bank.nbits == 10226, (len(bank.models), bank.nbits)\n"
@@ -72,7 +84,7 @@ def encode_inner(inner):
     return json.dumps(inner, ensure_ascii=True, separators=(",", ":")).encode()
 
 
-def build(base_nb, base_meta, ranker_sha):
+def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIANT):
     cells = base_nb["cells"]
     c4 = "".join(cells[4]["source"])
     m = re.search(r"FROZEN_B64\s*=\s*(['\"])([A-Za-z0-9+/=]+)\1", c4)
@@ -82,7 +94,7 @@ def build(base_nb, base_meta, ranker_sha):
     assert encode_inner(inner) == raw, "re-encoding the inner notebook is not byte-identical"
     src = "".join(inner["cells"][CELL]["source"])
     assert src.count(OLD_BANK) == 1 and src.count(OLD_RK) == 1
-    new_src = src.replace(OLD_BANK, new_bank()).replace(OLD_RK, new_rk(ranker_sha))
+    new_src = src.replace(OLD_BANK, new_bank(fpnet_sha, variant)).replace(OLD_RK, new_rk(ranker_sha))
     compile(new_src, "<frozen cell 37>", "exec")
     inner["cells"][CELL]["source"] = new_src
     new_raw = encode_inner(inner)
@@ -96,7 +108,7 @@ def build(base_nb, base_meta, ranker_sha):
     meta["title"] = "casmi26 ttp ownfp lgbm"
     meta.pop("id_no", None)
     ks = list(meta.get("kernel_sources") or [])
-    for k in (FP_KERNEL, RK_KERNEL):
+    for k in (INFER_FPNET[variant]["kernel"], RK_KERNEL):
         if k not in ks:
             ks.append(k)
     meta["kernel_sources"] = ks
@@ -120,10 +132,15 @@ def main():
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--base-meta", type=Path, required=True)
     ap.add_argument("--ranker-sha256", default="PENDING")
+    ap.add_argument("--variant", default=DEFAULT_VARIANT, choices=sorted(INFER_FPNET),
+                    help="推論の FPNet: 1a = A′（既定）、1b = full1′")
+    ap.add_argument("--fpnet-sha256", default=None, help="既定は選んだ版のプレースホルダ")
     ap.add_argument("--out", type=Path, default=KDIR)
     a = ap.parse_args()
     base_nb = json.loads(a.base.read_text())
-    nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256)
+    nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256, a.fpnet_sha256, a.variant)
+    fp = INFER_FPNET[a.variant]
+    fsha = a.fpnet_sha256 or fp["sha256"]
     for i, c in enumerate(nb["cells"]):
         if c["cell_type"] == "code":
             s = "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
@@ -139,7 +156,8 @@ def main():
     (a.out / "diff.md").write_text(
         f"# baseline → ownfp-lgbm の差分\n\n- 外側で変わったセル: {changed}（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）\n"
         f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
-        f"- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
+        f"- 版 {a.variant}: 差し替えるのはエンジンのバンク（自前 `{fp['kernel']}/{fp['file']}`）とランカーだけ。model views fe_A/B/D は作者のまま\n"
+        f"- fpnet sha256: {fsha}\n- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
     print("wrote", a.out, "changed outer cells", changed, "frozen", info["new_frozen_sha256"], "bytes", nbytes)
 
 

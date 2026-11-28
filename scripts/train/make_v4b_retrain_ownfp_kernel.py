@@ -12,7 +12,9 @@
   #88 の試走 1（taichiiiii/casmi26-v4b-sim1-trial v1、作者のクエリ 200 件と一致）の rows と比べる。続けて段 2（6 族）・
   段 3（作者の引数）をその切片で通し、出来たランカーが配布の ranker_v4b.pkl と同じ形式・同じ 160 特徴の並びかを確かめる。
   あわせて、自前の fpnet_final.pt を fpnet.ModelBank（推論の読み方）と fpnet6.ModelBank（段 1 の読み方）で読み、
-  T4 fp16 のロジットが同じかを確かめる。
+  T4 fp16 のロジットの差が PARITY_TOL（1e-3）以下かを確かめる（実測値を記録）。
+- 案 Y（本番）: 段 1 のバンク = 自前 A′、推論のバンク = 自前 full1′。どちらも TC 06_train_fpnet.py そのもので学習する
+  （A′ = 既定 --holdout np,nplib,syn,plusk,twin --steps 40000、np の検証で最良の EMA 重み。full1′ = --holdout "" --val_every 40000）。
 - mode sim / train（本番）: 段 1 のエンジンのバンクは「段 1 のクエリの fold を学習から外した自前の FPNet」でなければ止まる
   （v4b_retrain.engine_bank_gate、L13）。版 1 の時点でその重みは無いので、本番は status=blocked で終わる。
 """
@@ -32,6 +34,7 @@ OWN_FPNET = dict(kernel="taichiiiii/casmi26-fpnet-full-train-s2", file="fpnet_fi
                  sha256="3b653e76c457885af6824b4ea2f5f0a225ca608f840259807c68f45066aee332", holdout_folds=None)
 TRIAL1 = dict(kernel="taichiiiii/casmi26-v4b-sim1-trial", version=1,
               meta_sha256="253c729adfcc27817a027398872dd59dd3cf183f65300ec181d2734b90bcb51c")
+PARITY_TOL = 1e-3   # fpnet / fpnet6 の読み方の差（T4 fp16）。実測値は bank_parity_check に残す（レビュー F3）
 # 本番の段 1 のバンク: 段 1 のクエリの fold を学習から外した自前の FPNet。版 1 の時点では無い（None）
 OWN_SIM_BANK = None
 
@@ -50,8 +53,20 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
         hits = [p for p in inp.rglob(pattern) if must is None or must(p)]
         assert len(hits) == 1, (pattern, [str(h) for h in hits])
         return hits[0]
+    # 5-0. 参照の表（試走 1）を段 1 の前に探し、meta の sha256 を固定値と照合（レビュー F1）
+    ref_npz = one('rows_0_p000.npz', lambda p: 'casmi26-v4b-sim1-trial' in str(p) and 'trial2' not in str(p))
+    ref_meta = ref_npz.parent / 'rows_0_p000_meta.parquet'
+    REPORT['trial1_ref'] = dict(npz=str(ref_npz), meta_sha256=sha256_file(ref_meta), expected_meta_sha256=TRIAL1['meta_sha256'])
+    REPORT['trial1_ref']['ok'] = REPORT['trial1_ref']['meta_sha256'] == TRIAL1['meta_sha256']
+    step('trial1_ref', ok=REPORT['trial1_ref']['ok'])
+    assert REPORT['trial1_ref']['ok'], ('trial1 ref meta sha256 mismatch', REPORT['trial1_ref'])
     # 5a. 段 2 の資源（v4b code/fe_v4/res）と族のコードの照合（TC の fams を v4b MANIFEST と）
-    os.symlink(V4B / 'code' / 'fe_v4' / 'res', R / 'work/analysis/fe_v4/res')
+    _res = R / 'work/analysis/fe_v4/res'
+    if _res.is_symlink() or _res.is_file():
+        _res.unlink()
+    elif _res.exists():
+        shutil.rmtree(_res)
+    os.symlink(V4B / 'code' / 'fe_v4' / 'res', _res)
     fam_bad = {}
     for k, s in m_v4b['files'].items():
         if k.startswith('code/fe_v4/fams/') and k.endswith('.py'):
@@ -96,9 +111,6 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
         d['meta'] = pd.read_parquet(meta)
         return d
     new = load_rows(sim / 'rows_0_p000.npz', sim / 'rows_0_p000_meta.parquet')
-    ref_npz = one('rows_0_p000.npz', lambda p: 'casmi26-v4b-sim1-trial' in str(p) and 'trial2' not in str(p))
-    ref_meta = ref_npz.parent / 'rows_0_p000_meta.parquet'
-    REPORT['trial1_ref'] = dict(npz=str(ref_npz), meta_sha256=sha256_file(ref_meta), expected_meta_sha256=TRIAL1['meta_sha256'])
     cmp = compare_rows(load_rows(ref_npz, ref_meta), new)
     REPORT['wiring_rows_vs_trial1'] = cmp
     step('rows_vs_trial1', ok=cmp['ok'], max_abs=cmp.get('X_max_abs_diff'), bit=cmp.get('X_bit_identical'))
@@ -131,6 +143,9 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
     (OUT / 'stage3_stdout.log').write_text(p.stdout + p.stderr)
     REPORT['stage3'] = dict(rc=p.returncode, wall_s=round(time.time() - t3, 1), tail=(p.stdout + p.stderr)[-3000:])
     step('stage3', rc=p.returncode, wall_s=REPORT['stage3']['wall_s'])
+    if p.returncode != 0:
+        REPORT['stage3']['failure_kind'] = classify_stage3_failure(p.stdout + p.stderr)
+        step('stage3_failure', kind=REPORT['stage3']['failure_kind'])
     assert p.returncode == 0, 'stage 3 failed'
     ref_json = json.loads((R / 'work/analysis/fe_v4/ranker_v4b.json').read_text())
     with open(V4B / 'ranker_v4b.pkl', 'rb') as fh:
@@ -165,8 +180,11 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
     except Exception as e:
         import traceback
         REPORT['distributed_ranker_on_slice'] = dict(error=traceback.format_exc()[-2000:])
-    ok = bool(cmp['ok'] and chk['ok'] and REPORT['ctx_zs_models'] == [3]
-              and REPORT['bank_parity'].get('own_max_abs_diff') == 0.0)
+    _pd = REPORT['bank_parity'].get('own_max_abs_diff')
+    REPORT['bank_parity_check'] = dict(own_max_abs_diff=_pd, tol=PARITY_TOL,
+                                       ok=_pd is not None and float(_pd) <= PARITY_TOL)
+    ok = bool(REPORT['trial1_ref']['ok'] and cmp['ok'] and chk['ok'] and REPORT['ctx_zs_models'] == [3]
+              and REPORT['bank_parity_check']['ok'])
     REPORT['status'] = 'ok' if ok else 'wiring_mismatch'
     step('summary', status=REPORT['status'])
 
@@ -181,6 +199,7 @@ finally:
     save()
     log('V4B_RETRAIN', REPORT.get('mode'), REPORT['status'], el(), 's')
     log(dumps({k: REPORT.get(k) for k in ('status', 'wiring_rows_vs_trial1', 'ranker_format', 'bank_parity',
+                                          'bank_parity_check', 'trial1_ref',
                                           'ctx_zs_models', 'distributed_ranker_on_slice', 'mismatch', 'engine_bank_gate')}))
 '''
 
@@ -237,6 +256,7 @@ def build(spec_readme, v4g_manifest, v4b_manifest, mode="wiring"):
         f"OWN_FPNET = {OWN_FPNET!r}",
         f"OWN_SIM_BANK = {OWN_SIM_BANK!r}",
         f"TRIAL1 = {TRIAL1!r}",
+        f"PARITY_TOL = {PARITY_TOL!r}",
         "STAGE1_TIMEOUT_S = 40 * 60",
         "STAGE2_TIMEOUT_S = 25 * 60",
         "STAGE3_TIMEOUT_S = 10 * 60",
@@ -257,7 +277,7 @@ def build(spec_readme, v4g_manifest, v4b_manifest, mode="wiring"):
     meta = {"id": SLUG, "title": "casmi26 v4b retrain ownfp", "code_file": "notebook.ipynb", "language": "python",
             "kernel_type": "notebook", "is_private": True, "enable_gpu": True, "enable_tpu": False,
             "enable_internet": True, "keywords": ["gpu", "chemistry"], "dataset_sources": base.DATASETS,
-            "kernel_sources": ["taichiiiii/casmi26-fpnet-full-train-s2", "taichiiiii/casmi26-v4b-sim1-trial"],
+            "kernel_sources": ["taichiiiii/casmi26-fpnet-full-train-s2", f"{TRIAL1['kernel']}/{TRIAL1['version']}"],
             "competition_sources": [], "model_sources": [], "machine_shape": "NvidiaTeslaT4"}
     return nb, meta
 

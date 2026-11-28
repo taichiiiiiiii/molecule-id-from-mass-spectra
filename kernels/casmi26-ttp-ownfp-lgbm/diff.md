@@ -1,7 +1,9 @@
 # baseline → ownfp-lgbm の差分
 
 - 外側で変わったセル: [4]（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）
-- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → 27408127fefde79a7fe6480613bf5410048128dd8fb7c40e725bb7fc728f61a9
+- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → 16b49a942301d61f3b04e18a735a135e12393262b59cd54e01a9860cdaa07ea4
+- 版 1a: 差し替えるのはエンジンのバンク（自前 `taichiiiii/casmi26-fpnet06-aprime/fpnet_aprime.pt`）とランカーだけ。model views fe_A/B/D は作者のまま
+- fpnet sha256: PENDING_Aprime
 - ranker sha256: PENDING
 - 凍結パイプラインのセル 37 の差分:
 
@@ -17,14 +19,14 @@
 -print('engine FP bank:', _FULL[0] if _FULL else 'fpnet_0 (A) FALLBACK', flush=True)
 +def _own_fpnet():
 +    import hashlib as _h
-+    p = '/kaggle/input/notebooks/taichiiiii/casmi26-fpnet-full-train-s2/fpnet_final.pt'
++    p = '/kaggle/input/notebooks/taichiiiii/casmi26-fpnet06-aprime/fpnet_aprime.pt'
 +    route = 'explicit'
 +    if not os.path.exists(p):
-+        hits = glob.glob('/kaggle/input/**/casmi26-fpnet-full-train-s2/**/fpnet_final.pt', recursive=True)
++        hits = glob.glob('/kaggle/input/**/casmi26-fpnet06-aprime/**/fpnet_aprime.pt', recursive=True)
 +        assert len(hits) == 1, ('OWN_FPNET glob', hits)
 +        p, route = hits[0], 'glob'
 +    s = _h.sha256(open(p, 'rb').read()).hexdigest()
-+    assert s == '3b653e76c457885af6824b4ea2f5f0a225ca608f840259807c68f45066aee332', ('OWN_FPNET sha256 mismatch', p, s)
++    assert s == 'PENDING_Aprime', ('OWN_FPNET sha256 mismatch', p, s)
 +    print('OWN_FPNET path', p, 'route=' + route, flush=True)
 +    print('OWN_FPNET ok', s, flush=True)
 +    return p

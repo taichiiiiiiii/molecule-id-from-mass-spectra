@@ -30,7 +30,7 @@
   ],
   "kernel_sources": [
     "popwenman/casmi26-scorer-train-v80",
-    "taichiiiii/casmi26-fpnet-full-train-s2",
+    "taichiiiii/casmi26-fpnet06-aprime",
     "taichiiiii/casmi26-v4b-retrain-ownfp"
   ],
   "competition_sources": [

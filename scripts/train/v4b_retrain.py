@@ -125,5 +125,24 @@ def group_mrr(scores, y, g, k=25):
     return dict(groups=n, mrr=(sum(rr) / n) if n else None, top1=(top1 / n) if n else None)
 
 
+# 段 3 の失敗の読み分け（レビュー F4）: 40 構造の切片が小さいことによる失敗（fold・検証の分割、空の群、
+# LightGBM のデータ不足）か、配線（パス・import・列の欠け）の失敗か。どちらにも当たらなければ unknown
+_SLICE_SIGNS = ("fold", "valid", "split", "n_splits", "empty", "no positive", "at least", "too few", "not enough",
+                "zero-size", "min_data", "groups", "Number of samples", "cannot be greater")
+_WIRING_SIGNS = ("No such file", "FileNotFoundError", "ModuleNotFoundError", "ImportError", "KeyError",
+                 "NameError", "AttributeError", "not found", "Permission denied")
+
+
+def classify_stage3_failure(log):
+    """段 3 の標準出力の末尾から失敗の種類を返す: dict(kind=slice_size|wiring|unknown, matched=[...], last_error)。"""
+    lines = [ln for ln in (log or "").splitlines() if ln.strip()]
+    err = next((ln for ln in reversed(lines) if "Error" in ln or "Exception" in ln), lines[-1] if lines else "")
+    tail = "\n".join(lines[-60:])
+    w = [s for s in _WIRING_SIGNS if s in tail]
+    sl = [s for s in _SLICE_SIGNS if s.lower() in tail.lower()]
+    kind = "wiring" if w else ("slice_size" if sl else "unknown")
+    return dict(kind=kind, matched=w or sl, last_error=err[-500:])
+
+
 def dumps(o):
     return json.dumps(o, ensure_ascii=False, indent=1, default=str)

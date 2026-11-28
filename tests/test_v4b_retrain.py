@@ -90,4 +90,38 @@ def test_generated_notebook_compiles(tmp_path):
     src = "".join(c["source"] for c in nb["cells"] if c["cell_type"] == "code")
     assert "MODE = 'wiring'" in src and "OWN_SIM_BANK = None" in src
     assert "--engine_models', 'work/fpnet_a.pt'" in src   # 配線は作者と同じバンク
+    # F1: 参照の表の照合が段 1 より前、F2: res の既存パスを消す、F3: 許容 1e-3
+    assert src.index("trial1 ref meta sha256 mismatch") < src.index("simulate_v1ctx.py'] + TC_ARGS")
+    assert "shutil.rmtree(_res)" in src and "PARITY_TOL = 0.001" in src
+    assert meta["kernel_sources"][1] == "taichiiiii/casmi26-v4b-sim1-trial/1"
     pickle.dumps(meta)
+
+
+def test_classify_stage3_failure():
+    assert vr.classify_stage3_failure("x\nValueError: n_splits=4 cannot be greater than the number of groups")["kind"] == "slice_size"
+    assert vr.classify_stage3_failure("FileNotFoundError: No such file: feats/x.npz")["kind"] == "wiring"
+    assert vr.classify_stage3_failure("Segmentation fault")["kind"] == "unknown"
+
+
+def test_speed_kernel_compiles_and_saves_no_weights():
+    import make_fpnet06_speed_kernel as sp
+    nb, meta = sp.build()
+    src = "".join(c["source"] for c in nb["cells"] if c["cell_type"] == "code")
+    compile(src, "<speed>", "exec")
+    assert meta["is_private"] is True and meta["enable_gpu"] is True
+    assert "'--steps', str(STEPS)" in src and "/tmp/discard" in src and "/kaggle/working/out/fpnet" not in src
+    import re
+    ns = {"re": re}
+    exec(re.search(r"def parse_steps.*?(?=\ntry:)", sp.RUNNER, re.S).group(0), ns)
+    log = "step 0 bce 1 ctr 1 top1 0 el 1 lr 0 5s 9 spec/s\nstep 200 bce 1 ctr 1 top1 0 el 1 lr 0 105s 9 spec/s\n" \
+          "step 400 bce 1 ctr 1 top1 0 el 1 lr 0 205s 9 spec/s\n"
+    assert ns["rate"](ns["parse_steps"](log)) == 2.0
+
+
+def test_swap_variants():
+    sys.path.insert(0, str(ROOT / "scripts" / "submit"))
+    import make_ttp_ownfp_lgbm_kernel as sw
+    assert sw.DEFAULT_VARIANT == "1a" and sw.INFER_FPNET["1a"]["sha256"] == "PENDING_Aprime"
+    assert "fpnet_aprime.pt" in sw.new_bank() and "PENDING_Aprime" in sw.new_bank()
+    b = sw.new_bank(variant="1b")
+    assert "fpnet_full1prime.pt" in b and "PENDING_full1prime" in b and "fpnet_final.pt" not in b
