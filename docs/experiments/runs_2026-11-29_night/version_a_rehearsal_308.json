@@ -1,6 +1,6 @@
 {
  "issue": 308,
- "t0": 1795879652.5916219,
+ "t0": 1795880456.603564,
  "deadline": 0.0,
  "device": "cpu",
  "limit": 2,
@@ -9,13 +9,13 @@
  "code_commit": null,
  "stages": {
   "base": {
-   "secs": 27.44,
+   "secs": 27.88,
    "stages": {
-    "prepare": 0.22,
-    "logits": 2.58,
-    "pubchem": 13.79,
-    "qrows": 3.33,
-    "features": 7.17,
+    "prepare": 0.25,
+    "logits": 2.63,
+    "pubchem": 13.97,
+    "qrows": 3.35,
+    "features": 7.33,
     "cc": 0.12,
     "rank": 0.01
    },
@@ -32,18 +32,20 @@
    "submission64_sha256": "fac64c2e68811ec9c31b9b5ae8fcd3acbb5d81642ce3e8dbde477c45314134e8"
   },
   "glacier": {
-   "secs": 10.65,
+   "secs": 11.72,
    "gpu": "cpu",
-   "jobs_secs": 0.03,
-   "install_load_secs": 3.87,
-   "match_secs": 0.58,
+   "child_rdkit": "2026.09.1",
+   "child_secs": 10.29,
+   "jobs_secs": 0.02,
+   "install_load_secs": 4.48,
+   "match_secs": 0.69,
    "parts": {
     "pool": {
      "n_jobs": 218,
      "n_L": 109,
      "n_mols_no_cov": 0,
      "n_shards": 1,
-     "secs": 2.75,
+     "secs": 2.8,
      "jobs_sha256": "bf50045ca0ec9adc84006f69a0f2765217288227cdd08bca5c13005538a94837"
     },
     "tier": {
@@ -51,7 +53,7 @@
      "n_L": 120,
      "n_mols_no_cov": 0,
      "n_shards": 1,
-     "secs": 2.84,
+     "secs": 2.93,
      "jobs_sha256": "b30c956181072335f7598008f79aa03173503925c3d6364a0abeaf1bff3feb3a"
     }
    },
@@ -70,15 +72,16 @@
    }
   },
   "n1": {
-   "secs": 28.23,
+   "secs": 28.15,
+   "rdkit": "2026.09.1",
    "secs_inner": {
-    "load_library": 2.2,
-    "cand_fp": 0.4,
-    "topk": 3.9,
+    "load_library": 2.0,
+    "cand_fp": 0.6,
+    "topk": 3.6,
     "refs_and_sims": 20.6,
     "features": 0.0
    },
-   "secs_total": 28.2,
+   "secs_total": 28.1,
    "n_rows": 229,
    "n_nan": {
     "nbr_ms_mean": 0,
@@ -97,7 +100,7 @@
    }
   },
   "rank_a": {
-   "secs": 0.05,
+   "secs": 0.08,
    "ranker": 2,
    "fallback_cco": 0,
    "n_cand_min": 25,
@@ -143,14 +146,14 @@
  ],
  "stopped_at": null,
  "error": null,
- "wall_from_t0": 66.4,
+ "wall_from_t0": 67.9,
  "judge": {
-  "wall_from_t0": 66.4,
+  "wall_from_t0": 67.9,
   "spec_ratio": 1.24,
-  "scaled": 82.3,
+  "scaled": 84.2,
   "gate": 16200.0,
   "limit": 32400.0,
-  "margin_to_gate": 16117.7,
+  "margin_to_gate": 16115.8,
   "verdict": "関門内"
  }
 }

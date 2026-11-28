@@ -124,7 +124,8 @@ def _run_cell(tmp_path, child_src: str, deadline_secs: int):
     rr = tmp_path / "repo"
     (rr / "scripts/kaggle").mkdir(parents=True)
     (rr / "scripts/kaggle/version_a.py").write_text(child_src)
-    src = MKA.RUN.replace("__COMMIT__", "t").replace("__DEADLINE__", str(deadline_secs)).replace("/kaggle/working", str(work))
+    src = (MKA.RUN.replace("__COMMIT__", "t").replace("__DEADLINE__", str(deadline_secs))
+           .replace("__GRACE__", str(MKA.GRACE_SECS)).replace("/kaggle/working", str(work)))
     import subprocess
     scope = dict(T0=time.time(), COMP=comp, INP=tmp_path, INPA=tmp_path, R=rr, Path=Path, json=json, os=os,
                  subprocess=subprocess, sys=sys, time=time)
@@ -260,6 +261,24 @@ def test_version_a_training_kind_is_exp016():
     assert rec["sha256"].startswith("e6c37541") and rec["n"] == 528 == len(ids)
     assert TR.exclude_ids("e2e_274") == (set(), None)
     assert TR.KINDS["version_a"]["table_sha"].startswith("4eb2dadc")
+
+
+def test_training_refuses_other_table(tmp_path):
+    t = tmp_path / "t.parquet"
+    pd.DataFrame(dict(a=[1])).to_parquet(t)
+    with pytest.raises(AssertionError, match="表の sha256"):
+        TR.main(["--kind", "version_a", "--table", str(t), "--out-dir", str(tmp_path / "o")])
+    assert not (tmp_path / "o").exists()
+
+
+def test_glacier_runs_in_child_process():
+    """GLACIER の site は rdkit を入れ替えるので、n1・rank_a を動かすプロセスには読み込まない（#308 のレビュー）。"""
+    import inspect
+    src = inspect.getsource(VA.run)
+    assert "--gl-child" in src and "import gl_runner" not in src and "make_predict_fn" not in src
+    assert "import gl_runner" in inspect.getsource(VA.gl_child)
+    run = MKA.RUN
+    assert '"--deadline", str(DEADLINE - __GRACE__)' in run and MKA.GRACE_SECS == 120
 
 
 def test_train_mask_excludes_molecules():

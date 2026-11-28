@@ -34,7 +34,7 @@
    "n_L": 120,
    "n_mols_no_cov": 0,
    "n_shards": 1,
-   "secs": 4.22,
+   "secs": 4.29,
    "jobs_sha256": "05da6aad201efaf835e63074e44bfbc80f0bd89c909c3ed81c508a2106a03c42"
   },
   "tier": {
@@ -42,7 +42,7 @@
    "n_L": 120,
    "n_mols_no_cov": 0,
    "n_shards": 1,
-   "secs": 4.3,
+   "secs": 4.29,
    "jobs_sha256": "ea7fb91189c2d764b6c0ef12dce97da0c89022a32973b1f067c0fcea629819d2"
   }
  },
@@ -204,7 +204,7 @@
   "n_pairs_tier": 480
  },
  "n1": {
-  "secs_total": 27.7,
+  "secs_total": 30.6,
   "n_nan": {
    "nbr_ms_mean": 0,
    "nbr_tani_mean": 0
@@ -370,9 +370,9 @@
  "atol": 1e-12,
  "rtol": 0.0,
  "all_match": true,
- "version_a_sha256": "b0fdbd31649e54fa2d20240203cad63dbaa3f5a389663c7f35ee6242727417e0",
+ "version_a_sha256": "988d657840b4ebfbb2d0c0475d78149cee61e1ee6c8e46ce0d53c1189983ffb0",
  "dev_ref_sha256": "4eb2dadcef53cf3bbe8a56368c2a27d1d7e5ffcdac6f4053045ff50f4ec1c496",
- "secs": 40.5,
- "maxrss_bytes": 3074637824,
+ "secs": 43.7,
+ "maxrss_bytes": 2771304448,
  "note": "値は特徴だけ。正解のラベル・MRR は読まない"
 }

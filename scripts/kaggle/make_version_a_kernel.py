@@ -7,7 +7,8 @@ make_e2e_timing_kernel.py（#274/#288）・make_e2e_timing_v4_kernel.py（#302�
   rdkit）に、版 A の入力（ranker_version_a.txt・features_version_a.json、MANIFEST_version_a.json の sha256）の確かめを足す
 - 実行のセルは、最初にトップレベルで正しい形の fallback の submission.csv（sample_submission の id、各行 CCO）を書き、
   scripts/kaggle/version_a.py を新しいセッションの子のプロセスとして動かす。開始（T0）から DEADLINE_SECS を過ぎたら
-  子のプロセスの組を止める（PubChem の worker を含む）。成功すれば version_a.py が submission.csv を置き換える
+  子のプロセスの組を止める（PubChem の worker・GLACIER の子を含む）。ランナーには GRACE_SECS 前の時刻を上限として渡す
+  （段の間と GLACIER の予測で自分で止まり、stopped_at を書く）。成功すれば version_a.py が submission.csv を置き換える
 - 生成のときに、セルと塊の中の .py をすべて compile() し、送信サイズ < 1,000,000 B を assert する
 - metadata: enable_gpu true、is_private true、machine_shape NvidiaTeslaT4、#288 と同じ固定のイメージ
 
@@ -54,6 +55,7 @@ CODE_FILES = MK.CODE_FILES + [
 INPUT_FILES = ("ranker_version_a.txt", "features_version_a.json")
 INPUTS_MANIFEST = "MANIFEST_version_a.json"
 DEADLINE_SECS = 16_200          # 9 h の 50%（ノートの中の打ち切り。判定の基準ではない）
+GRACE_SECS = 120                # ランナーには打ち切りの 120 s 前を上限として渡す（段の間・GLACIER で自分で止まる余裕）
 MAX_INPUT_BYTES = 20 * 1024 * 1024
 
 SETUP_EXTRA = r'''
@@ -83,7 +85,7 @@ cmd = [sys.executable, "-u", "scripts/kaggle/version_a.py", "--test", str(COMP /
        "--sample", str(COMP / "sample_submission.csv"), "--ranker64", str(INP / "ranker_submit.txt"),
        "--features64", str(INP / "features.json"), "--ranker-a", str(INPA / "ranker_version_a.txt"),
        "--features-a", str(INPA / "features_version_a.json"), "--out-dir", str(OUT), "--t0", str(T0),
-       "--deadline", str(DEADLINE), "--device", "cuda", "--pubchem-workers", "auto", "--gl-site", "/kaggle/working/gl_site"]
+       "--deadline", str(DEADLINE - __GRACE__), "--device", "cuda", "--pubchem-workers", "auto", "--gl-site", "/kaggle/working/gl_site"]
 killed = []
 with open(OUT / "version_a.log", "w") as log:
     p = subprocess.Popen(cmd, cwd=R, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
@@ -132,7 +134,7 @@ def build_notebook(root: Path = ROOT, commit: str | None = None, deadline_secs: 
     marker = "os.environ[\"NUMBA_CACHE_DIR\"]"
     assert setup.count(marker) == 1
     setup = setup.replace(marker, SETUP_EXTRA.strip("\n") + "\n" + marker)
-    run = RUN.replace("__COMMIT__", commit).replace("__DEADLINE__", str(int(deadline_secs)))
+    run = RUN.replace("__COMMIT__", commit).replace("__DEADLINE__", str(int(deadline_secs))).replace("__GRACE__", str(GRACE_SECS))
     md = ("# casmi26 version A e2e (#308)\n版 A（81 列: #288 の 64 列 ＋ GLACIER 15 列 ＋ N1 2 列）を提出の形で、見える test を"
           "端から端まで通す（GPU T4）。提出しない。ランカーは dev の全行で学習した配線と時間の確認用の 1 本で、評価には使わない。"
           "最初に fallback の submission.csv を書き、開始から 16,200 s で子のプロセスを止める。")

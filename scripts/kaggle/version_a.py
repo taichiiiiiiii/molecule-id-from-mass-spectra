@@ -6,7 +6,9 @@ Issue #308: 版 A（81 列）を提出の形で端から端まで通す（Kaggle
   base     scripts/kaggle/e2e_timing.py（#288 のノートの段そのまま: prepare・logits・pubchem・qrows・features・cc・rank）。
            rank の 64 列の submission は <out>/base/submission.csv（提出の候補にしない。形と時間の記録だけ）
   glacier  base の表の行から GLACIER の予測の行（glacier_l60.select_rows・build_jobs、pool と tier）→ 予測（device は
-           --device、cuda が使えなければ止める）→ add_glacier_match.run_set ＋ glacier_match.relativize_masked で 15 列
+           --device、cuda が使えなければ止める）→ add_glacier_match.run_set ＋ glacier_match.relativize_masked で 15 列。
+           予測だけは子のプロセス（--gl-child）で行う: GLACIER の site は rdkit を入れ替えるので（gl_runner.setup_env）、
+           n1・rank_a の段を動かすこのプロセスに読み込まない
   n1       neighbour_ref.run_set（mode hide_rule。test は何も隠さない）→ add_neighbour_ref.check_part・add_columns で 2 列
   rank_a   81 列のランカー（features_sha256 = exp016）→ cand_key で重複を除いた上位 25 → <out>/submission.csv
            （tmp に書いて mrr25.validate_submission を通してから os.replace。途中で止まれば呼び出し側の fallback のまま）
@@ -221,6 +223,48 @@ def rank_and_write(tab, model_path: Path, features_path: Path, ids: list, out_cs
                 ranker_sha256=sha256_file(model_path), submission_sha256=sha256_file(out_csv), lightgbm=lgb.__version__)
 
 
+# ---------------------------------------------------------------- 段: glacier の予測（子のプロセス）
+def gl_child(a) -> int:
+    """<out>/glacier/<part>/jobs_in.parquet を予測して shard に書き、<out>/glacier/gl_child.json に記録する。
+    rc 0 = 完了、2 = 上限の時刻で止まった。GLACIER の site（rdkit を入れ替える）はこのプロセスにだけ読み込む。"""
+    import pandas as pd
+    import e2e_timing_v3 as V3
+    import e2e_timing_v4 as V4
+    import glacier_l60 as GL
+    t0 = time.time()
+    gl_root = Path(a.out_dir) / "glacier"
+    gpu = V4.require_device(a.device)
+    pkg = Path(a.gl_pkg) if a.gl_pkg else V3.find_glacier_pkg()
+    site = Path(a.gl_site)
+    sys.path.insert(0, str(pkg))
+    import gl_runner as GR
+
+    def log(*x):
+        print(time.strftime("%H:%M:%S"), *x, flush=True)
+    if a.gl_install:
+        GR.install_site(GR.find_wheels(str(pkg), a.gl_wheels), str(site), log)
+    fn = GL.make_predict_fn(pkg, site, os.cpu_count() or 1, log, device=a.device,
+                            deadline=a.deadline if a.deadline else float("inf"))
+    t_load = round(time.time() - t0, 2)
+    parts = {}
+    for part in ("pool", "tier"):
+        j = pd.read_parquet(gl_root / part / "jobs_in.parquet")
+        parts[part] = dict(jobs=j, n_L=int(j[["molecule_id", "cand_rank"]].drop_duplicates().shape[0]), n_mols_no_cov=None)
+    try:
+        prec = predict_parts(gl_root, parts, fn, log)
+    except Deadline as e:
+        print("TAG " + json.dumps(dict(stage="gl_child_stopped", error=repr(e))), flush=True)
+        return 2
+    try:
+        import rdkit
+        rd = rdkit.__version__
+    except ImportError:
+        rd = None
+    rec = dict(gpu=gpu, pkg=str(pkg), install_load_secs=t_load, parts=prec, rdkit=rd, secs=round(time.time() - t0, 2))
+    (gl_root / "gl_child.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False))
+    return 0
+
+
 # ---------------------------------------------------------------- 全体
 def run(a) -> dict:
     import pandas as pd
@@ -279,26 +323,30 @@ def run(a) -> dict:
         check_deadline(cur)
         ts = time.time()
         jobs = build_gl_jobs(tab[TAB_COLS])
-        t_jobs = round(time.time() - ts, 2)
-        import e2e_timing_v3 as V3
-        import e2e_timing_v4 as V4
-        import glacier_l60 as GL
-        gpu = V4.require_device(a.device)
-        pkg = Path(a.gl_pkg) if a.gl_pkg else V3.find_glacier_pkg()
-        site = Path(a.gl_site)
-        sys.path.insert(0, str(pkg))
-        import gl_runner as GR
-
-        def log(*x):
-            print(time.strftime("%H:%M:%S"), *x, flush=True)
-        ti = time.time()
-        if a.gl_install:
-            GR.install_site(GR.find_wheels(str(pkg), a.gl_wheels), str(site), log)
-        fn = GL.make_predict_fn(pkg, site, os.cpu_count() or 1, log, device=a.device,
-                                deadline=a.deadline if a.deadline else float("inf"))
-        t_load = round(time.time() - ti, 2)
         gl_root = out / "glacier"
-        prec = predict_parts(gl_root, jobs, fn, log)
+        for part, d in jobs.items():
+            (gl_root / part).mkdir(parents=True, exist_ok=True)
+            d["jobs"].to_parquet(gl_root / part / "jobs_in.parquet", index=False)
+        t_jobs = round(time.time() - ts, 2)
+        # 予測は子のプロセスで（GLACIER の site は rdkit を入れ替えるので、n1・rank_a の段のプロセスに読み込まない）
+        cmd = [sys.executable, "-u", str(Path(__file__).resolve()), "--gl-child", "--out-dir", str(out),
+               "--device", a.device, "--deadline", str(a.deadline), "--gl-site", str(a.gl_site)]
+        cmd += (["--gl-pkg", str(a.gl_pkg)] if a.gl_pkg else []) + (["--gl-wheels", a.gl_wheels] if a.gl_wheels else []) \
+            + ([] if a.gl_install else ["--no-gl-install"])
+        with open(out / "glacier.log", "w") as lg:
+            p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            for line in p.stdout:
+                print(line, end="", flush=True)
+                lg.write(line)
+            rc = p.wait()
+        if rc == 2:
+            raise Deadline("GLACIER の予測が上限の時刻で止まった（子のプロセス）")
+        if rc != 0:
+            raise RuntimeError(f"GLACIER の予測の子のプロセスが rc {rc}（glacier.log を見る）")
+        child = json.loads((gl_root / "gl_child.json").read_text())
+        gpu, t_load, prec = child["gpu"], child["install_load_secs"], child["parts"]
+        for part in prec:
+            prec[part].update(n_L=jobs[part]["n_L"], n_mols_no_cov=jobs[part]["n_mols_no_cov"])
         tm = time.time()
         tab, mrec = add_gl_columns(tab, NAME, gl_root, out)
         if not a.keep_work:        # 予測の shard（400 分子で約 100 MB）は列を作った後は要らない。jobs.parquet は残す
@@ -306,7 +354,7 @@ def run(a) -> dict:
             for part in prec:
                 shutil.rmtree(gl_root / part / "shards", ignore_errors=True)
         n_jobs = sum(v["n_jobs"] for v in prec.values())
-        done("glacier", ts, gpu=gpu, jobs_secs=t_jobs, install_load_secs=t_load, match_secs=round(time.time() - tm, 2),
+        done("glacier", ts, gpu=gpu, child_rdkit=child.get("rdkit"), child_secs=child.get("secs"), jobs_secs=t_jobs, install_load_secs=t_load, match_secs=round(time.time() - tm, 2),
              parts=prec, n_jobs=n_jobs, jobs_per_mol=round(n_jobs / max(1, len(ids)), 2),
              match={k: mrec.get(k) for k in ("n_rows", "n_molecules", "n_molecules_covered", "n_has_gl1", "n_has_gl0",
                                              "n_has_gl0_tier", "n_pairs", "n_pairs_tier", "secs")})
@@ -315,10 +363,12 @@ def run(a) -> dict:
         check_deadline(cur)
         ts = time.time()
         tab, nrec = add_n1_columns(tab, NAME, tab_p, out)
+        import rdkit
+        nrec["rdkit"] = rdkit.__version__
         if not a.keep_work:        # 近傍のキャッシュ（参照の指紋など数百 MB）は出力に残さない
             import shutil
             shutil.rmtree(out / "nbr_cache", ignore_errors=True)
-        done("n1", ts, secs_inner=nrec["secs"], secs_total=nrec["secs_total"], n_rows=nrec["n_rows"],
+        done("n1", ts, rdkit=nrec["rdkit"], secs_inner=nrec["secs"], secs_total=nrec["secs_total"], n_rows=nrec["n_rows"],
              n_nan=nrec["n_nan"], check=nrec["check"])
         # 4) rank_a
         cur = "rank_a"
@@ -345,12 +395,13 @@ def run(a) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--test", type=Path, required=True)
-    ap.add_argument("--sample", type=Path, required=True)
-    ap.add_argument("--ranker64", type=Path, required=True)
-    ap.add_argument("--features64", type=Path, required=True)
-    ap.add_argument("--ranker-a", type=Path, required=True)
-    ap.add_argument("--features-a", type=Path, required=True)
+    ap.add_argument("--test", type=Path)
+    ap.add_argument("--sample", type=Path)
+    ap.add_argument("--ranker64", type=Path)
+    ap.add_argument("--features64", type=Path)
+    ap.add_argument("--ranker-a", type=Path)
+    ap.add_argument("--features-a", type=Path)
+    ap.add_argument("--gl-child", action="store_true", help="内部用: GLACIER の予測だけを行う子のプロセス")
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--t0", type=float, default=0.0, help="ノートの最初のセルの開始（time.time()）。0 = この起動の時刻")
     ap.add_argument("--deadline", type=float, default=0.0, help="time.time() の値。0 = 上限なし")
@@ -363,6 +414,11 @@ def main(argv=None) -> int:
     ap.add_argument("--no-gl-install", dest="gl_install", action="store_false", help="手元の rehearsal: 入れ済みの site")
     ap.add_argument("--keep-work", action="store_true", help="GLACIER の shard と近傍のキャッシュを消さない")
     a = ap.parse_args(argv)
+    if a.gl_child:
+        return gl_child(a)
+    miss = [k for k in ("test", "sample", "ranker64", "features64", "ranker_a", "features_a") if getattr(a, k) is None]
+    if miss:
+        ap.error(f"必要な引数が無い: {miss}")
     try:
         run(a)
     except Deadline:
