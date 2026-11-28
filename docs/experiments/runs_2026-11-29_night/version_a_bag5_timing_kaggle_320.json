@@ -1,0 +1,516 @@
+{
+ "issue": 320,
+ "models": "bag5",
+ "t0": 1795888274.3450303,
+ "deadline": 1795904354.3450303,
+ "device": "cpu",
+ "limit": 40,
+ "skip_glacier": true,
+ "cpu_count": 4,
+ "python": "3.12.13",
+ "code_commit": "f6d1feeabd66808a83c5112df8e8c4e5c6f90aaa",
+ "flows": {
+  "0": {
+   "k": 0,
+   "stages": {
+    "relink": 1.89,
+    "base": 457.19,
+    "glacier": 0.11,
+    "n1": 284.84,
+    "rank_a": 0.09
+   },
+   "models": {
+    "fpnet": {
+     "src": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet/fpnet_fold0.pt",
+     "sha256": "ddf6eaaa8e541a16e3f0357ed30f0346e529054f75d5619aedb6024dcb1bd7f0"
+    },
+    "np": {
+     "src": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models/np_model_fold0.txt",
+     "sha256": "fc3cf78fb451faf24cece28446cbb47690bc7ad5665c71db6ea9c137a409dd93"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.68,
+     "logits": 19.76,
+     "pubchem": 313.88,
+     "qrows": 29.76,
+     "features": 85.73,
+     "cc": 4.83,
+     "rank": 0.07
+    },
+    "n_molecules": 40,
+    "table_rows": 4363,
+    "submission64_sha256": "0586e283e4ac6cf4e87ce9f2cd4ed3472f7f8cb6c4eca74056eff0319be7a507"
+   },
+   "features_sha256": "b44dc2e89057afb05747a9b49f0c629ca59d63f892eee496bf2cea2f8566267f",
+   "gl_keys": {
+    "n_jobs": 9259,
+    "n_keys": 9259,
+    "n_new_in_union": 9259,
+    "n_union": 9259
+   },
+   "glacier": "skipped（時間測定用。has_gl = 0・他は NaN）",
+   "n1": {
+    "n_rows": 4363,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 4363,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 40,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 4363,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 4363,
+     "gl_cos_max": 4363,
+     "gl_ent_mean": 4363,
+     "gl_ent_max": 4363,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 4363,
+     "gl_cos_mean_z": 4363,
+     "gl_cos_mean_dmax": 4363,
+     "gl_cos_mean_softmax": 4363,
+     "gl_cos_mean_sd": 4363,
+     "gl_ent_mean_dmean": 4363,
+     "gl_ent_mean_z": 4363,
+     "gl_ent_mean_dmax": 4363,
+     "gl_ent_mean_softmax": 4363,
+     "gl_ent_mean_sd": 4363,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "0ec29e8ef76d1f2e74ff9f767d9a5fb4811e115eeafd0421a762479eeac654f0",
+    "lightgbm": "4.6.0"
+   },
+   "secs": 746.78
+  },
+  "1": {
+   "k": 1,
+   "stages": {
+    "relink": 1.81,
+    "base": 409.92,
+    "glacier": 0.08,
+    "n1": 276.14,
+    "rank_a": 0.08
+   },
+   "models": {
+    "fpnet": {
+     "src": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet/fpnet_fold1.pt",
+     "sha256": "1739d5683fa94fd73fe3b37db98ac364cb5dfdc22ad5bea9789be9c48d7cadc4"
+    },
+    "np": {
+     "src": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models/np_model_fold1.txt",
+     "sha256": "ef87e32222af06c9a30245d21b2088da71e2c4e231573f3c44d772052f8db1ad"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.54,
+     "logits": 12.66,
+     "pubchem": 304.92,
+     "qrows": 10.68,
+     "features": 75.16,
+     "cc": 4.82,
+     "rank": 0.06
+    },
+    "n_molecules": 40,
+    "table_rows": 4363,
+    "submission64_sha256": "d112d6d5207c939b445a7bb7d39784f630fddad233eb8ea71bb62beab106a2c1"
+   },
+   "features_sha256": "1e81a53e2649ba40d4e331c59a067b39a2a4e7b02809a48acaa6d9a8547ff87e",
+   "gl_keys": {
+    "n_jobs": 9259,
+    "n_keys": 9259,
+    "n_new_in_union": 2682,
+    "n_union": 11941
+   },
+   "glacier": "skipped（時間測定用。has_gl = 0・他は NaN）",
+   "n1": {
+    "n_rows": 4363,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 4363,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 40,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 4363,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 4363,
+     "gl_cos_max": 4363,
+     "gl_ent_mean": 4363,
+     "gl_ent_max": 4363,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 4363,
+     "gl_cos_mean_z": 4363,
+     "gl_cos_mean_dmax": 4363,
+     "gl_cos_mean_softmax": 4363,
+     "gl_cos_mean_sd": 4363,
+     "gl_ent_mean_dmean": 4363,
+     "gl_ent_mean_z": 4363,
+     "gl_ent_mean_dmax": 4363,
+     "gl_ent_mean_softmax": 4363,
+     "gl_ent_mean_sd": 4363,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "1e2b3473e4dfec4f3aa7e5b2dec493dc167d7297fd12b420782889adbf90bc50",
+    "lightgbm": "4.6.0"
+   },
+   "secs": 688.05
+  },
+  "2": {
+   "k": 2,
+   "stages": {
+    "relink": 1.88,
+    "base": 411.95,
+    "glacier": 0.08,
+    "n1": 279.2,
+    "rank_a": 0.07
+   },
+   "models": {
+    "fpnet": {
+     "src": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet/fpnet_fold2.pt",
+     "sha256": "257062cb6ece333226027de6e313792e7b364517adf42a05e0df950b8e27bbe2"
+    },
+    "np": {
+     "src": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models/np_model_fold2.txt",
+     "sha256": "3fc3ee73e007f20f1fcc432795b48fddaf4d0de7c5195b3a5dca2b5bef983092"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.56,
+     "logits": 12.74,
+     "pubchem": 306.92,
+     "qrows": 10.65,
+     "features": 75.12,
+     "cc": 4.83,
+     "rank": 0.06
+    },
+    "n_molecules": 40,
+    "table_rows": 4363,
+    "submission64_sha256": "d6e28ea1c151a3fa83a7ea237e171f8159cd8880218db20544155ea653b792c2"
+   },
+   "features_sha256": "a83e3a27369a40aec301cda15a0df88e53491ccede7b74ca6dc92b6e4f0d7352",
+   "gl_keys": {
+    "n_jobs": 9259,
+    "n_keys": 9259,
+    "n_new_in_union": 1828,
+    "n_union": 13769
+   },
+   "glacier": "skipped（時間測定用。has_gl = 0・他は NaN）",
+   "n1": {
+    "n_rows": 4363,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 4363,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 40,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 4363,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 4363,
+     "gl_cos_max": 4363,
+     "gl_ent_mean": 4363,
+     "gl_ent_max": 4363,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 4363,
+     "gl_cos_mean_z": 4363,
+     "gl_cos_mean_dmax": 4363,
+     "gl_cos_mean_softmax": 4363,
+     "gl_cos_mean_sd": 4363,
+     "gl_ent_mean_dmean": 4363,
+     "gl_ent_mean_z": 4363,
+     "gl_ent_mean_dmax": 4363,
+     "gl_ent_mean_softmax": 4363,
+     "gl_ent_mean_sd": 4363,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "cef8174c994eaf3bbf2d996df07caa3eb3256f68dfeff446ea21060ae4bedbda",
+    "lightgbm": "4.6.0"
+   },
+   "secs": 693.22
+  },
+  "3": {
+   "k": 3,
+   "stages": {
+    "relink": 1.92,
+    "base": 416.23,
+    "glacier": 0.08,
+    "n1": 282.68,
+    "rank_a": 0.08
+   },
+   "models": {
+    "fpnet": {
+     "src": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet/fpnet_fold3.pt",
+     "sha256": "ac61125ef34415d857d58a115e017e0af2aede044e3a5d524029dd1364cbd58c"
+    },
+    "np": {
+     "src": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models/np_model_fold3.txt",
+     "sha256": "ece562ea220eec85cb4cc2556361c2e709e076aa850004ff093d28a4bafbe55f"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.55,
+     "logits": 12.62,
+     "pubchem": 309.69,
+     "qrows": 10.79,
+     "features": 76.51,
+     "cc": 4.89,
+     "rank": 0.07
+    },
+    "n_molecules": 40,
+    "table_rows": 4363,
+    "submission64_sha256": "2861f0f05678566940c2e34aef2c6574834c18cc1e2a64e9a069c4a65e67664d"
+   },
+   "features_sha256": "a0cec6b00079128882f87eef49502d820829153165fc5953aa260e833a174565",
+   "gl_keys": {
+    "n_jobs": 9259,
+    "n_keys": 9259,
+    "n_new_in_union": 1368,
+    "n_union": 15137
+   },
+   "glacier": "skipped（時間測定用。has_gl = 0・他は NaN）",
+   "n1": {
+    "n_rows": 4363,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 4363,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 40,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 4363,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 4363,
+     "gl_cos_max": 4363,
+     "gl_ent_mean": 4363,
+     "gl_ent_max": 4363,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 4363,
+     "gl_cos_mean_z": 4363,
+     "gl_cos_mean_dmax": 4363,
+     "gl_cos_mean_softmax": 4363,
+     "gl_cos_mean_sd": 4363,
+     "gl_ent_mean_dmean": 4363,
+     "gl_ent_mean_z": 4363,
+     "gl_ent_mean_dmax": 4363,
+     "gl_ent_mean_softmax": 4363,
+     "gl_ent_mean_sd": 4363,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "fd3e10870e64360c81c62e958846a87aa1b4442d68c6e93eec6671d90da5655c",
+    "lightgbm": "4.6.0"
+   },
+   "secs": 701.02
+  },
+  "4": {
+   "k": 4,
+   "stages": {
+    "relink": 1.92,
+    "base": 415.15,
+    "glacier": 0.09,
+    "n1": 283.66,
+    "rank_a": 0.08
+   },
+   "models": {
+    "fpnet": {
+     "src": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet/fpnet_fold4.pt",
+     "sha256": "ad0b2a43343287f7deb4334c4ad766e8aa236d7f0bbeb91e3702910ee49aabe7"
+    },
+    "np": {
+     "src": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models/np_model_fold4.txt",
+     "sha256": "88566d03599abebd45ffabb93746967014dfb7d5495bf6f1d3a024d46a284823"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.71,
+     "logits": 13.06,
+     "pubchem": 307.78,
+     "qrows": 10.75,
+     "features": 76.75,
+     "cc": 4.94,
+     "rank": 0.06
+    },
+    "n_molecules": 40,
+    "table_rows": 4363,
+    "submission64_sha256": "1aa35bb8a8d7cba78a4bcedf79fb5c0d11b4effa788d2ce01397d8f15aeb8c1a"
+   },
+   "features_sha256": "6621301e57678ef28ae4972f78fe06825914a273c9830ae58149347947d58576",
+   "gl_keys": {
+    "n_jobs": 9259,
+    "n_keys": 9259,
+    "n_new_in_union": 1231,
+    "n_union": 16368
+   },
+   "glacier": "skipped（時間測定用。has_gl = 0・他は NaN）",
+   "n1": {
+    "n_rows": 4363,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 4363,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 40,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 4363,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 4363,
+     "gl_cos_max": 4363,
+     "gl_ent_mean": 4363,
+     "gl_ent_max": 4363,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 4363,
+     "gl_cos_mean_z": 4363,
+     "gl_cos_mean_dmax": 4363,
+     "gl_cos_mean_softmax": 4363,
+     "gl_cos_mean_sd": 4363,
+     "gl_ent_mean_dmean": 4363,
+     "gl_ent_mean_z": 4363,
+     "gl_ent_mean_dmax": 4363,
+     "gl_ent_mean_softmax": 4363,
+     "gl_ent_mean_sd": 4363,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "b2b0530fdad3abe73a7934faf635894d133c59bee7ec7d8e3c928b91944b05ee",
+    "lightgbm": "4.6.0"
+   },
+   "secs": 700.93
+  }
+ },
+ "completed": [
+  "flow0",
+  "flow1",
+  "flow2",
+  "flow3",
+  "flow4",
+  "combine"
+ ],
+ "submission": "bag5",
+ "stopped_at": null,
+ "error": null,
+ "fp_dir": "/kaggle/input/datasets/dmitriigluzdov/casmi26-fold-safe-fpnet",
+ "np_dir": "/kaggle/input/datasets/taichiiiii/casmi26-bag5-np-models",
+ "wall_from_t0": 3576.4,
+ "combine": {
+  "secs": 0.01,
+  "fallback_cco": 0,
+  "n_cand_min": 25,
+  "n_cand_max": 25,
+  "sha256": "3d5f2518fb2c5f35e734e410412cbfb60d0e29c6a3e2bd293a4bea71bdb18e06",
+  "n_molecules": 40,
+  "union_size_min": 34,
+  "union_size_max": 64,
+  "union_size_mean": 46.62,
+  "top1_same_as_flow0": 35,
+  "top25_set_same_as_flow0": 0
+ },
+ "gl_union_jobs": 16368,
+ "extrapolation": {
+  "wall_secs": 3576.4,
+  "n_molecules": 40,
+  "factor": 10.0,
+  "n_union_jobs": 16368,
+  "spec_ratio": 1.24,
+  "non_glacier": 44347.6,
+  "glacier": 2232.7,
+  "total": 46580.2,
+  "gate": 16200.0,
+  "limit": 32400.0,
+  "margin_to_gate": -30380.2,
+  "verdict": "上限外"
+ }
+}
