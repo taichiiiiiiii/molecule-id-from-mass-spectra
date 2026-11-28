@@ -63,7 +63,7 @@ Issue #322（計画 2026-11-29 夜 項目 5、カード t_8e63a539）。Refs #3 
 - H&M 1 位（playbook の S2）: fold のモデルを試験時にまとめた記述があるかは、今回は開いていない
 - Dwork ほか 2001 "Rank aggregation methods for the web"（部分順位の Markov chain の方法。S5 が引用）: 開いていない
 - LightGBM の GitHub issue #3326（https://github.com/lightgbm-org/LightGBM/issues/3326）: 協力者が「予測は点ごとで、順位は自分で付ける（group は予測に要らない）」と答えている、と**検索の道具が返した抜粋で読んだだけ**。ページは開いていない
-- LightGBM の公式の説明文に「lambdarank の点はクエリの間で比べられない」と書かれた箇所: 見つけていない。S3 の式からの推論と、S3 に挙げた issue の抜粋だけ
+- LightGBM の公式の説明文に「lambdarank の点はクエリの間で比べられない」と書かれた箇所: 見つけていない。S3 の式からの推論と、上の issue #3326 の抜粋だけ
 
 ## 2. 項目 4（#320）のまとめ方との対応
 
@@ -107,7 +107,7 @@ Issue #322（計画 2026-11-29 夜 項目 5、カード t_8e63a539）。Refs #3 
 
 パネルの分子は train に入っている（S6）。版 A の部品ごとに、パネルの構造を見たかを 4 鍵（生の InChIKey14・正規化キー・scorer_key・identity_group）で数える。
 
-1. FPNet fold 0〜4: README はパネルを 5 本とも除いたと書く。ただし split.parquet は fold 0 のモデルの除外一覧（fold 0 の 55,102 ＋ panel 265）だけを持つ。fold 0 は split.parquet で、fold 1〜4 は `make_split.py` で除外一覧を作り直すか `check_inputs_fold{k}.json` を読んで、パネルの重なりが 0 であることを確かめる
+1. FPNet fold 0〜4: README はパネルを 5 本とも除いたと書く。ただし split.parquet は fold 0 のモデルの除外一覧（fold 0 の 55,102 ＋ panel 265）だけを持つ。fold 0 は split.parquet で、fold 1〜4 は `make_split.py`（手元の `data/ext/foldsafe/` にある）で除外一覧を作り直す。README に載る `check_inputs_fold{k}.json` は手元に無いので、使うなら dataset から取る（make_split.py を優先する）。そのうえで、パネルの重なりが 0 であることを確かめる
 2. 天然物のモデル（#240、`scripts/features/np_likeness.py`）: コードを読んだ限り、正例 = v2 プールの COCONUT の構造。bucket は、train の構造に当たればその fold_identity、当たらなければ blake2b(キー) mod 5、2 つの fold に当たる行は MULTI（−2）でどのモデルの学習にも入れない。fold k のモデルは bucket ≠ k（MULTI を除く）の行で学習する。パネルの構造に np の群を除く規則は無い（このファイルの中では見つけていない）。そうであれば、パネルの構造は fold_identity ≠ k の np のモデル k の**正例として学習に入っている**（未計数）。数えて 1 本でも重なれば、np_score とその相対化の列を、両方の腕で欠け（NaN）にする。その場合、この確認は天然物のモデルのバギングを測らず、FPNet のバギングだけを測る、と書く
 3. GLACIER の 15 列: パネルの 220/249 が MassSpecGym の train∪val と重なる（#300 のコメント）。両方の腕で has_gl = 0・他の 14 列は NaN にする（#320 の時間測定のカーネルと同じ埋め方）。GLACIER の予測は走らせない
 4. ランカー（81 列）の学習の問い合わせ: dev は fold 1〜4 の hold の構造で、np の群は除いている（`scripts/bench/make_lists.py` の説明、`scripts/ranker/build_groups.py` の training_pool）。学習の問い合わせとパネルの重なりが 4 鍵で 0 であることを確かめる。パネルの構造が他の分子の窓の中で偽物（負例）として学習に入っている数も数えて記録する（除かない）
