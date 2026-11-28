@@ -1,0 +1,156 @@
+{
+ "issue": 308,
+ "t0": 1795879652.5916219,
+ "deadline": 0.0,
+ "device": "cpu",
+ "limit": 2,
+ "cpu_count": 12,
+ "python": "3.12.14",
+ "code_commit": null,
+ "stages": {
+  "base": {
+   "secs": 27.44,
+   "stages": {
+    "prepare": 0.22,
+    "logits": 2.58,
+    "pubchem": 13.79,
+    "qrows": 3.33,
+    "features": 7.17,
+    "cc": 0.12,
+    "rank": 0.01
+   },
+   "n_molecules": 2,
+   "table_rows": 229,
+   "pubchem_workers": {
+    "workers": 1,
+    "mode": "1",
+    "mem_available": null,
+    "cpu_count": 12,
+    "shared": 18454937,
+    "private": 840501240
+   },
+   "submission64_sha256": "fac64c2e68811ec9c31b9b5ae8fcd3acbb5d81642ce3e8dbde477c45314134e8"
+  },
+  "glacier": {
+   "secs": 10.65,
+   "gpu": "cpu",
+   "jobs_secs": 0.03,
+   "install_load_secs": 3.87,
+   "match_secs": 0.58,
+   "parts": {
+    "pool": {
+     "n_jobs": 218,
+     "n_L": 109,
+     "n_mols_no_cov": 0,
+     "n_shards": 1,
+     "secs": 2.75,
+     "jobs_sha256": "bf50045ca0ec9adc84006f69a0f2765217288227cdd08bca5c13005538a94837"
+    },
+    "tier": {
+     "n_jobs": 240,
+     "n_L": 120,
+     "n_mols_no_cov": 0,
+     "n_shards": 1,
+     "secs": 2.84,
+     "jobs_sha256": "b30c956181072335f7598008f79aa03173503925c3d6364a0abeaf1bff3feb3a"
+    }
+   },
+   "n_jobs": 458,
+   "jobs_per_mol": 229.0,
+   "match": {
+    "n_rows": 229,
+    "n_molecules": 2,
+    "n_molecules_covered": 2,
+    "n_has_gl1": 229,
+    "n_has_gl0": 0,
+    "n_has_gl0_tier": 0,
+    "n_pairs": 327,
+    "n_pairs_tier": 360,
+    "secs": 0.6
+   }
+  },
+  "n1": {
+   "secs": 28.23,
+   "secs_inner": {
+    "load_library": 2.2,
+    "cand_fp": 0.4,
+    "topk": 3.9,
+    "refs_and_sims": 20.6,
+    "features": 0.0
+   },
+   "secs_total": 28.2,
+   "n_rows": 229,
+   "n_nan": {
+    "nbr_ms_mean": 0,
+    "nbr_tani_mean": 0
+   },
+   "check": {
+    "set": "sub_test",
+    "n_rows": 229,
+    "n_nbr0": 0,
+    "n_lt_k": 0,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "n_ms_nan_with_nbr": 0
+   }
+  },
+  "rank_a": {
+   "secs": 0.05,
+   "ranker": 2,
+   "fallback_cco": 0,
+   "n_cand_min": 25,
+   "n_cand_max": 25,
+   "n_rows": 229,
+   "n_nan_score": 0,
+   "nan_gl_n1": {
+    "gl_cos_mean": 0,
+    "gl_cos_max": 0,
+    "gl_ent_mean": 0,
+    "gl_ent_max": 0,
+    "has_gl": 0,
+    "gl_cos_mean_dmean": 0,
+    "gl_cos_mean_z": 0,
+    "gl_cos_mean_dmax": 0,
+    "gl_cos_mean_softmax": 0,
+    "gl_cos_mean_sd": 0,
+    "gl_ent_mean_dmean": 0,
+    "gl_ent_mean_z": 0,
+    "gl_ent_mean_dmax": 0,
+    "gl_ent_mean_softmax": 0,
+    "gl_ent_mean_sd": 0,
+    "nbr_ms_mean": 0,
+    "nbr_tani_mean": 0
+   },
+   "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+   "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+   "submission_sha256": "6bd427e72d82617993487f7e2019d7f7c3cf48a3e3ad3dca59ddae3242fa8e74",
+   "lightgbm": "4.7.0"
+  }
+ },
+ "stage_order": [
+  "base",
+  "glacier",
+  "n1",
+  "rank_a"
+ ],
+ "completed": [
+  "base",
+  "glacier",
+  "n1",
+  "rank_a"
+ ],
+ "stopped_at": null,
+ "error": null,
+ "wall_from_t0": 66.4,
+ "judge": {
+  "wall_from_t0": 66.4,
+  "spec_ratio": 1.24,
+  "scaled": 82.3,
+  "gate": 16200.0,
+  "limit": 32400.0,
+  "margin_to_gate": 16117.7,
+  "verdict": "関門内"
+ }
+}

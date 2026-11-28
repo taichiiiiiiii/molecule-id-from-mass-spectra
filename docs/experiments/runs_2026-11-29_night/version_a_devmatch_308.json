@@ -1,0 +1,378 @@
+{
+ "issue": 308,
+ "set": "b8_f1_a_t10",
+ "molecules": [
+  "mf1a_00000",
+  "mf1a_00001"
+ ],
+ "n_rows": 240,
+ "jobs": {
+  "pool": {
+   "n_dev": 360,
+   "n_new": 360,
+   "same": true
+  },
+  "tier": {
+   "n_dev": 360,
+   "n_new": 360,
+   "same": true
+  }
+ },
+ "dev_preds": {
+  "pool": {
+   "n": 360,
+   "n_ok": 360
+  },
+  "tier": {
+   "n": 360,
+   "n_ok": 360
+  }
+ },
+ "predict": {
+  "pool": {
+   "n_jobs": 360,
+   "n_L": 120,
+   "n_mols_no_cov": 0,
+   "n_shards": 1,
+   "secs": 4.22,
+   "jobs_sha256": "05da6aad201efaf835e63074e44bfbc80f0bd89c909c3ed81c508a2106a03c42"
+  },
+  "tier": {
+   "n_jobs": 360,
+   "n_L": 120,
+   "n_mols_no_cov": 0,
+   "n_shards": 1,
+   "secs": 4.3,
+   "jobs_sha256": "ea7fb91189c2d764b6c0ef12dce97da0c89022a32973b1f067c0fcea629819d2"
+  }
+ },
+ "fresh_predictions": {
+  "threads": 12,
+  "spectra": {
+   "pool": {
+    "n": 360,
+    "n_identical": 295
+   },
+   "tier": {
+    "n": 360,
+    "n_identical": 287
+   }
+  },
+  "columns": {
+   "gl_cos_mean": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.005695760953996654,
+    "n_exact": 174,
+    "n_compared": 240
+   },
+   "gl_cos_max": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.02309297949007305,
+    "n_exact": 193,
+    "n_compared": 240
+   },
+   "gl_ent_mean": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.004064203873103023,
+    "n_exact": 174,
+    "n_compared": 240
+   },
+   "gl_ent_max": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.005998380397246761,
+    "n_exact": 192,
+    "n_compared": 240
+   },
+   "has_gl": {
+    "ok": true,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.0,
+    "n_exact": 240,
+    "n_compared": 240
+   },
+   "gl_cos_mean_dmean": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.005669872495030953,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_cos_mean_z": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.03568597546557406,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_cos_mean_dmax": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.005695760953996598,
+    "n_exact": 174,
+    "n_compared": 240
+   },
+   "gl_cos_mean_softmax": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 4.1907236342206104e-05,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_cos_mean_sd": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 5.465360849638001e-05,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_ent_mean_dmean": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.004053118393181454,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_ent_mean_z": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.035225309436152985,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_ent_mean_dmax": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 0.004064203873103023,
+    "n_exact": 174,
+    "n_compared": 240
+   },
+   "gl_ent_mean_softmax": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 3.604597090356605e-05,
+    "n_exact": 0,
+    "n_compared": 240
+   },
+   "gl_ent_mean_sd": {
+    "ok": false,
+    "same_nan": true,
+    "n": 240,
+    "n_nan": 0,
+    "max_abs_diff": 2.2959946668121844e-05,
+    "n_exact": 0,
+    "n_compared": 240
+   }
+  },
+  "note": "記録だけ（合否にしない）。CPU の推論のスレッドの数で float の下の桁が変わる"
+ },
+ "match": {
+  "n_has_gl1": 240,
+  "n_has_gl0": 0,
+  "n_pairs": 480,
+  "n_pairs_tier": 480
+ },
+ "n1": {
+  "secs_total": 27.7,
+  "n_nan": {
+   "nbr_ms_mean": 0,
+   "nbr_tani_mean": 0
+  }
+ },
+ "columns": {
+  "gl_cos_mean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_max": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_max": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "has_gl": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_mean_dmean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_mean_z": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_mean_dmax": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_mean_softmax": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_cos_mean_sd": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean_dmean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean_z": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean_dmax": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean_softmax": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "gl_ent_mean_sd": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  },
+  "nbr_ms_mean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 4.996003610813204e-16,
+   "n_exact": 20,
+   "n_compared": 240
+  },
+  "nbr_tani_mean": {
+   "ok": true,
+   "same_nan": true,
+   "n": 240,
+   "n_nan": 0,
+   "max_abs_diff": 0.0,
+   "n_exact": 240,
+   "n_compared": 240
+  }
+ },
+ "same_base64": true,
+ "n_features_checked": 81,
+ "atol": 1e-12,
+ "rtol": 0.0,
+ "all_match": true,
+ "version_a_sha256": "b0fdbd31649e54fa2d20240203cad63dbaa3f5a389663c7f35ee6242727417e0",
+ "dev_ref_sha256": "4eb2dadcef53cf3bbe8a56368c2a27d1d7e5ffcdac6f4053045ff50f4ec1c496",
+ "secs": 40.5,
+ "maxrss_bytes": 3074637824,
+ "note": "値は特徴だけ。正解のラベル・MRR は読まない"
+}
