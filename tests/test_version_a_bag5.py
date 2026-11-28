@@ -352,3 +352,14 @@ def test_build_np5_inputs(tmp_path, monkeypatch):
     (tmp_path / "ds/np_model_fold2.txt").write_bytes(b"x")
     with pytest.raises(AssertionError, match="sha256"):
         exec(MKA.SETUP_BAG5, dict(find=lambda pat: tmp_path / "ds" / pat, json=json, hashlib=hashlib))
+
+
+@pytest.mark.parametrize("models", ["bag5", "bag5_timing"])
+def test_committed_bag5_kernels_match_generator(tmp_path, models):
+    d = ROOT / f"kernels/version_a_{models}"
+    assert json.loads((d / "kernel-metadata.json").read_text()) == MKA.kernel_metadata(models)
+    nb = json.loads((d / "notebook.ipynb").read_text())
+    p = MKA.run_params(nb)
+    assert p["models"] == models
+    assert nb == MKA.build_notebook(_root(tmp_path), **p)[0]
+    assert MKA.MK.push_bytes(nb) < MKA.MK.MAX_PUSH_BYTES

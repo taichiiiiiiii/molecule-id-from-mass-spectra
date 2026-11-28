@@ -1,0 +1,576 @@
+{
+ "issue": 320,
+ "models": "bag5",
+ "t0": 1795887206.914262,
+ "deadline": 0.0,
+ "device": "cpu",
+ "limit": 2,
+ "skip_glacier": false,
+ "cpu_count": 12,
+ "python": "3.12.14",
+ "code_commit": null,
+ "flows": {
+  "0": {
+   "k": 0,
+   "stages": {
+    "relink": 0.17,
+    "base": 27.94,
+    "glacier": 12.34,
+    "n1": 27.08,
+    "rank_a": 0.01
+   },
+   "models": {
+    "fpnet": {
+     "src": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe/fpnet_fold0.pt",
+     "sha256": "ddf6eaaa8e541a16e3f0357ed30f0346e529054f75d5619aedb6024dcb1bd7f0"
+    },
+    "np": {
+     "src": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5/np_model_fold0.txt",
+     "sha256": "fc3cf78fb451faf24cece28446cbb47690bc7ad5665c71db6ea9c137a409dd93"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.24,
+     "logits": 2.66,
+     "pubchem": 14.11,
+     "qrows": 3.36,
+     "features": 7.2,
+     "cc": 0.12,
+     "rank": 0.01
+    },
+    "n_molecules": 2,
+    "table_rows": 229,
+    "submission64_sha256": "fac64c2e68811ec9c31b9b5ae8fcd3acbb5d81642ce3e8dbde477c45314134e8"
+   },
+   "features_sha256": "444c57d7fbe3187d84b93ed8fceb4663bed962b3aea3058e3cde2c9b9343f7b9",
+   "gl_keys": {
+    "n_jobs": 458,
+    "n_keys": 458,
+    "n_new_in_union": 458,
+    "n_union": 458
+   },
+   "glacier": {
+    "child": {
+     "gpu": "cpu",
+     "install_load_secs": 4.7,
+     "rdkit": "2026.09.1",
+     "n_memo_before": 0,
+     "n_memo_after": 458,
+     "n_new": 458,
+     "n_keys": 458,
+     "secs": 10.88
+    },
+    "n_has_gl1": 229,
+    "n_has_gl0": 0
+   },
+   "n1": {
+    "n_rows": 229,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 229,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 2,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 229,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 0,
+     "gl_cos_max": 0,
+     "gl_ent_mean": 0,
+     "gl_ent_max": 0,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 0,
+     "gl_cos_mean_z": 0,
+     "gl_cos_mean_dmax": 0,
+     "gl_cos_mean_softmax": 0,
+     "gl_cos_mean_sd": 0,
+     "gl_ent_mean_dmean": 0,
+     "gl_ent_mean_z": 0,
+     "gl_ent_mean_dmax": 0,
+     "gl_ent_mean_softmax": 0,
+     "gl_ent_mean_sd": 0,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "6bd427e72d82617993487f7e2019d7f7c3cf48a3e3ad3dca59ddae3242fa8e74",
+    "lightgbm": "4.7.0"
+   },
+   "secs": 67.9
+  },
+  "1": {
+   "k": 1,
+   "stages": {
+    "relink": 0.2,
+    "base": 25.56,
+    "glacier": 7.3,
+    "n1": 26.7,
+    "rank_a": 0.01
+   },
+   "models": {
+    "fpnet": {
+     "src": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe/fpnet_fold1.pt",
+     "sha256": "1739d5683fa94fd73fe3b37db98ac364cb5dfdc22ad5bea9789be9c48d7cadc4"
+    },
+    "np": {
+     "src": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5/np_model_fold1.txt",
+     "sha256": "ef87e32222af06c9a30245d21b2088da71e2c4e231573f3c44d772052f8db1ad"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.28,
+     "logits": 2.44,
+     "pubchem": 14.08,
+     "qrows": 3.41,
+     "features": 4.96,
+     "cc": 0.16,
+     "rank": 0.01
+    },
+    "n_molecules": 2,
+    "table_rows": 229,
+    "submission64_sha256": "0acfecbcd3da86b1bab4bff0a7765f50e8b41716f68a4ed6f7151cef99a2a211"
+   },
+   "features_sha256": "a2a1b05c1bfc776ac89979d36e00f824d25ac480643c54c900873caf8946c4f8",
+   "gl_keys": {
+    "n_jobs": 458,
+    "n_keys": 458,
+    "n_new_in_union": 126,
+    "n_union": 584
+   },
+   "glacier": {
+    "child": {
+     "gpu": "cpu",
+     "install_load_secs": 4.67,
+     "rdkit": "2026.09.1",
+     "n_memo_before": 458,
+     "n_memo_after": 584,
+     "n_new": 126,
+     "n_keys": 458,
+     "secs": 6.47
+    },
+    "n_has_gl1": 229,
+    "n_has_gl0": 0
+   },
+   "n1": {
+    "n_rows": 229,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 229,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 2,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 229,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 0,
+     "gl_cos_max": 0,
+     "gl_ent_mean": 0,
+     "gl_ent_max": 0,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 0,
+     "gl_cos_mean_z": 0,
+     "gl_cos_mean_dmax": 0,
+     "gl_cos_mean_softmax": 0,
+     "gl_cos_mean_sd": 0,
+     "gl_ent_mean_dmean": 0,
+     "gl_ent_mean_z": 0,
+     "gl_ent_mean_dmax": 0,
+     "gl_ent_mean_softmax": 0,
+     "gl_ent_mean_sd": 0,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "39c8d201dbcf0e8abcf2e481332c471f41867bdf8fd0545e8c98003b065224f1",
+    "lightgbm": "4.7.0"
+   },
+   "secs": 59.77
+  },
+  "2": {
+   "k": 2,
+   "stages": {
+    "relink": 0.17,
+    "base": 24.01,
+    "glacier": 6.61,
+    "n1": 27.12,
+    "rank_a": 0.01
+   },
+   "models": {
+    "fpnet": {
+     "src": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe/fpnet_fold2.pt",
+     "sha256": "257062cb6ece333226027de6e313792e7b364517adf42a05e0df950b8e27bbe2"
+    },
+    "np": {
+     "src": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5/np_model_fold2.txt",
+     "sha256": "3fc3ee73e007f20f1fcc432795b48fddaf4d0de7c5195b3a5dca2b5bef983092"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.23,
+     "logits": 1.22,
+     "pubchem": 13.88,
+     "qrows": 3.36,
+     "features": 5.01,
+     "cc": 0.12,
+     "rank": 0.01
+    },
+    "n_molecules": 2,
+    "table_rows": 229,
+    "submission64_sha256": "07cc7fd399ea926d7616145c94904d8075652907d03e3d28a159c712d2bd8dab"
+   },
+   "features_sha256": "cfa67e87774b9393579b1cc59b84e93c570a891e7386f33427cf4e71a0e92806",
+   "gl_keys": {
+    "n_jobs": 458,
+    "n_keys": 458,
+    "n_new_in_union": 72,
+    "n_union": 656
+   },
+   "glacier": {
+    "child": {
+     "gpu": "cpu",
+     "install_load_secs": 4.69,
+     "rdkit": "2026.09.1",
+     "n_memo_before": 584,
+     "n_memo_after": 656,
+     "n_new": 72,
+     "n_keys": 458,
+     "secs": 5.77
+    },
+    "n_has_gl1": 229,
+    "n_has_gl0": 0
+   },
+   "n1": {
+    "n_rows": 229,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 229,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 2,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 229,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 0,
+     "gl_cos_max": 0,
+     "gl_ent_mean": 0,
+     "gl_ent_max": 0,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 0,
+     "gl_cos_mean_z": 0,
+     "gl_cos_mean_dmax": 0,
+     "gl_cos_mean_softmax": 0,
+     "gl_cos_mean_sd": 0,
+     "gl_ent_mean_dmean": 0,
+     "gl_ent_mean_z": 0,
+     "gl_ent_mean_dmax": 0,
+     "gl_ent_mean_softmax": 0,
+     "gl_ent_mean_sd": 0,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "fc698b15275de632c4b356b7592cdc917917cb72a7f0a500d929f81b90694e0f",
+    "lightgbm": "4.7.0"
+   },
+   "secs": 57.93
+  },
+  "3": {
+   "k": 3,
+   "stages": {
+    "relink": 0.17,
+    "base": 24.35,
+    "glacier": 6.48,
+    "n1": 26.61,
+    "rank_a": 0.01
+   },
+   "models": {
+    "fpnet": {
+     "src": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe/fpnet_fold3.pt",
+     "sha256": "ac61125ef34415d857d58a115e017e0af2aede044e3a5d524029dd1364cbd58c"
+    },
+    "np": {
+     "src": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5/np_model_fold3.txt",
+     "sha256": "ece562ea220eec85cb4cc2556361c2e709e076aa850004ff093d28a4bafbe55f"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.29,
+     "logits": 1.45,
+     "pubchem": 13.95,
+     "qrows": 3.37,
+     "features": 4.94,
+     "cc": 0.12,
+     "rank": 0.01
+    },
+    "n_molecules": 2,
+    "table_rows": 229,
+    "submission64_sha256": "4dce5c859e6b16e0aa661e38444bd664ca95e7e4c66285e0836c2ed8e697165e"
+   },
+   "features_sha256": "81dab47fdb9423552f32cb38321cf4229fcf2a3114d1a2b2862c71f14b0a9c30",
+   "gl_keys": {
+    "n_jobs": 458,
+    "n_keys": 458,
+    "n_new_in_union": 62,
+    "n_union": 718
+   },
+   "glacier": {
+    "child": {
+     "gpu": "cpu",
+     "install_load_secs": 4.71,
+     "rdkit": "2026.09.1",
+     "n_memo_before": 656,
+     "n_memo_after": 718,
+     "n_new": 62,
+     "n_keys": 458,
+     "secs": 5.65
+    },
+    "n_has_gl1": 229,
+    "n_has_gl0": 0
+   },
+   "n1": {
+    "n_rows": 229,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 229,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 2,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 229,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 0,
+     "gl_cos_max": 0,
+     "gl_ent_mean": 0,
+     "gl_ent_max": 0,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 0,
+     "gl_cos_mean_z": 0,
+     "gl_cos_mean_dmax": 0,
+     "gl_cos_mean_softmax": 0,
+     "gl_cos_mean_sd": 0,
+     "gl_ent_mean_dmean": 0,
+     "gl_ent_mean_z": 0,
+     "gl_ent_mean_dmax": 0,
+     "gl_ent_mean_softmax": 0,
+     "gl_ent_mean_sd": 0,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "37339991183a8467216b302ed7cf08722d20b63b1e36f73d8794275acc68d45d",
+    "lightgbm": "4.7.0"
+   },
+   "secs": 57.62
+  },
+  "4": {
+   "k": 4,
+   "stages": {
+    "relink": 0.17,
+    "base": 24.2,
+    "glacier": 6.15,
+    "n1": 27.38,
+    "rank_a": 0.01
+   },
+   "models": {
+    "fpnet": {
+     "src": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe/fpnet_fold4.pt",
+     "sha256": "ad0b2a43343287f7deb4334c4ad766e8aa236d7f0bbeb91e3702910ee49aabe7"
+    },
+    "np": {
+     "src": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5/np_model_fold4.txt",
+     "sha256": "88566d03599abebd45ffabb93746967014dfb7d5495bf6f1d3a024d46a284823"
+    }
+   },
+   "base": {
+    "stages": {
+     "prepare": 0.29,
+     "logits": 1.38,
+     "pubchem": 13.83,
+     "qrows": 3.42,
+     "features": 4.93,
+     "cc": 0.12,
+     "rank": 0.01
+    },
+    "n_molecules": 2,
+    "table_rows": 229,
+    "submission64_sha256": "ea0193866548cdbb6509b7c34e3c65158bd6688d56c66680fd5693d9bbd1c872"
+   },
+   "features_sha256": "9fe8f6704a672ed79ed23ef9419ee4c5342b573f43d3beb3f0de8986a42eb8d0",
+   "gl_keys": {
+    "n_jobs": 458,
+    "n_keys": 458,
+    "n_new_in_union": 44,
+    "n_union": 762
+   },
+   "glacier": {
+    "child": {
+     "gpu": "cpu",
+     "install_load_secs": 4.62,
+     "rdkit": "2026.09.1",
+     "n_memo_before": 718,
+     "n_memo_after": 762,
+     "n_new": 44,
+     "n_keys": 458,
+     "secs": 5.38
+    },
+    "n_has_gl1": 229,
+    "n_has_gl0": 0
+   },
+   "n1": {
+    "n_rows": 229,
+    "n_nan": {
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "check": {
+     "set": "sub_test",
+     "n_rows": 229,
+     "n_nbr0": 0,
+     "n_lt_k": 0,
+     "n_nan": {
+      "nbr_ms_mean": 0,
+      "nbr_tani_mean": 0
+     },
+     "n_ms_nan_with_nbr": 0
+    }
+   },
+   "rank_a": {
+    "ranker": 2,
+    "fallback_cco": 0,
+    "n_cand_min": 25,
+    "n_cand_max": 25,
+    "n_rows": 229,
+    "n_nan_score": 0,
+    "nan_gl_n1": {
+     "gl_cos_mean": 0,
+     "gl_cos_max": 0,
+     "gl_ent_mean": 0,
+     "gl_ent_max": 0,
+     "has_gl": 0,
+     "gl_cos_mean_dmean": 0,
+     "gl_cos_mean_z": 0,
+     "gl_cos_mean_dmax": 0,
+     "gl_cos_mean_softmax": 0,
+     "gl_cos_mean_sd": 0,
+     "gl_ent_mean_dmean": 0,
+     "gl_ent_mean_z": 0,
+     "gl_ent_mean_dmax": 0,
+     "gl_ent_mean_softmax": 0,
+     "gl_ent_mean_sd": 0,
+     "nbr_ms_mean": 0,
+     "nbr_tani_mean": 0
+    },
+    "features_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+    "ranker_sha256": "5050c68e66582c6436a106507fc3e2b09e2ca7edfce9888051ade7909c0701da",
+    "submission_sha256": "42abf83ea9eeeec8a004777533a1a29ca9044ffedb9cbac675c8d2638aa0670f",
+    "lightgbm": "4.7.0"
+   },
+   "secs": 57.91
+  }
+ },
+ "completed": [
+  "flow0",
+  "flow1",
+  "flow2",
+  "flow3",
+  "flow4",
+  "combine"
+ ],
+ "submission": "bag5",
+ "stopped_at": null,
+ "error": null,
+ "fp_dir": "/Users/taichi/コンペティション/Kaggle/Molecule ID From Mass Spectra/data/ext/foldsafe",
+ "np_dir": "/Users/taichi/.hermes/profiles/massspec/cache/scratch/bag5/r5/np5",
+ "wall_from_t0": 301.1,
+ "combine": {
+  "secs": 0.0,
+  "fallback_cco": 0,
+  "n_cand_min": 25,
+  "n_cand_max": 25,
+  "sha256": "2848e97e6cb48573969391032ef48ca2b351064a9652dd50c2e4e2486d424799",
+  "n_molecules": 2,
+  "union_size_min": 54,
+  "union_size_max": 54,
+  "union_size_mean": 54.0,
+  "top1_same_as_flow0": 2,
+  "top25_set_same_as_flow0": 0
+ },
+ "gl_union_jobs": 762,
+ "judge": {
+  "wall_from_t0": 301.1,
+  "spec_ratio": 1.24,
+  "scaled": 373.4,
+  "gate": 16200.0,
+  "limit": 32400.0,
+  "margin_to_gate": 15826.6,
+  "verdict": "関門内"
+ }
+}
