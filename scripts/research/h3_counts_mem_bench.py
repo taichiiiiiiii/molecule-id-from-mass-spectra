@@ -5,7 +5,9 @@
 add_fragment_stats.build_counts の最後の段（塊をつなぐ → CountTable.from_hashed）と、集合ごとの段
 （記録ごとの keep → for_set → own）を同じ順に通して、各段の後の maximum RSS を書く。値（θ・列）は作らない。
 
-    python scripts/research/h3_counts_mem_bench.py --records 18460000 --names 3000000 --structs 275810
+    python scripts/research/h3_counts_mem_bench.py --records 18396000 --names 3834000 --structs 275810
+    # 型は #296 の直し（issuecomment-7240754442）の後の aggregate_records の出力と同じ（構造 int32・env int8・bin int32・
+    # hash int64・数 int32）。
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ def main() -> None:
     ap.add_argument("--names", type=int, required=True)
     ap.add_argument("--structs", type=int, required=True)
     ap.add_argument("--chunks", type=int, default=28)
+    ap.add_argument("--out", help="結果の json を書くパス（任意）")
     a = ap.parse_args()
     out = dict(args=vars(a), rss_gb={})
     out["rss_gb"]["start"] = rss()
@@ -44,9 +47,10 @@ def main() -> None:
         n = per if c < a.chunks - 1 else a.records - per * (a.chunks - 1)
         lo = c * a.structs // a.chunks
         hi = (c + 1) * a.structs // a.chunks
-        s = np.sort(rng.integers(lo, hi, size=n)).astype(np.int64)
-        parts.append((s, rng.integers(0, 2, size=n).astype(np.int64), rng.integers(0, 200_000, size=n).astype(np.int64),
-                      names[rng.integers(0, a.names, size=n)], rng.integers(1, 4, size=n).astype(np.int64)))
+        # aggregate_records の出力と同じ詰めた型（#296 の直し (a)）。構造は名前順の番号なので塊の中も全体も昇順
+        s = np.sort(rng.integers(lo, hi, size=n)).astype(P.S_DT)
+        parts.append((s, rng.integers(0, 2, size=n).astype(P.E_DT), rng.integers(0, 200_000, size=n).astype(P.B_DT),
+                      names[rng.integers(0, a.names, size=n)], rng.integers(1, 4, size=n).astype(P.C_DT)))
     del names
     out["rss_gb"]["parts"] = rss()
     t0 = time.time()
@@ -69,8 +73,11 @@ def main() -> None:
     out["n_records"] = int(len(tab.key))
     out["n_vocab"] = int(len(vocab))
     out["table_bytes"] = int(tab.struct.nbytes + tab.env.nbytes + tab.key.nbytes + tab.cnt.nbytes
-                             + tab._by_struct_order.nbytes + tab._s_sorted.nbytes)
+                             + tab._korder.nbytes + tab._kstart.nbytes + tab._ukey.nbytes)
+    out["set_bytes"] = int(sc.ukey.nbytes + sc.N.nbytes + sc.ubin.nbytes + sc.S.nbytes + sc.nF.nbytes)
     print(json.dumps(out, ensure_ascii=False))
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

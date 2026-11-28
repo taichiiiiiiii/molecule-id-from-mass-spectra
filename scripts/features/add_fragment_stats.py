@@ -45,6 +45,7 @@ TRAIN = ROOT / "data/train.parquet"
 COLS = ["inchikey14", "ingest_lib", "adduct", "ionization_mode", "ms2_mzs", "ms2_normalized_intensities"]
 CHUNK = 10_000           # 塊の構造数（#296 の直し。値には効かない）
 TABLE_COLS = ["set", "molecule_id", "cand_key", "cand_smiles", "query_fold"]
+STRUCT_ORDER = "name"    # 構造の番号 = train_structs を inchikey14 の昇順に並べた位置（#296 の直し (b)）
 
 
 def sha256_file(p: Path) -> str:
@@ -67,7 +68,9 @@ def subset_keys(raw_sorted: np.ndarray, n: int) -> np.ndarray:
 
 
 def build_counts(F, ts: pd.DataFrame, use_raw: np.ndarray, T: dict, chunk: int = CHUNK):
-    """use_raw の構造の参照（構造ごとに先頭 16 行、隠す前）を数える。戻り値 (CountTable, vocab, 本数, 読めない数)。"""
+    """use_raw の構造の参照（構造ごとに先頭 16 行、隠す前）を数える。戻り値 (CountTable, vocab, 本数, 読めない数)。
+    ts は inchikey14 の昇順（構造の番号 = 名前順）、use_raw も名前順なので、塊の集約をつなぐと記録は構造の昇順。"""
+    assert ts.inchikey14.is_monotonic_increasing, "ts は inchikey14 の昇順に並べてから渡す（#296 の直し (b)）"
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -108,9 +111,9 @@ def build_counts(F, ts: pd.DataFrame, use_raw: np.ndarray, T: dict, chunk: int =
                             mode=1 if r.ionization_mode == "positive" else -1)
                 b, fi = P.count_spectrum(fr, spec, F)
                 if len(b):
-                    S.append(np.full(len(b), sid[r.inchikey14], np.int64))
-                    E.append(np.full(len(b), r.ingest_lib in NR.ENVEDA, np.int64))
-                    B.append(b)
+                    S.append(np.full(len(b), sid[r.inchikey14], P.S_DT))
+                    E.append(np.full(len(b), r.ingest_lib in NR.ENVEDA, P.E_DT))
+                    B.append(P._as_int(b, P.B_DT, "bin"))
                     H.append(fr.h[fi])
             c_cnt += time.time() - t2
         t_io += time.time() - t1 - c_cnt
@@ -142,6 +145,7 @@ def build_counts(F, ts: pd.DataFrame, use_raw: np.ndarray, T: dict, chunk: int =
 def save_counts(path: Path, tab, vocab, info: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp.npz")
+    info = dict(info, struct_order=STRUCT_ORDER)
     with open(tmp, "wb") as f:
         np.savez(f, struct=tab.struct, env=tab.env, key=tab.key, cnt=tab.cnt, vocab=vocab,
                  info=np.array(json.dumps(info, ensure_ascii=False)))
@@ -151,6 +155,7 @@ def save_counts(path: Path, tab, vocab, info: dict) -> None:
 def load_counts(path: Path):
     z = np.load(path, allow_pickle=False)
     info = json.loads(str(z["info"]))
+    assert info.get("struct_order") == STRUCT_ORDER, "数の表の構造の番号が名前順でない（古い npz）"
     tab = P.CountTable(z["struct"], z["env"], z["key"], z["cnt"])
     return tab, z["vocab"], info
 
@@ -302,6 +307,7 @@ def main() -> None:
     todo = [h for h in sets if not outs[h].exists()]
     print(f"sets={len(sets)} todo={len(todo)} (skip {len(sets) - len(todo)} existing)", flush=True)
     ts = pd.read_parquet(POOL / "train_structs.parquet", columns=["inchikey14", "smiles", "key"])
+    ts = ts.sort_values("inchikey14", kind="stable").reset_index(drop=True)   # 構造の番号 = 名前順（直し (b)）
     st = pd.read_parquet(FOLDS, columns=["inchikey14", "fold_identity"]).drop_duplicates("inchikey14")
     fold_of = dict(zip(st.inchikey14, st.fold_identity))
     assert all(k in fold_of for k in ts.inchikey14), "structures.parquet に無い train 構造がある"
