@@ -46,7 +46,7 @@ def stage_kit():
 
 def base_cfg(n_rows=None):
     cfg = json.loads((KIT / 'config.json').read_text())
-    cfg.update(train_path=str(TRAIN), work=str(CACHE), epochs=80, holdout_hours=5.0, refit_hours=6.0, external_paths=[])
+    cfg.update(train_path=str(TRAIN), work=str(CACHE), epochs=80, holdout_hours=48.0, refit_hours=48.0, external_paths=[])
     return cfg
 
 
