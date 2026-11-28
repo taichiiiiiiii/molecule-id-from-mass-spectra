@@ -24,9 +24,12 @@
   （[#177 issuecomment-7242084122](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242084122)）
 - 当面の目標: Engine 1 の FPNet と LightGBM 4 本（v4b）を自前の組に替えた版を提出し、baseline からの差で読む
   （[#177 issuecomment-7242323316](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242323316)）
-- 採否は Public ではなくリークの無い手元の検証と照会 fold で分けた CV で決める。診断提出は「動くか・時間に収まるか・baseline より −0.08 より悪くないか」の確認だけで、±0.08 の内側の差で部品を入れる・外すを決めない
+- 採否は Public ではなくリークの無い手元の検証で決める。診断提出は「動くか・時間に収まるか・baseline より −0.08 より悪くないか」の確認だけで、±0.08 の内側の差で部品を入れる・外すを決めない
   （[#177 issuecomment-7076729341](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7076729341)）。
-  ハイパラ調整（重み・しきい値を LB や検証に合わせて動かすこと）はしない
+  版 1・版 2 は照会構造の fold で分けたランカー CV で測る（[#317 issuecomment-7242541537](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7242541537)、`docs/research/fpnet-v2-prereg.md`）。
+  11/29 の指示（[issuecomment-7242323316](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242323316)）は baseline からの差を「±0.035 は誤差」と書いているが、部品の入れる・外すは上の ±0.08 の規則で決める（版 2 の事前登録も −0.08・±0.08 の帯を使う）
+- ハイパラ調整（重み・しきい値を LB や検証に合わせて動かすこと）はしない。ハイパラは既定値に固定
+  （[#177 issuecomment-7167885191](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7167885191)）
 
 ### 状態
 
