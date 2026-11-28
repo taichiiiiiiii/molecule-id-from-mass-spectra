@@ -79,7 +79,7 @@ def test_counts_cache_roundtrip(tmp_path):
     p = tmp_path / "c.npz"
     AF.save_counts(p, tab, vocab, dict(subset=2, use_raw_sha256="x"))
     t2, v2, info = AF.load_counts(p)
-    assert info == dict(subset=2, use_raw_sha256="x") and v2.tolist() == vocab.tolist()
+    assert info == dict(subset=2, use_raw_sha256="x", struct_order="name") and v2.tolist() == vocab.tolist()
     for a in ("struct", "env", "key", "cnt"):
         assert getattr(t2, a).tolist() == getattr(tab, a).tolist()
     assert not (tmp_path / "c.tmp.npz").exists()

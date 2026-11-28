@@ -202,30 +202,46 @@ def _old_table(specs):
     return P.CountTable.from_rows(rows), fid
 
 
-def _new_table(specs, chunk):
+_NAME_ORDER = sorted(range(len(_TRAIN)), key=lambda i: _TRAIN[i])
+_RANK = {i: r for r, i in enumerate(_NAME_ORDER)}        # 構造の番号（名前順、#296 の直し (b)）
+
+
+def _hashed_parts(specs, chunk, sid, agg):
+    """build_counts と同じ形: 名前順の塊ごとに 記録 → agg（aggregate_records）。sid: _TRAIN の位置 → 構造の番号。"""
     frs = {s: P.enumerate_fragments(s, F0, keep_names=False) for s in _TRAIN}
     assert all(fr.name is None for fr in frs.values())
-    order = sorted(range(len(_TRAIN)), key=lambda i: _TRAIN[i])
     parts = []
-    for c0 in range(0, len(order), chunk):
-        chunk_s = {_TRAIN[i] for i in order[c0:c0 + chunk]}
+    for c0 in range(0, len(_NAME_ORDER), chunk):
+        chunk_s = {_TRAIN[i] for i in _NAME_ORDER[c0:c0 + chunk]}
         S, E, B, H = [], [], [], []
         for s, env, sp in specs:
             if s not in chunk_s:
                 continue
             b, fi = P.count_spectrum(frs[s], sp, F0)
-            S.append(np.full(len(b), _TRAIN.index(s)))
+            S.append(np.full(len(b), sid(_TRAIN.index(s))))
             E.append(np.full(len(b), env))
             B.append(b)
             H.append(frs[s].h[fi])
         if S:
-            parts.append(P.aggregate_records(np.concatenate(S), np.concatenate(E), np.concatenate(B), np.concatenate(H)))
-    cat = [np.concatenate([p[i] for p in parts]) for i in range(5)]
+            parts.append(agg(np.concatenate(S), np.concatenate(E), np.concatenate(B), np.concatenate(H)))
+    return [np.concatenate([p[i] for p in parts]) for i in range(5)]
+
+
+def _new_table(specs, chunk):
+    cat = _hashed_parts(specs, chunk, lambda i: _RANK[i], P.aggregate_records)
+    assert cat[0].dtype == P.S_DT and cat[1].dtype == P.E_DT and cat[2].dtype == P.B_DT and cat[4].dtype == P.C_DT
     return P.CountTable.from_hashed(*cat)
 
 
-def _features(tab, ids_of, query, own_struct):
-    sc = tab.for_set(np.ones(len(tab.key), bool))
+def _ref_table(specs, chunk):
+    """PR #299 の版（tests/h3_ref_pr299.py、構造の番号 = _TRAIN の位置、int64）。"""
+    import h3_ref_pr299 as R
+    cat = _hashed_parts(specs, chunk, lambda i: i, R.aggregate_records)
+    return R.CountTable.from_hashed(*cat)
+
+
+def _features(tab, ids_of, query, own_struct, keep=None):
+    sc = tab.for_set(np.ones(len(tab.key), bool) if keep is None else keep)
     cands, owns, forms = [], [], []
     for i, s in enumerate(_CANDS):
         fr = P.enumerate_fragments(s, F0)
@@ -243,10 +259,11 @@ def test_hashed_counts_equal_name_dictionary():
     query = [P.prep(sp, F0) for s in ("CCO", "CC(=O)O", "c1ccccc1O") for sp in _spectra_of(s, rq)]
     own_struct = [{_TRAIN.index(s)} if s in _TRAIN else set() for s in _CANDS]
     f_old = _features(old, lambda fr: np.array([fid.get(nm, -1) for nm in fr.name], np.int64), query, own_struct)
+    own_rank = [{_RANK[i] for i in o} for o in own_struct]
     for chunk in (1, 2, len(_TRAIN)):
         new, vocab = _new_table(specs, chunk)
         assert len(new.key) == len(old.key) and new.cnt.sum() == old.cnt.sum()
-        f_new = _features(new, lambda fr: P.vocab_ids(vocab, fr.h), query, own_struct)
+        f_new = _features(new, lambda fr: P.vocab_ids(vocab, fr.h), query, own_rank)
         for c in P.COLUMNS:
             assert np.array_equal(f_old[c], f_new[c]), (chunk, c)
     assert np.any(f_old["pfs_seen_frac"] > 0)          # 合成の参照で「見た」ピークがある（空の比べではない）
@@ -267,3 +284,56 @@ def test_name_hash_and_aggregate():
     assert voc.tolist() == [-5, 9] and tab.key.tolist() == [(2 << P.FID_BITS) | 1, (3 << P.FID_BITS) | 0]
     with pytest.raises(ValueError):
         P.CountTable.from_hashed(np.array([0]), np.array([0]), np.array([-1]), np.array([1]), np.array([1]))
+
+
+# ---------------------------------------------------------------- 6. #296 のメモリの直し: PR #299 の版（旧）と 4 列が完全一致
+def test_mem_fix_equals_pr299():
+    """詰めた型・構造の番号の名前順・reduceat の for_set（新）が、PR #299 の版（旧、tests/h3_ref_pr299.py）と同じ 4 列。
+    keep が全部・一部の構造を外す・env で外す、own-out あり、塊 1・2・全部。"""
+    rng = np.random.default_rng(0)
+    specs = [(s, int(j % 2), sp) for j, s in enumerate(_TRAIN) for sp in _spectra_of(s, rng)]
+    rq = np.random.default_rng(1)
+    query = [P.prep(sp, F0) for s in ("CCO", "CC(=O)O", "c1ccccc1O") for sp in _spectra_of(s, rq)]
+    own_pos = [{_TRAIN.index(s)} if s in _TRAIN else set() for s in _CANDS]
+    own_rank = [{_RANK[i] for i in o} for o in own_pos]
+    drop_pos = {_TRAIN.index("CCN"), _TRAIN.index("OCC(O)CO")}   # 集合の除外の例（fold k の構造）
+    n_cmp = 0
+    for chunk in (1, 2, len(_TRAIN)):
+        ref, rvoc = _ref_table(specs, chunk)
+        new, nvoc = _new_table(specs, chunk)
+        assert nvoc.tolist() == rvoc.tolist() and len(new.key) == len(ref.key)
+        assert new.struct.dtype == P.S_DT and new.cnt.dtype == P.C_DT and not hasattr(new, "_s_sorted")
+        assert np.all(np.diff(new.struct) >= 0)
+        keeps = [
+            (None, None),
+            (~np.isin(ref.struct, list(drop_pos)), ~np.isin(new.struct, [_RANK[i] for i in drop_pos])),
+            (ref.env, new.env),                                       # enveda 系の行だけ残す
+        ]
+        for kr, kn in keeps:
+            f_ref = _features(ref, lambda fr: P.vocab_ids(rvoc, fr.h), query, own_pos, kr)
+            f_new = _features(new, lambda fr: P.vocab_ids(nvoc, fr.h), query, own_rank, kn)
+            for c in P.COLUMNS:
+                assert np.array_equal(f_ref[c], f_new[c]), (chunk, c)
+            n_cmp += 1
+            sr = ref.for_set(np.ones(len(ref.key), bool) if kr is None else kr)
+            sn = new.for_set(np.ones(len(new.key), bool) if kn is None else kn)
+            for at in ("ukey", "N", "ubin", "S", "nF"):
+                assert getattr(sr, at).tolist() == getattr(sn, at).tolist(), at
+    assert n_cmp == 9
+
+
+def test_count_table_requires_struct_order_and_reduceat():
+    with pytest.raises(ValueError):
+        P.CountTable(np.array([1, 0]), np.array([0, 0]), np.array([5, 6]), np.array([1, 1]))
+    with pytest.raises(ValueError):
+        P.aggregate_records([2 ** 31], [0], [1], [1])            # 構造が int32 の外
+    k = lambda b, f: (b << P.FID_BITS) | f   # noqa: E731
+    tab = P.CountTable(np.array([0, 0, 1, 2]), np.array([0, 1, 0, 0]), np.array([k(3, 1), k(2, 0), k(3, 1), k(2, 0)]),
+                       np.array([2, 1, 5, 4]))
+    sc = tab.for_set(np.array([True, False, True, True]))
+    assert sc.ukey.tolist() == [k(2, 0), k(3, 1)] and sc.N.tolist() == [4, 7]
+    sc0 = tab.for_set(np.array([False, True, False, False]))
+    assert sc0.ukey.tolist() == [k(2, 0)] and sc0.N.tolist() == [1] and sc0.S.tolist() == [1]
+    assert tab.records_of({2, 0}).tolist() == [0, 1, 3] and tab.records_of(set()).tolist() == []
+    empty = P.CountTable(np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0)).for_set(np.zeros(0, bool))
+    assert len(empty.ukey) == 0 and len(empty.S) == 0

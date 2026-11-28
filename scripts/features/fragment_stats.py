@@ -14,6 +14,8 @@
 全 train の数え上げ（#296 の直し）: 断片の名前は 64 bit の hash（name_hash）にして文字列は捨てる。記録は
 (構造, env, bin, 名前の hash) で持ち、塊ごとに aggregate_records でまとめ、CountTable.from_hashed で hash を番号に
 直す（鍵 = (bin << FID_BITS) | 番号、下流は同じ）。値は名前の辞書の版と同じ（tests/test_fragment_stats.py）。
+メモリの直し（#296 issuecomment-7240754442）: 記録は詰めた型、構造の番号は名前順（記録が初めから構造の昇順）、
+集合ごとの数は鍵の順の並べ替えを 1 回だけ作って np.add.reduceat。値は PR #299 の版と同じ（tests/h3_ref_pr299.py）。
 
 本体は numpy と RDKit。frag_rescore（data/ext/frag、CI に無い）はモジュール `F` として引数で受ける
 （使うのは mol_graph・_carriers・_prep_spectrum・DEFAULT_CFG）。値は書き出すだけ（MRR・正解のラベルは作らない）。
@@ -220,23 +222,36 @@ def count_spectrum(fr: Frags, spec: dict, F):
 
 
 # ---------------------------------------------------------------- 数の表
+# 記録の型（#296 の直し (a)(b)、値には効かない）: 構造 int32・env int8（表では bool）・bin int32・名前の hash int64・数 int32
+S_DT, E_DT, B_DT, H_DT, C_DT = np.int32, np.int8, np.int32, np.int64, np.int32
+
+
+def _as_int(x, dt, what):
+    a = np.asarray(x)
+    if a.size and a.dtype != dt:
+        lo, hi = np.iinfo(dt).min, np.iinfo(dt).max
+        if a.min() < lo or a.max() > hi:
+            raise ValueError(f"{what} が {np.dtype(dt).name} の範囲の外")
+    return a.astype(dt, copy=False)
+
+
 def aggregate_records(struct, env, bins, hashes):
     """記録（1 行 = 1 ピーク）の同じ (構造, env, bin, hash) を数にまとめる。戻り値 (struct, env, bin, hash, 数)、
-    (構造, env, bin, hash) の昇順。"""
-    s = np.asarray(struct, np.int64)
-    e = np.asarray(env, np.int64)
-    b = np.asarray(bins, np.int64)
-    h = np.asarray(hashes, np.int64)
+    (構造, env, bin, hash) の昇順。型は S_DT・E_DT・B_DT・H_DT・C_DT（詰めた型）。"""
+    s = _as_int(struct, S_DT, "構造")
+    e = _as_int(env, E_DT, "env")
+    b = _as_int(bins, B_DT, "bin")
+    h = _as_int(hashes, H_DT, "hash")
     if len(s) == 0:
-        z = np.zeros(0, np.int64)
-        return z, z, z, z, z
+        return (np.zeros(0, S_DT), np.zeros(0, E_DT), np.zeros(0, B_DT), np.zeros(0, H_DT), np.zeros(0, C_DT))
     o = np.lexsort((h, b, e, s))
     s, e, b, h = s[o], e[o], b[o], h[o]
+    del o
     first = np.ones(len(s), bool)
     first[1:] = (s[1:] != s[:-1]) | (e[1:] != e[:-1]) | (b[1:] != b[:-1]) | (h[1:] != h[:-1])
     idx = np.flatnonzero(first)
     cnt = np.diff(np.append(idx, len(s)))
-    return s[idx], e[idx], b[idx], h[idx], cnt.astype(np.int64)
+    return s[idx], e[idx], b[idx], h[idx], _as_int(cnt, C_DT, "数")
 
 
 def vocab_ids(vocab: np.ndarray, hashes: np.ndarray) -> np.ndarray:
@@ -249,16 +264,31 @@ def vocab_ids(vocab: np.ndarray, hashes: np.ndarray) -> np.ndarray:
 
 
 class CountTable:
-    """寄与の記録 (構造, enveda 系の行か, 鍵, 数)。for_set(keep) で使う寄与だけの表を作る。"""
+    """寄与の記録 (構造, enveda 系の行か, 鍵, 数)。for_set(keep) で使う寄与だけの表を作る。
+
+    #296 の直し: 記録は構造の昇順でなければならない（構造の番号 = 名前順、塊ごとの集約をつなげばそうなる）。
+    そのため構造の順の argsort・写しを持たない。鍵の昇順の並べ替え（_korder）と鍵の切れ目（_ukey・_kstart）を
+    ここで 1 回だけ作り、集合ごとは np.add.reduceat で鍵ごとに足す（for_set）。"""
 
     def __init__(self, struct: np.ndarray, env: np.ndarray, key: np.ndarray, cnt: np.ndarray):
-        self.struct = np.asarray(struct, np.int64)
-        self.env = np.asarray(env, bool)
-        self.key = np.asarray(key, np.int64)
-        self.cnt = np.asarray(cnt, np.int64)
-        o = np.argsort(self.struct, kind="stable")
-        self._by_struct_order = o
-        self._s_sorted = self.struct[o]
+        self.struct = _as_int(struct, S_DT, "構造")
+        self.env = np.asarray(env).astype(bool, copy=False)
+        self.key = np.asarray(key).astype(np.int64, copy=False)
+        self.cnt = _as_int(cnt, C_DT, "数")
+        n = len(self.struct)
+        if not (len(self.env) == len(self.key) == len(self.cnt) == n):
+            raise ValueError("記録の配列の長さが揃わない")
+        if n > 1 and np.any(self.struct[1:] < self.struct[:-1]):
+            raise ValueError("記録が構造の昇順でない（構造の番号は名前順、塊は名前順に回す）")
+        if n >= np.iinfo(np.int32).max:
+            raise ValueError("記録の数が int32 を超える")
+        self._korder = np.argsort(self.key, kind="stable").astype(np.int32)
+        ks = self.key[self._korder]
+        first = np.ones(n, bool)
+        first[1:] = ks[1:] != ks[:-1]
+        self._kstart = np.flatnonzero(first)
+        self._ukey = ks[self._kstart]
+        del ks, first
 
     @staticmethod
     def from_rows(rows):
@@ -272,26 +302,28 @@ class CountTable:
 
     @staticmethod
     def from_hashed(struct, env, bins, hashes, cnt):
-        """aggregate_records の結果（塊をつないだもの、同じ組は 1 行）から表を作る。戻り値 (CountTable, vocab)。
+        """aggregate_records の結果（塊をつないだもの、同じ組は 1 行、構造の昇順）から表を作る。戻り値 (CountTable, vocab)。
         vocab = 記録に出る名前の hash の昇順、鍵 = (bin << FID_BITS) | vocab の番号。"""
         hashes = np.asarray(hashes, np.int64)
         vocab = np.unique(hashes)
         if len(vocab) >= (1 << FID_BITS):
             raise ValueError("名前の数が FID_BITS を超える")
-        bins = np.asarray(bins, np.int64)
+        bins = np.asarray(bins)
         if len(bins) and (bins.min() < 0 or bins.max() >= (1 << (62 - FID_BITS))):
             raise ValueError("bin が鍵の範囲の外")
-        fid = np.searchsorted(vocab, hashes).astype(np.int64)
-        return CountTable(struct, np.asarray(env).astype(bool), (bins << FID_BITS) | fid, cnt), vocab
+        key = bins.astype(np.int64)
+        key <<= FID_BITS
+        key |= np.searchsorted(vocab, hashes)
+        return CountTable(struct, np.asarray(env).astype(bool), key, cnt), vocab
 
     def records_of(self, structs) -> np.ndarray:
-        """構造の番号の集合の記録の位置。"""
+        """構造の番号の集合の記録の位置（記録は構造の昇順なので範囲で引く）。"""
         if len(structs) == 0:
             return np.zeros(0, np.int64)
         s = np.asarray(sorted(set(int(x) for x in structs)), np.int64)
-        lo = np.searchsorted(self._s_sorted, s, "left")
-        hi = np.searchsorted(self._s_sorted, s, "right")
-        return np.concatenate([self._by_struct_order[a:b] for a, b in zip(lo, hi)]) if len(s) else np.zeros(0, np.int64)
+        lo = np.searchsorted(self.struct, s, "left")
+        hi = np.searchsorted(self.struct, s, "right")
+        return np.concatenate([np.arange(a, b, dtype=np.int64) for a, b in zip(lo, hi)])
 
     def for_set(self, keep: np.ndarray) -> "SetCounts":
         return SetCounts(self, np.asarray(keep, bool))
@@ -302,9 +334,19 @@ class SetCounts:
 
     def __init__(self, table: CountTable, keep: np.ndarray):
         self.t, self.keep = table, keep
-        k, c = table.key[keep], table.cnt[keep]
-        self.ukey, inv = np.unique(k, return_inverse=True)
-        self.N = np.bincount(inv, weights=c, minlength=len(self.ukey)).astype(np.int64) if len(k) else np.zeros(0, np.int64)
+        if len(keep) != len(table.key):
+            raise ValueError("keep の長さが記録の数と違う")
+        if len(table.key):
+            c = np.where(keep, table.cnt, 0).astype(C_DT, copy=False)[table._korder]
+            n_all = np.add.reduceat(c, table._kstart)
+            del c
+            m = n_all > 0                                  # 数は 1 以上なので「keep で残った記録の鍵」と同じ
+            self.ukey = table._ukey[m]
+            self.N = n_all[m].astype(np.int64)
+            del n_all, m
+        else:
+            self.ukey = np.zeros(0, np.int64)
+            self.N = np.zeros(0, np.int64)
         b = self.ukey >> FID_BITS
         self.ubin, binv = np.unique(b, return_inverse=True)
         self.S = np.bincount(binv, weights=self.N, minlength=len(self.ubin)).astype(np.int64) if len(b) else np.zeros(0, np.int64)
@@ -325,7 +367,7 @@ class SetCounts:
             z = np.zeros(0, np.int64)
             return z, z
         u, inv = np.unique(self.t.key[r], return_inverse=True)
-        return u, np.bincount(inv, weights=self.t.cnt[r]).astype(np.int64)
+        return u, np.bincount(inv, weights=self.t.cnt[r].astype(np.int64)).astype(np.int64)
 
     def theta_peaks(self, bins: np.ndarray, peak: np.ndarray, keys: np.ndarray, own=None):
         """ピークごとの log θ と「見た」か。bins: (npk,) 問い合わせの bin、peak・keys: 合った (ピーク, 鍵) の組。"""
