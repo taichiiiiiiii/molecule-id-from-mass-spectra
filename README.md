@@ -14,11 +14,39 @@
 - 評価指標は **MRR@25**。
 - 任は「未知・新規分子の同定」であり、参照ライブラリの類似比較では不十分な
   クラス（3: novel）が最も難しい。
-- 方針:
-  1. まず有効なライブラリ検索ベースライン（class 1）を作る
-  2. class 2 は式・analog伝播で補強
-  3. class 3 は de-novo（フィンガープリント生成 → 候補選択）で対応
-  4. マルチスペクトル集約 + 学習済みランク付けで融合
+
+### いまの方針（2026-11-29 時点。追跡 #3、方針 #177）
+
+- **baseline = 上位の公開ノートの TTP（そのままの写し）**。自前の最小の版（Public 0.247、提出 59007905）から積み上げる方針は改めた
+  （オーナー指示 11/29、[#177 issuecomment-7242063711](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242063711)）
+- **差をつけるのは baseline の中の学習済みモデルを自前で学習したものに替えること**。部品を 1 つだけ替えると下流のランカーとずれるので、
+  その出力を使うランカーも組で学び直す
+  （[#177 issuecomment-7242084122](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242084122)）
+- 当面の目標: Engine 1 の FPNet と LightGBM 4 本（v4b）を自前の組に替えた版を提出し、baseline からの差で読む
+  （[#177 issuecomment-7242323316](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7242323316)）
+- 採否は Public ではなくリークの無い手元の検証と照会 fold で分けた CV で決める。診断提出は「動くか・時間に収まるか・baseline より −0.08 より悪くないか」の確認だけで、±0.08 の内側の差で部品を入れる・外すを決めない
+  （[#177 issuecomment-7076729341](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7076729341)）。
+  ハイパラ調整（重み・しきい値を LB や検証に合わせて動かすこと）はしない
+
+### 状態
+
+- **TTP baseline（#312）**: `kozykappa/casmi26-from-0-501-to-0-511-npx-e180x-vt`（タイトル表記の Public 0.511）を
+  `taichiiiii/casmi26-ttp-baseline` v1 としてバイト一致で写した（[#312 本文](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312)）。
+  commit run の submission.csv は作者のものと sha256 一致（[issuecomment-7245439708](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245439708)）。
+  確認提出 ref 59069840（2026-11-28 21:07 UTC、[issuecomment-7245800814](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245800814)）は
+  **採点待ち**（11-28 23:3x UTC の `kaggle competitions submissions` で PENDING）。0.501〜0.521 なら「再現できた」と読む（#312 本文の事前の読み方）
+- **版 1（#317）**: TC 06 そのもの（作者の A と同じ外し方）で学習する自前 FPNet A′ 1 本と、その出力で学び直した v4b 4 本。
+  版 1a は A′ を学習データづくりと推論の両方に使い、版 1b は作者と同じ形（推論は全データの full1′）
+  （決定: [#317 issuecomment-7242541537](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7242541537)、記録: [issuecomment-7247436177](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7247436177)）。
+  配線カーネル `casmi26-v4b-retrain-ownfp` v1 は **`wiring_mismatch`**（X の 20 列が試走 1 と合わない。最大の差 12.22）で、
+  原因が分かるまで A′ の学習の push へは進まない（[issuecomment-7245714831](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7245714831)）
+- **版 2（#315）**: 版 1 を対照にした工夫入りの自前 FPNet（NP をバッチの半分に、ほか）。事前登録 `docs/research/fpnet-v2-prereg.md` が
+  PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。学習・提出はまだ
+- 最近マージした PR: #321（版 A の 5 組のバギングの分岐、既定は fold0）、#323（fold のバギングと順位の統合の調査）、
+  #325（版 A の誤り分析）、#327（最終 2 本の選び方の規則の下書き）、#328（版 2 の事前登録）、#330（GLACIER の合成スペクトルによる拡張の調査）
+- 提出の記録（`kaggle competitions submissions`、11-28 23:3x UTC に確認）: 最良の Public は **0.495**（58594647、0.495 系統の写し、自前の変更なし）。
+  自前の部品を入れた診断提出は 0.449（58699228、#82 FPNet の差し替え）・0.435（58411499、#77 Engine 2 の自前表）・0.480（58492462、#127）、
+  自前の最小の版は 0.247（59007905、#288）
 - 検証は **アイデンティティ分離（分子が学習と重複しない）hold-out** を使う。
   パブリックLBの波（再ランによるスパーキング）を鵜呑みにしない。
 
