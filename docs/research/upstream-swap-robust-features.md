@@ -10,7 +10,7 @@ Issue #340（2026-11-29 昼 計画 項目 5、F2）。**この文書では何も
 印: **【開いて確かめた】** = 本文を自分で取得して読んだ（読んだ範囲を書く）。**【未確認】** = 開いていない、または開いたが該当の記述が無かった部分。取得はすべて 2026-11-29。
 
 1. **LETOR 3.0 の論文** — Qin T, Liu T-Y, Xu J, Li H. "LETOR: A benchmark collection for research on learning to rank for information retrieval". Inf Retrieval 13, 346–374 (2010). doi:10.1007/s10791-009-9123-y 、著者版 PDF https://microsoft.com/en-us/research/wp-content/uploads/2016/08/letor3.pdf
-   - **【開いて確かめた】** 著者版 PDF を curl で取り、pypdf で文字にして（74,676 字）`QueryLevelNorm` の段落（§3.4 の 3 版の説明と 5-fold の分け方）を読んだ
+   - **【開いて確かめた】** 著者版 PDF を curl で取り、pypdf で文字にして（74,676 字）`QueryLevelNorm` の段落（§3.5 Finalizing Datasets の 3 版の説明と 5-fold の分け方）を読んだ
    - **【未確認】** QueryLevelNorm の**式**。本文は「Taking into consideration that the values of different features or different queries may vary largely, this version further conducted query-level normalization of the feature values based on the Feature MIN version」とだけ書き、式を書いていない（PDF の全文で `QueryLevelNorm` の出現は 2 か所だけ）。よく言われる「クエリ内の min-max で [0,1]」は、この文書では出典で確かめていない
    - ライセンス: 論文は Springer の出版（著者版 PDF は Microsoft Research が公開）。使うのは考え方だけ
 2. **LETOR 4.0** — Qin T, Liu T-Y. "Introducing LETOR 4.0 Datasets". arXiv:1306.2597 (2013). https://arxiv.org/abs/1306.2597 （PDF https://arxiv.org/pdf/1306.2597）
@@ -37,7 +37,7 @@ Issue #340（2026-11-29 昼 計画 項目 5、F2）。**この文書では何も
 ### 1.1 LETOR（出典 1・2）: クエリ単位の正規化は標準の前処理として配られている【開いて確かめた／式は未確認】
 - LETOR 3.0 の 7 データセット、4.0 の MQ2007・MQ2008 は、どれも「NULL・MIN・QueryLevelNorm」の 3 版で配られ、5-fold の分け方は QueryLevelNorm 版に付いている（4.0 の本文）
 - 理由として書かれているのは「特徴の値が、特徴ごと・**クエリごと**に大きく違う」ことだけ
-- LETOR 4.0 の rank aggregation の版は、特徴が「21〜25 本の入力のランキングでの順位」だけ（点を渡さない）
+- LETOR 4.0 の rank aggregation の版は、特徴が「入力のランキングでの文書の順位」だけ（点を渡さない。本文の例の行は 25 列）
 - こちらへの意味: 「クエリの中で揃えた特徴」は、学習順位づけのベンチマークでは前処理の既定。ただし**式が出典に無い**ので、min-max か z かは各自が決める（下の Montague & Aslam が比べている）
 
 ### 1.2 Montague & Aslam 2001（出典 3）: 点を揃える 3 条件と、外れ値に強い正規化【開いて確かめた】
@@ -71,8 +71,8 @@ Issue #340（2026-11-29 昼 計画 項目 5、F2）。**この文書では何も
 
 - **R（クエリの中の単調な変換で変わらない＝並びだけ）**: `fz_rank`、`fz_top`（最大と等しいか）、`gen_rank_fz`、`lib_x_fz`・`ap_x_fz`・`fr_x_fz`（それぞれ lib_max・ap・fr_int に (1 − mr) を掛ける。mr = `_rank_norm(fz_avg)`、450〜456 行）、`agree_lib`・`agree_ap`（ライブラリ・類似物の最良の候補の mr）
 - **Z（クエリの中の正の一次変換で変わらない）**: `fz_z`
-- **S（尺度に依る。ずれには依らないものを含む）**: `fz`・`fz_single`・`fz_merged`（生の点 / 100）、`fz_norm`（/√ビット数）、`fz_gap`・`fz_single_gap`・`fz_merged_gap`・`fz_grp_gap`・`fp_ll_gap`（差なのでずれには依らないが尺度に依る）、`fz_softmax`・`fz_grp_ent`（温度が 4/√nbits の固定。尺度が 2 倍なら鋭さも 2 倍）
-- **C（ロジットの確率としての較正に依る）**: `fp_ll`・`fp_cos`・`fp_tan`（σ(z) と 0.5 の閾値）、`el_c`・`el_n`・`el_o`・`el_sum`（FPNet の元素の頭の予測と候補の分子式の差の絶対値）。`el_rank` は順位だが、元素の頭の出力の並びなので R に近い
+- **S（尺度に依る。ずれには依らないものを含む）**: `fz`・`fz_single`・`fz_merged`（生の点 / 100）、`fz_norm`（/√(候補のビット数 cbits)、378 行）、`fz_gap`・`fz_single_gap`・`fz_merged_gap`・`fz_grp_gap`（差なのでずれには依らないが尺度に依る）、`fz_softmax`・`fz_grp_ent`（指数の前の係数 4/√nbits＝温度の逆数が固定。尺度が 2 倍なら鋭さも 2 倍）
+- **C（ロジットの確率としての較正に依る）**: `fp_ll`・`fp_ll_gap`（σ(z_avg) を通した対数尤度とその最大との差、367〜370 行。ll のずれには依らないが z の較正に依る）・`fp_cos`・`fp_tan`（σ(z) と 0.5 の閾値）、`el_c`・`el_n`・`el_o`・`el_sum`（FPNet の元素の頭の予測と候補の分子式の差の絶対値）。`el_rank` は順位だが、元素の頭の出力の並びなので R に近い
 - 版 2 の事前登録（`fpnet-v2-prereg.md` 80 行）では、これらを「値だけ版 2 のバンクで作り直す」と決めてある。この分け方は、その作り直しの後でも、**ランカーを学び直さないとき**にどの列が元の尺度のまま閾値を当てられるかを示す
 - 一般の注意（Montague & Aslam §1）: R・Z だけにすると、クエリの間で比べられる情報（1 位の点の高さ＝確信度、クエリの難しさ）を捨てる。v4b にはクエリ単位の列（`fz_grp_ent`・`fz_grp_gap`、`n_cand` など）もあり、L1 の原因がこれらにある可能性も同じく残る
 
@@ -100,21 +100,23 @@ Issue #340（2026-11-29 昼 計画 項目 5、F2）。**この文書では何も
   - RZ: §2.1 の S・C の列を除いたもの（R・Z の列と、FPNet に依らない列は残す）
   - SC: §2.1 の R・Z の列を除いたもの
 - 仮説（結果の前に書く）: SC の差し替えの損失は full より大きく、RZ の損失は 0 に近い。逆になった、または全部 0 に近いなら、L1 の原因は「ランカーの合わせ込み」ではない側（候補の集合の変化、部品の弱さ）にある
-- 条件（すべて満たすときだけ読む）
+- 条件（すべて満たすときだけ読む。7 は満たせなければ解釈を弱める）
   1. A と A′ の rows が**同じ照会・同じ候補**であること。版 1a の段 1（PR #339、`s1full`）は候補の生成（`EngineCfg(generate=True)`）がバンクの点を使うかが未確認なので、候補が違えば M(AA′) は作れない。先に候補の集合（照会ごとの候補の key の集合）の一致を数え、一致しない照会の数を記録する。一致しない照会は M(AA′) から外し、外した数を書く
   2. A′ の rows は、A′ の push（#317 の関門 g1）と段 1〜3 の完了の後でしかできない。いまある rows は trial 1（作者の A、17,590 行、status incomplete＝syn が無い）だけ
   3. 必要な集合（`fpnet-v2-required-sets.json`: 型 np・nplib・syn・plusk と組 c1・c2・c3）を全部、別々に出す。1 つでも 0 件なら判定しない
-  4. 区間は照会の構造（sid）での対の bootstrap（2,000 回、seed 0、95%）。読む前に M(AA) の per_query の rr から MDE（≈ 2.8·sd(Δrr)/√n）を出して書く
+  4. 区間は照会の構造（sid）での対の bootstrap（2,000 回、seed 0、95%）。MDE（≈ 2.8·sd(Δrr)/√n）は対の差の sd が要るので、M(AA) だけからは出せない。読む前に、sd(Δrr) の代わりに上限 √2·sd(rr)（sd(rr) は M(AA) の per_query の rr、差の 2 つの rr の相関を 0 と置いた上限）を使うと決めて、その値を書く
   5. ハイパラは `ranker_v4b.json` のまま（道具が assert する）。列の組は上の 3 つだけで、結果を見て組を足さない・選ばない
   6. 道具の変更が要る: いまの `ranker_query_fold_cv.py` は基本の 94 列を必ず全部使い、v4b の並びと違えば止まる（379 行）。(a) 学習の rows と採点の rows を別に渡す引数、(b) 基本の列を除く引数（`--allow-non-v4b-features` と組で記録に残す）を足す PR が先に要る
+  7. 上流の点が照会構造を学習で見ていないか: 道具の assert が守るのはランカーの段の fold だけ。A（TC 06）と A′（#336、TC 06 を `--holdout np,nplib,syn,plusk,twin` で学習）のそれぞれで、rows の照会構造が FPNet の学習から外れているか（TC 06 の holdout と段 1 の照会の対応）を先に確かめる。この文書では確かめていない。外れていなければ、M(A′A′) − M(AA) には覚え込みの度合いの差が混ざり、M(AA′) も学習で見た点どうしの比べになって本番の差し替えと同じ意味にならない。その場合は分解の解釈を弱めて書く
 - この測りは**採否を決めない**（部品の採否は #317 の事前登録の規則のまま）。L1 の原因の切り分けにだけ使い、結果は教訓の表に書く
 
 ### 3.2 v3 で測る案（fold-safe の fold 0 のモデルで作った点の列に限る）
-- 条件: v3 で使う点の列は、fold 0 を学習・内部検証・refit から外したモデルで作ったものだけ。v3_c1・v3_c2 の正解 200 + 200 は fold 0（#314 の事前登録コメントで 11/29 に数えた）。A・A′・版 2・#314 の full・fold 1〜4 は v3 の正解を見ているので使わない。v3 では採否を決めない（版 1a・版 2 の部品は train 全体で学習していて v3 の正解を含むため）。C1 と C2 を両方書く（C2 は対照 0.0000＝正解がプールに無いので、プールの中の並びの測りとしては読めない。値は記録する）
+- 条件: v3 で使う点の列は、fold 0 を学習・内部検証・refit から外したモデルで作ったものだけ。v3_c1・v3_c2 の正解 200 + 200 が fold 0 であることの根拠は、モデルごとに別: v3-a（FPNet）は fold-safe FPNet の split（`split.parquet` の fold=hold、`scripts/cv/local_fold0_logits.py` の docstring）で、v3 がそこから作られていることは `docs/research/b8-fold-counts/b8_fold_counts.json` と `trainstruct-bias.md` 30 行の記述による（この文書では数え直していない。v3-a を回す前に、正解が split で fold=hold であることを数え、外れがあればその分子を外して数を書く）。v3-b（#314 のスコアラー）は fold_identity を scorer_key で引いて全部 fold 0（#314 の事前登録コメント、11/29 に数えた）。A・A′・版 2・#314 の full・fold 1〜4 は v3 の正解を見ているので使わない。v3 では採否を決めない（版 1a・版 2 の部品は train 全体で学習していて v3 の正解を含むため）。C1 と C2 を両方書く（C2 は対照 0.0000＝正解がプールに無いので、プールの中の並びの測りとしては読めない。値は記録する）
 - 案 v3-a（今の材料でできる）: fold-safe の fold 0 の FPNet のロジット（`scripts/cv/local_fold0_logits.py`）で `scripts/local_eval/run.py --stages score,prior,frag` を回し、score の点に**クエリの中で**前もって決めた変換をかけて、どの段の出力が動くかを見る
   - 変換（結果の前に固定）: 正の定数倍 c ∈ {0.5, 2}（鋭さの変化の模擬）と、符号つきの冪 sign(x)·|x|^p（p ∈ {0.5, 2}、並びは保つが尺度の形を変える）。これらは上流の差し替えの模擬で、モデルの設定ではない（値を結果で選ばない・足さない）
   - 予想（式から）: score の段は並べ替えだけなので全部の変換で出力が同じ。prior の段は z 標準化の後に人気度を足すので、定数倍では同じ、冪では動く。frag の段は `fuse.rerank_multi` が点をどう使うかを確かめていない（**未確認**）
   - 出力: 各変換で submission の sha256 が対照（821c05b5…・1b561bc0…）と同じか、違えば MRR の差（C1・C2）と動いた分子の数
+  - 読み方: 段ごとの「尺度を受けるか」の確認にだけ使う。結果で変換や入力の形を選ばない（下の注意と同じ。決めるのは §3.1 か事前登録した診断提出だけ）
 - 案 v3-b（別の PR が要る）: 上流を fold-safe の別のモデルに替える。候補は #314 の自前スコアラーの **fold 0** のモデル（fold 0 を学習から外している。`train_fold.py` 102〜107 行、#314 の記録）。ただし入力（Morgan 2048 bit）も出力（neural の点）も FPNet と違うので、`run.py` にスコアラーの段を足す PR が要る（#314 の記録のとおり）。点を (i) 生のまま、(ii) クエリの中の z、(iii) 順位にして同じ prior・frag の段に入れ、上流を替えたときの下流の利得（prior+frag − score だけ）の変わり方を比べる
 - どちらも v3 のための新しい定数・重みを作らない。v3 の値で入力の形を選ばない（形の採否は 3.1 か事前登録した診断提出で）
 
