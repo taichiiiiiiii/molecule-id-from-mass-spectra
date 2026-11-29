@@ -48,13 +48,17 @@
   rows を残して同点の群を分けて比べる配線 v2（PR #318）は 11-29 02:38 UTC に push、**status=ok**（j1〜j4 すべて真、bank_parity 0.0）。
   同時に測った fpnet06-speed は T4 で **0.345 it/s**（見込み 1.61 の約 1/4.7。TC 06 は bf16 autocast）で、A′ 40,000 step は 32.2〜34.0 h と見込まれ、
   A′ の push の関門は **NO-GO**（11 h と GPU の残り 26.95 h を超える。[#317 issuecomment-7250001838](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7250001838)）。
-  次は fp16 autocast での 500 step の速さの測定（[issuecomment-7251491603](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7251491603) の決定、まだ push していない）
+  fp16 autocast（GradScaler つき）の 500 step の測定は **1.504 it/s**（bf16 の 4.36 倍、skip 0、PR #343）で、関門 (a)〜(f) がすべて真（T_lo 7.413 h・T_hi 8.026 h、
+  [issuecomment-7254172643](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7254172643)）。
+  A′-fp16（`taichiiiii/casmi26-fpnet06-aprime-fp16` v1）を 11-29 19:04 JST に push、21:1x JST ごろから RUNNING
+  （[issuecomment-7254185459](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7254185459)。poller `pollers/poll_317_aprime_fp16.sh`）
 - **版 A の T4 での端から端まで（#308）**: `casmi26-version-a-e2e` v1 は COMPLETE。elapsed 6,417.5 s、比 1.24 で 7,957 s、関門 16,200 s の内
   （[#308 issuecomment-7248614610](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/308#issuecomment-7248614610)）。提出はしていない
 - **自前スコアラーの 5 fold（#314、ローカル MPS）**: fold 0 は best epoch 51・診断 MRR@25 0.6482・20,939 s で終わり
   （[#314 issuecomment-7248614796](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7248614796)）、
   fold 1 は best epoch 63・診断 MRR@25 0.6868・26,435 s で終わった。fold 2 は 11-29 15:45 JST に memguard（空き 12% < 15%）で止まり、
-  ループは停止中（`scratch/scorer_train/logs/run_all.loop`。再起動すると fold 2 を最初からやり直す）
+  順番を full → 2 → 3 → 4 に変えた見張り `pollers/watch_314.sh` が 11-29 21:30 JST に full の学習を起動した
+  （[#314 issuecomment-7254484499](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7254484499)、ログ `scratch/scorer_train/logs/foldfull.log`、出力 `models/foldfull/`）
 - **版 2（#315）**: 版 1 を対照にした工夫入りの自前 FPNet（NP をバッチの半分に、ほか）。事前登録 `docs/research/fpnet-v2-prereg.md` が
   PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。学習・提出はまだ
 - 最近マージした PR: #321（版 A の 5 組のバギングの分岐、既定は fold0）、#323（fold のバギングと順位の統合の調査）、
