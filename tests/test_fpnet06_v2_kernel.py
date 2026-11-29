@@ -274,10 +274,13 @@ FAKE_06 = textwrap.dedent(r'''
             ids = D.sample_ids(32)
             if step % 4 == 0:
                 print(f"step {step} bce 0.1000 ctr 1.0000 top1 0.500 el 0.100 lr 3.00e-04 {step * 10 + 5}s 99 spec/s", flush=True)
-        ypos = z = None
-        F = None
-        if False:
-            lb = F.binary_cross_entropy_with_logits(z, ypos)
+        import torch
+        import torch.nn.functional as F
+        z = torch.tensor([[0.0, 2.0], [2.0, -3.0]]).requires_grad_(True)
+        ypos = torch.tensor([[1.0, 1.0], [0.0, 0.0]])
+        lb = F.binary_cross_entropy_with_logits(z, ypos)
+        lb.backward()
+        print('LB %.6f' % lb.item(), flush=True)
         print('  VAL step 2000: np 0.4000 np-merged 0.4100 nplib 0.5000 syn 0.6000 <- best', flush=True)
         open(a.out, 'wb').write(b'best'); open(a.out.replace('.pt', '_last.pt'), 'wb').write(b'last')
         print('ARGS', a.steps, a.holdout, flush=True)
@@ -317,11 +320,15 @@ def test_runner_end_to_end_with_fake_tc(tmp_path):
     assert len(rep["np_frac_first"]) == 10 and rep["np_frac_first_mean"] >= 0.5
     assert rep["patched"]["data"].endswith("DataNP")
     assert rep["copy_diff"]["line_no"] == FAKE_06.split("\r\n").index(
-        "        lb = F.binary_cross_entropy_with_logits(z, ypos)") + 1
+        "    lb = F.binary_cross_entropy_with_logits(z, ypos)") + 1
     assert rep["cmd"][1] == "scripts/fpnet06_v2.py"
     assert rep["cmd"][2:] == v2.TRAIN_ARGS[:3] + [str(work) + "/out/fpnet_v2.pt"] + v2.TRAIN_ARGS[4:]
     log = (work / "out" / "fpnet06_v2.log").read_text()
     assert "DATA_CLASS DataNP" in log and "ARGS 40000 np,nplib,syn,plusk,twin" in log
+    s = lambda t: 1 / (1 + math.exp(-t))
+    hand = ((1 - s(0)) ** 2 * -math.log(s(0)) + (1 - s(2)) ** 2 * -math.log(s(2))
+            + s(2) ** 2 * -math.log(1 - s(2)) + s(-3) ** 2 * -math.log(1 - s(-3))) / 4
+    assert f"LB {hand:.6f}" in log                               # 写しの中で focal の行が実際に走った（関数の中の walrus）
     copy = (r / "scripts" / v2.COPY_NAME).read_bytes()
     assert b"\r\n" in copy and v2.V2_FUNCS.split("'")[1].encode() not in copy
     assert (r / "scripts" / "06_train_fpnet.py").read_bytes() == FAKE_06.encode()   # TC のファイルは書き換えない
