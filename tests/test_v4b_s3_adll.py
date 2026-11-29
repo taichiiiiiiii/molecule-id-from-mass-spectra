@@ -258,3 +258,6 @@ def test_kernel_exits_are_the_preregistered_ones():
               "need = 1.5 * (float(REPORT['cv_run']['wall_s']) + float(REPORT['stage3']['wall_s']))",
               "AF.save_predictors(Path('/kaggle/working') / 'adll_predictors.pkl', models, tk)"):
         assert src.count(s) >= 1, s
+    assert src.count("shutil.copytree(fd, OUT / 'feats_adll')") == 1
+    runner = mk._src(nb["cells"][5])
+    assert runner.count("REPORT['status'] = 'adll_' + str(REPORT['adll'].get('status'))") == 1

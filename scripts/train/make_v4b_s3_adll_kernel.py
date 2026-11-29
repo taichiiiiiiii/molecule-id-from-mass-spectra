@@ -55,7 +55,10 @@ E2_NEW = ("    # 5f. #187 付加イオンの族 adll（7 番目の族、scripts/
           "    else:\n"
           "        REPORT['adll']['status'] = 'skipped_control_failed'\n"
           "    step('adll', status=REPORT['adll'].get('status'), decision=REPORT['adll'].get('decision'))\n"
-          "    ok = bool(ok and REPORT['adll'].get('status') in ADLL_DONE)\n" + E2_OLD)
+          "    ok_ctrl = ok\n"
+          "    ok = bool(ok and REPORT['adll'].get('status') in ADLL_DONE)\n" + E2_OLD +
+          "    if ok_ctrl and not ok:   # 対照は通り、5f が別の出口で終わった（stopped_time など）。対照の失敗と分ける\n"
+          "        REPORT['status'] = 'adll_' + str(REPORT['adll'].get('status'))\n")
 E4_OLD = "                                          'ranker_format', 'ranker_out', 'cv_run', 'cv', 'mismatch')}))\n"
 E4_NEW = "                                          'ranker_format', 'ranker_out', 'cv_run', 'cv', 'adll', 'mismatch')}))\n"
 E5a_OLD = "    REPORT['issue'] = 317\n    REPORT['mode'] = 'v1a_stage3'\n"
@@ -213,6 +216,7 @@ def adll_stage(rep, R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, 
             else:
                 assert np.isnan(F).all()
         AF.write_family_npz(fd / name.replace('.pkl', '.npz'), ugs, blocks)
+    shutil.copytree(fd, OUT / 'feats_adll')   # stopped_time の続き（事前登録 §3）が kernel_sources で読む
     allug = set(int(u) for u in mq.index)
     rep['family_cover'] = dict(n_written=len(seen), n_rows_groups=len(allug), ok=seen == allug)
     assert rep['family_cover']['ok'], 'adll の族が rows の群を覆わない'
