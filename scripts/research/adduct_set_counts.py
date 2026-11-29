@@ -24,6 +24,7 @@ import json
 import os
 from collections import Counter
 
+import numpy as np
 import pandas as pd
 
 HOLDOUTS = ("v3_c1", "v3_c2", "enveda_v1", "v3_c2n")
@@ -116,6 +117,117 @@ def read_enveda_train(path, lib="enveda-180", batch=8192):
     return df
 
 
+# ---------------------------------------------------------------- TC のランカーの照会（#187 の続き、L13 の点検）
+# TC `fe_v4/simulate_v1ctx.py` の Ctx.draw の規則を spec_meta から写す（スペクトルも正解も使わない）:
+# 照会 fold の構造ごとに、ライブラリを「enveda-np-examples（lib 9）→ NP_PREF → ほか」の順（同順位は乱数）に並べ、先頭 2 つの
+# ライブラリから本数 n ~ NQ_DIST のスペクトルを (付加イオン, CE) が重ならないよう優先して選ぶ。c1 はライブラリ 2 つ以上のときだけ、
+# c1・c2 は先頭 2 つ、c3 は先頭 1 つのライブラリの照会。付加イオンに未知があるライブラリの照会は捨てる。正解がプールに無い構造は捨てる。
+TC_LIBS = ("enveda-180", "pluskal_ms2", "riken", "gnps", "massbank", "mona", "spectraverse", "msdial", "drug_plus",
+           "enveda-np-examples", "masaryk")             # casmi/build.py の LIBS の並び（lib の番号）
+TC_NQ_DIST = {1: 0.15, 2: 0.22, 3: 0.25, 4: 0.15, 5: 0.08, 6: 0.06, 8: 0.05, 12: 0.03, 16: 0.01}
+TC_NP_PREF = (2, 3, 4, 5, 6, 7, 10)
+TC_QUERY_FOLDS = ("np", "nplib", "syn", "plusk")
+ENVEDA_LIBS = (0, 9)
+
+
+def _tc_pick(rng, idx, adduct_ix, ce, n):
+    """simulate_v1ctx.pick_spectra と同じ選び方（(付加イオン, CE の丸め) が重ならないものを先に）。"""
+    if len(idx) <= n:
+        return idx
+    keys = [(int(adduct_ix[i]), round(float(ce[i]) if not np.isnan(ce[i]) else -1, 0)) for i in idx]
+    order = rng.permutation(len(idx))
+    seen, chosen = set(), []
+    for o in order:
+        if keys[o] not in seen:
+            seen.add(keys[o])
+            chosen.append(idx[o])
+        if len(chosen) == n:
+            break
+    if len(chosen) < n:
+        cs = set(chosen)
+        chosen += [idx[o] for o in order if idx[o] not in cs][:n - len(chosen)]
+    return np.array(chosen)
+
+
+def tc_queries(sm, fold_of, in_pool, adduct_list, seed=0, regimes=("c1", "c2", "c3"), qlibs=2):
+    """sm: spec_meta（sid・lib・adduct_ix・ce_mean）。照会ごとに (sid, fold, regime, qlib, 付加イオンの tuple) を返す。"""
+    nq_vals = np.array(list(TC_NQ_DIST))
+    p = np.array(list(TC_NQ_DIST.values()))
+    nq_p = p / p.sum()
+    sid = sm["sid"].to_numpy().astype(np.int64)
+    lib = sm["lib"].to_numpy().astype(np.int64)
+    aix = sm["adduct_ix"].to_numpy().astype(np.int64)
+    ce = sm["ce_mean"].to_numpy().astype(np.float64)
+    o = np.argsort(sid, kind="mergesort")
+    s_sorted = sid[o]
+    known = {i for i, a in enumerate(adduct_list) if a != "<unk>"}
+    out = []
+    for s in sorted(k for k, f in fold_of.items() if f in TC_QUERY_FOLDS):
+        lo, hi = np.searchsorted(s_sorted, s, "left"), np.searchsorted(s_sorted, s, "right")
+        idx = np.sort(o[lo:hi])
+        libs = np.unique(lib[idx])
+        if not in_pool.get(s, False) or len(libs) == 0:
+            continue
+        rng = np.random.default_rng([int(seed), int(s)])
+        pref = sorted(libs, key=lambda l: (0 if l == 9 else 1 if l in TC_NP_PREF else 2, rng.random()))
+        per_lib = {}
+        for l in pref[:qlibs]:
+            q = idx[lib[idx] == l]
+            n = int(rng.choice(nq_vals, p=nq_p))
+            q = _tc_pick(rng, q, aix, ce, n)
+            # TC はここで ppm を rng.choice(ppm_pool) で引く。付加イオンには関係しないので、代わりに 1 回引くだけにする
+            # （乱数の消費は TC と同じとは限らない。seed も TC の実行と同じではないので、同じ規則の別の抽選として読む）
+            rng.random()
+            ok = all(int(aix[i]) in known for i in q)
+            per_lib[int(l)] = (q, ok)
+        for reg in regimes:
+            if reg == "c1" and len(libs) < 2:
+                continue
+            for l in (pref[:qlibs] if reg in ("c1", "c2") else pref[:1]):
+                q, ok = per_lib[int(l)]
+                if ok:
+                    out.append((int(s), fold_of[s], reg, int(l), tuple(adduct_list[int(aix[i])] for i in q)))
+    return out
+
+
+def summarize_queries(qs):
+    """照会を分子と同じように数える（1 照会 = 1 分子）。型ごと・enveda のライブラリか否かで分ける。"""
+    res = {}
+    groups = {"all": qs}
+    for f in TC_QUERY_FOLDS:
+        groups[f] = [q for q in qs if q[1] == f]
+    groups["enveda_lib"] = [q for q in qs if q[3] in ENVEDA_LIBS]
+    groups["other_lib"] = [q for q in qs if q[3] not in ENVEDA_LIBS]
+    for f in TC_QUERY_FOLDS:
+        groups[f"{f}|enveda_lib"] = [q for q in qs if q[1] == f and q[3] in ENVEDA_LIBS]
+    for name, g in groups.items():
+        if not g:
+            res[name] = dict(n_queries=0)
+            continue
+        rows = [(i, a) for i, q in enumerate(g) for a in q[4]]
+        df = pd.DataFrame(rows, columns=["molecule_id", "adduct"])
+        s = summarize(df)
+        s["n_queries"] = s.pop("n_molecules")
+        s["by_regime"] = dict(Counter(q[2] for q in g))
+        s["by_qlib"] = {TC_LIBS[k]: int(v) for k, v in sorted(Counter(q[3] for q in g).items())}
+        res[name] = s
+    return res
+
+
+def tc_query_counts(spec_meta, split, structs, pool, adduct_list, seed=0):
+    sm = pd.read_parquet(spec_meta, columns=["sid", "lib", "adduct_ix", "ce_mean"])
+    sp = pd.read_parquet(split, columns=["sid", "fold"])
+    st = pd.read_parquet(structs, columns=["sid", "key"])
+    pk = set(pd.read_parquet(pool, columns=["key"])["key"].astype(str))
+    in_pool = dict(zip(st.sid.to_numpy().tolist(), st.key.astype(str).isin(pk).tolist()))
+    fold_of = dict(zip(sp.sid.to_numpy().tolist(), sp.fold.astype(str).tolist()))
+    qs = tc_queries(sm, fold_of, in_pool, adduct_list, seed=seed)
+    out = summarize_queries(qs)
+    out["_rule"] = ("TC simulate_v1ctx.py Ctx.draw (folds np,nplib,syn,plusk; regimes c1,c2,c3; qlibs 2; "
+                    f"default_rng([seed, sid]) with seed={seed}; same rule, not the same draws as the TC run)")
+    return out
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -131,6 +243,13 @@ def main(argv=None):
     ap.add_argument("--train", default=None)
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--tc-queries", action="store_true",
+                    help="TC のランカーの照会の付加イオンの組も数える（spec_meta・split・train_structs・pool_meta を読む）")
+    ap.add_argument("--spec-meta", default="data/casmi26-spec-cache/cache/spec_meta.parquet")
+    ap.add_argument("--split", default="data/ext/lineage_audit/split.parquet")
+    ap.add_argument("--structs", default="data/ext/v4g/casmi26-v2-pool/train_structs.parquet")
+    ap.add_argument("--pool", default="data/ext/v4g/casmi26-v2-pool/pool_meta.parquet")
+    ap.add_argument("--code", default="data/casmi26-fpnet-code", help="casmi.chem.ADDUCT_LIST の在り処")
     a = ap.parse_args(argv)
     cols = ["molecule_id", "adduct", "instrument_type"]
     res = {"inputs": {}, "sets": {}}
@@ -161,6 +280,13 @@ def main(argv=None):
         frm = g["molecular_formula"].first().to_dict()
         s["same_formula"] = same_formula_pairs(frm, pat)
         res["sets"]["train_enveda180"] = s
+    if a.tc_queries:
+        import sys
+        sys.path.insert(0, a.code)
+        from casmi import chem
+        for p in (a.spec_meta, a.split, a.structs, a.pool):
+            res["inputs"][p] = dict(sha256=sha256(p))
+        res["tc_queries"] = tc_query_counts(a.spec_meta, a.split, a.structs, a.pool, list(chem.ADDUCT_LIST))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1, ensure_ascii=False)
