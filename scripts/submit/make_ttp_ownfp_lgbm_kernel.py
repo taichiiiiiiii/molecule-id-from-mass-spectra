@@ -58,7 +58,11 @@ print('engine FP bank:', _FULL[0] if _FULL else 'fpnet_0 (A) FALLBACK', flush=Tr
 OLD_RK = "RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'))\n"
 
 
+SHA_RE = re.compile(r"(PENDING[A-Za-z0-9_]*|[0-9a-f]{64})")
+
+
 def _own_file(var, kernel, name, sha, subdir=""):
+    assert SHA_RE.fullmatch(sha), ("sha256 must be 64 lowercase hex or PENDING*", var, sha)
     slug = kernel.split("/")[1]
     return (f"def _own_{var}():\n"
             f"    import hashlib as _h\n"

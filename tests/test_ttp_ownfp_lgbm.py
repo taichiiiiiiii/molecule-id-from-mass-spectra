@@ -151,3 +151,29 @@ def test_build_on_synthetic_base_changes_only_bank_and_ranker(monkeypatch):
     assert meta["kernel_sources"] == ["popwenman/casmi26-scorer-train-v80", "taichiiiii/casmi26-fpnet06-aprime-fp16",
                                       "taichiiiii/casmi26-v4b-s3full"]
     assert "id_no" not in meta and meta["id"] == sw.SLUG
+
+
+def test_sha_format_is_checked():
+    for bad in ("b0789970", "B" * 64, "x'; import os; '", "0" * 63):
+        with pytest.raises(AssertionError, match="64 lowercase hex"):
+            sw.new_rk(bad)
+
+
+def test_main_refuses_pending_fpnet_for_1b(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["x", "--base", str(tmp_path / "b.ipynb"), "--base-meta", str(tmp_path / "m.json"),
+                                      "--variant", "1b", "--ranker-sha256", "0" * 64, "--out", str(tmp_path / "o")])
+    with pytest.raises(SystemExit):
+        sw.main()
+    assert not (tmp_path / "o").exists()
+
+
+def test_rebuild_with_real_ranker_sha_changes_two_inner_lines():
+    """s3 の後の作り直し: 凍結セル 37 で変わるのはランカーの sha が入る 2 行（PENDING の判定と assert）だけ。"""
+    a = sw.new_rk("PENDING").splitlines()
+    real = "1" * 64
+    b = sw.new_rk(real).splitlines()
+    assert len(a) == len(b)
+    diff = [(x, y) for x, y in zip(a, b) if x != y]
+    assert len(diff) == 2
+    assert diff[0][1] == f"    if '{real}'.startswith('PENDING'):"
+    assert diff[1][1] == f"    assert s == '{real}', ('OWN_RANKER sha256 mismatch', p, s)"
