@@ -100,7 +100,7 @@ try:
     REP.update(curve=[], val=[], other_lines=[])
     save()
     t1 = time.time()
-    p = subprocess.Popen(cmd, cwd=str(R), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    p = subprocess.Popen(cmd, cwd=str(R), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', bufsize=1)
     killed = threading.Event()
     def _kill():
         killed.set(); p.kill()
