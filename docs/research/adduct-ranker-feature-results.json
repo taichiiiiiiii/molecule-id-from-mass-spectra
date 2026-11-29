@@ -1,0 +1,469 @@
+{
+ "table": [
+  {
+   "view": "full",
+   "type": "np",
+   "label": "[M+H]+",
+   "n": 250,
+   "pos": 210,
+   "auc": 0.6338095238095238,
+   "ci_lo": 0.5514571115863733,
+   "ci_hi": 0.7143268337165352,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "np",
+   "label": "[M-H]-",
+   "n": 250,
+   "pos": 122,
+   "auc": 0.8397797131147541,
+   "ci_lo": 0.7902779647095461,
+   "ci_hi": 0.888250830661858,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "np",
+   "label": "[M+CH2O2-H]-",
+   "n": 250,
+   "pos": 40,
+   "auc": 0.8614285714285714,
+   "ci_lo": 0.8035857041414697,
+   "ci_hi": 0.9148608918806443,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "np",
+   "label": "[M+Na]+",
+   "n": 250,
+   "pos": 60,
+   "auc": 0.5932456140350877,
+   "ci_lo": 0.515146783999243,
+   "ci_hi": 0.6659869868035191,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "nplib",
+   "label": "[M+H]+",
+   "n": 28,
+   "pos": 25,
+   "auc": 0.92,
+   "ci_lo": 0.7307692307692307,
+   "ci_hi": 1.0,
+   "boot_skipped": 80
+  },
+  {
+   "view": "full",
+   "type": "nplib",
+   "label": "[M-H]-",
+   "n": 28,
+   "pos": 13,
+   "auc": 0.9487179487179487,
+   "ci_lo": 0.8449197860962567,
+   "ci_hi": 1.0,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "nplib",
+   "label": "[M+CH2O2-H]-",
+   "n": 28,
+   "pos": 2,
+   "auc": 1.0,
+   "ci_lo": 1.0,
+   "ci_hi": 1.0,
+   "boot_skipped": 246
+  },
+  {
+   "view": "full",
+   "type": "nplib",
+   "label": "[M+Na]+",
+   "n": 28,
+   "pos": 0,
+   "auc": NaN,
+   "ci_lo": null,
+   "ci_hi": null,
+   "boot_skipped": 2000
+  },
+  {
+   "view": "full",
+   "type": "syn",
+   "label": "[M+H]+",
+   "n": 1500,
+   "pos": 1351,
+   "auc": 0.8046090641284855,
+   "ci_lo": 0.7668690807008779,
+   "ci_hi": 0.8425517880923397,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "syn",
+   "label": "[M-H]-",
+   "n": 1500,
+   "pos": 550,
+   "auc": 0.9277894736842105,
+   "ci_lo": 0.914733238189181,
+   "ci_hi": 0.939578107708771,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "syn",
+   "label": "[M+CH2O2-H]-",
+   "n": 1500,
+   "pos": 83,
+   "auc": 0.9498346243123518,
+   "ci_lo": 0.9269009467474918,
+   "ci_hi": 0.9697225432803944,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "syn",
+   "label": "[M+Na]+",
+   "n": 1500,
+   "pos": 64,
+   "auc": 0.7151701775766016,
+   "ci_lo": 0.6480917863466478,
+   "ci_hi": 0.7829014956480657,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "plusk",
+   "label": "[M+H]+",
+   "n": 40,
+   "pos": 35,
+   "auc": 0.9371428571428572,
+   "ci_lo": 0.8258169934640522,
+   "ci_hi": 1.0,
+   "boot_skipped": 7
+  },
+  {
+   "view": "full",
+   "type": "plusk",
+   "label": "[M-H]-",
+   "n": 40,
+   "pos": 21,
+   "auc": 0.899749373433584,
+   "ci_lo": 0.7799862155388472,
+   "ci_hi": 0.9846595752925675,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "plusk",
+   "label": "[M+CH2O2-H]-",
+   "n": 40,
+   "pos": 3,
+   "auc": 0.963963963963964,
+   "ci_lo": 0.8918918918918919,
+   "ci_hi": 1.0,
+   "boot_skipped": 107
+  },
+  {
+   "view": "full",
+   "type": "plusk",
+   "label": "[M+Na]+",
+   "n": 40,
+   "pos": 1,
+   "auc": 0.8461538461538461,
+   "ci_lo": 0.717948717948718,
+   "ci_hi": 0.9487179487179487,
+   "boot_skipped": 742
+  },
+  {
+   "view": "full",
+   "type": "all",
+   "label": "[M+H]+",
+   "n": 1818,
+   "pos": 1621,
+   "auc": 0.7960994184826687,
+   "ci_lo": 0.7611144940324454,
+   "ci_hi": 0.8283317637863878,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "all",
+   "label": "[M-H]-",
+   "n": 1818,
+   "pos": 706,
+   "auc": 0.9162599099190902,
+   "ci_lo": 0.9037498283324997,
+   "ci_hi": 0.9284624763398516,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "all",
+   "label": "[M+CH2O2-H]-",
+   "n": 1818,
+   "pos": 128,
+   "auc": 0.9323317307692308,
+   "ci_lo": 0.910909924572656,
+   "ci_hi": 0.9515616252302481,
+   "boot_skipped": 0
+  },
+  {
+   "view": "full",
+   "type": "all",
+   "label": "[M+Na]+",
+   "n": 1818,
+   "pos": 125,
+   "auc": 0.7220224453632604,
+   "ci_lo": 0.6772196633780458,
+   "ci_hi": 0.7660018816102773,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "np",
+   "label": "[M+H]+",
+   "n": 250,
+   "pos": 171,
+   "auc": 0.6272855133614628,
+   "ci_lo": 0.559700022781747,
+   "ci_hi": 0.6941320744206773,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "np",
+   "label": "[M-H]-",
+   "n": 250,
+   "pos": 96,
+   "auc": 0.7831439393939394,
+   "ci_lo": 0.7269482624113475,
+   "ci_hi": 0.838517339385106,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "np",
+   "label": "[M+CH2O2-H]-",
+   "n": 250,
+   "pos": 32,
+   "auc": 0.851204128440367,
+   "ci_lo": 0.7829236314090854,
+   "ci_hi": 0.9127139313399779,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "np",
+   "label": "[M+Na]+",
+   "n": 250,
+   "pos": 34,
+   "auc": 0.5889161220043573,
+   "ci_lo": 0.4929557725138711,
+   "ci_hi": 0.6795148198575618,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "nplib",
+   "label": "[M+H]+",
+   "n": 27,
+   "pos": 24,
+   "auc": 0.8055555555555556,
+   "ci_lo": 0.4,
+   "ci_hi": 1.0,
+   "boot_skipped": 76
+  },
+  {
+   "view": "test_like",
+   "type": "nplib",
+   "label": "[M-H]-",
+   "n": 27,
+   "pos": 13,
+   "auc": 0.9615384615384616,
+   "ci_lo": 0.8777469135802469,
+   "ci_hi": 1.0,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "nplib",
+   "label": "[M+CH2O2-H]-",
+   "n": 27,
+   "pos": 2,
+   "auc": 1.0,
+   "ci_lo": 1.0,
+   "ci_hi": 1.0,
+   "boot_skipped": 260
+  },
+  {
+   "view": "test_like",
+   "type": "nplib",
+   "label": "[M+Na]+",
+   "n": 27,
+   "pos": 0,
+   "auc": NaN,
+   "ci_lo": null,
+   "ci_hi": null,
+   "boot_skipped": 2000
+  },
+  {
+   "view": "test_like",
+   "type": "syn",
+   "label": "[M+H]+",
+   "n": 1468,
+   "pos": 1336,
+   "auc": 0.7947570767555797,
+   "ci_lo": 0.7537526151884878,
+   "ci_hi": 0.8345280813998435,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "syn",
+   "label": "[M-H]-",
+   "n": 1468,
+   "pos": 491,
+   "auc": 0.9135430585753387,
+   "ci_lo": 0.8989321051519317,
+   "ci_hi": 0.9269126278930554,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "syn",
+   "label": "[M+CH2O2-H]-",
+   "n": 1468,
+   "pos": 67,
+   "auc": 0.9467118369608063,
+   "ci_lo": 0.9177856691919193,
+   "ci_hi": 0.9677333669684962,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "syn",
+   "label": "[M+Na]+",
+   "n": 1468,
+   "pos": 47,
+   "auc": 0.7318789584799437,
+   "ci_lo": 0.6533544123139073,
+   "ci_hi": 0.808387338225297,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "plusk",
+   "label": "[M+H]+",
+   "n": 39,
+   "pos": 33,
+   "auc": 0.7575757575757576,
+   "ci_lo": 0.48568783068783067,
+   "ci_hi": 0.9852116402116402,
+   "boot_skipped": 1
+  },
+  {
+   "view": "test_like",
+   "type": "plusk",
+   "label": "[M-H]-",
+   "n": 39,
+   "pos": 20,
+   "auc": 0.8605263157894737,
+   "ci_lo": 0.7195220841959972,
+   "ci_hi": 0.9656084656084656,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "plusk",
+   "label": "[M+CH2O2-H]-",
+   "n": 39,
+   "pos": 2,
+   "auc": 0.9594594594594594,
+   "ci_lo": 0.855735294117647,
+   "ci_hi": 1.0,
+   "boot_skipped": 253
+  },
+  {
+   "view": "test_like",
+   "type": "plusk",
+   "label": "[M+Na]+",
+   "n": 39,
+   "pos": 1,
+   "auc": 0.8421052631578947,
+   "ci_lo": 0.7297297297297297,
+   "ci_hi": 0.9473684210526315,
+   "boot_skipped": 749
+  },
+  {
+   "view": "test_like",
+   "type": "all",
+   "label": "[M+H]+",
+   "n": 1784,
+   "pos": 1564,
+   "auc": 0.7915513833992095,
+   "ci_lo": 0.7612782277599385,
+   "ci_hi": 0.8228651180293044,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "all",
+   "label": "[M-H]-",
+   "n": 1784,
+   "pos": 620,
+   "auc": 0.8960619665225584,
+   "ci_lo": 0.8814641139727776,
+   "ci_hi": 0.9103658223593823,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "all",
+   "label": "[M+CH2O2-H]-",
+   "n": 1784,
+   "pos": 103,
+   "auc": 0.9277187065027174,
+   "ci_lo": 0.9005932609304635,
+   "ci_hi": 0.9501360307756878,
+   "boot_skipped": 0
+  },
+  {
+   "view": "test_like",
+   "type": "all",
+   "label": "[M+Na]+",
+   "n": 1784,
+   "pos": 82,
+   "auc": 0.7260754922472844,
+   "ci_lo": 0.6667623738961145,
+   "ci_hi": 0.7808045270078389,
+   "boot_skipped": 0
+  }
+ ],
+ "decision": {
+  "rule": "test_like × np: any label with bootstrap 95% CI lower bound > 0.5",
+  "labels_passing": [
+   "[M+H]+",
+   "[M-H]-",
+   "[M+CH2O2-H]-"
+  ],
+  "verdict": "draft_ranker_feature_prereg"
+ },
+ "featurize": {
+  "train": 180787,
+  "train_parse_fail": 0,
+  "eval": 1818,
+  "eval_parse_fail": 0,
+  "n_features": 1241,
+  "seconds": 133.2
+ },
+ "versions": {
+  "rdkit": "2026.09.1",
+  "lightgbm": "4.7.0",
+  "numpy": "2.5.4",
+  "python": "3.12.14"
+ },
+ "seconds": 155.5,
+ "prep_json_sha256": "4dd49de7ffa0383765453636bc6bc6e4f8c1ebaf0294bd7358b9521b00e82acf"
+}
