@@ -24,6 +24,9 @@
                   gl_fuse.rerank_multi、λ=0.5、学習なしなのでリーク無し）
   4b. elem      : （#90、指定時だけ）dedup 後の上位 TOPN で、C・H・N・O・P・S・F・Cl・Br・I 以外の元素を含む候補を
                   含まない候補の後ろへ回す（安定な分割、定数なし。scripts/local_eval/elem_rule.py）
+  4c. scorer    : （#350、指定時だけ）自前スコアラー fold 0 の点（scripts/local_eval/ownscorer.py が
+                  outputs/local_eval/<h>/ownscorer_scores.npz に作る）を、frag の後の最終の並び（重複除去した上位 TOPN の全部）の中で
+                  (z(−順位) + z(点)) / 2 で混ぜて並べ直す（ownscorer.scorer_mix）。--stages score,prior,frag,scorer だけ
   5. output     : InChIKey14 で重複除去した上位 25 → submission 形式 → MRR@25
   記録: （#230、指定時だけ）--dump-ranks <path> で深い順位を CSV に書く。最終の並び（dedup 後の上位 TOPN）に続けて
         窓の残りを score の順（key で dedup）。書き出すだけで、submission の CSV と MRR は変えない
@@ -191,6 +194,7 @@ def nbz_crosscheck(pairs: list, path: Path) -> str:
 
 FRAGNN_STAGES = ("fragnn", "fragnnblind", "fragnn2", "fragnn2blind")   # #120・#196 (h): 段の名前 = npz の名前（<段>_scores.npz）
 FRAGNN_ALLOWED = ("score", "prior", "frag")   # #120 で測る組み合わせ（score,fragnn[blind],prior,frag）の範囲
+SCORER_STAGES = ["score", "prior", "frag", "scorer"]   # #350 で測る組み合わせはこれだけ（この順）
 
 
 def check_stages(stages: list[str]) -> None:
@@ -205,6 +209,8 @@ def check_stages(stages: list[str]) -> None:
     assert len(fn) <= 1, f"{fn} は同時に使えない（#120・#196 は別々に 1 回ずつ採点する。v1 と v2 も混ぜない）"
     bad = [s for s in stages if fn and s not in FRAGNN_ALLOWED and s not in FRAGNN_STAGES]
     assert not bad, f"{fn} は {bad} と併用できない（#120・#196 の範囲外。使えるのは {FRAGNN_ALLOWED}）"
+    assert "scorer" not in stages or list(stages) == SCORER_STAGES, \
+        f"scorer は --stages {','.join(SCORER_STAGES)} だけ（#350 の事前登録の範囲。frag の後に混ぜる）"
 
 
 # ---------------------------------------------------------------- 段 2b: sanpier（#60、等重み）
@@ -344,6 +350,8 @@ def run(holdout: str, stages: list[str], logits_run: str | None = None, logits_d
     check_stages(stages)
     if dump_ranks and ("pubchem" in stages or "joint" in stages):   # #230: 深い順位はプールの並びだけ
         raise ValueError("--dump-ranks は pubchem・joint と併用しない")
+    if dump_ranks and "scorer" in stages:
+        raise ValueError("--dump-ranks は scorer と併用しない（#350）")
     t0 = time.time()
     run_name = logits_run or f"{holdout}_fold0"
     zf = np.load(logits_path(run_name, logits_dir), allow_pickle=True)
@@ -378,6 +386,18 @@ def run(holdout: str, stages: list[str], logits_run: str | None = None, logits_d
         fscores = SP.load_scores(fpath)
         fragnn_diag = {f"{fragnn_stage}_npz": str(fpath),
                        f"{fragnn_stage}_npz_sha256": hashlib.sha256(fpath.read_bytes()).hexdigest()}
+    scorer_diag = {}
+    if "scorer" in stages:   # #350: 点は ownscorer.py が書いた npz。モデルの sha256 は npz の記録（json）で確かめる
+        import hashlib
+        import ownscorer as OS
+        spath = ROOT / f"outputs/local_eval/{holdout}/{OS.NPZ_NAME}"
+        srec = json.loads(spath.with_suffix(".json").read_text())
+        assert srec["checkpoint_sha256"] == OS.FOLD0_SHA256, "scorer の点が fold 0 のモデルのものでない"
+        ssha = hashlib.sha256(spath.read_bytes()).hexdigest()
+        assert srec["npz_sha256"] == ssha, "npz が記録（json）と違う"
+        sscores = OS.load_scores(spath)
+        scorer_diag = dict(scorer_npz=str(spath), scorer_npz_sha256=ssha, scorer_checkpoint_sha256=srec["checkpoint_sha256"],
+                           scorer_reasons={})
     nbz_z, nbz_diag = {}, {}
     if "nbz" in stages:   # #103: 集合ごとに 1 回だけ。z_j は同じ npz（zf）から取る
         pairs = nbz_pairs(query_spectra(holdout))
@@ -406,6 +426,9 @@ def run(holdout: str, stages: list[str], logits_run: str | None = None, logits_d
         lists[mid] = dedup(rows, pool, TOPN)
         if "elem" in stages:   # #90: 天然物らしくない元素を含む候補を後ろへ（安定な分割、定数なし）
             lists[mid] = demote_unusual(lists[mid], lambda r: pool.smiles[r[1]])
+        if "scorer" in stages:   # #350: frag の後の最終の並びの全部の中で混ぜる（npz に分子が無ければ KeyError で止まる）
+            lists[mid], why = OS.scorer_mix(lists[mid], sscores[mid])
+            scorer_diag["scorer_reasons"][why] = scorer_diag["scorer_reasons"].get(why, 0) + 1
     if dump_features is not None:   # #244: 対照の L（lists）の上に特徴を作って書く。以下の段（lib・pubchem・MRR）は通らない
         return _dump(holdout, truth, targets, zf, pool, fpc, hidden, rule, spectra, frag, fcache, lists,
                      logits_path(run_name, logits_dir), Path(dump_features), dump_opts or {})
@@ -486,6 +509,7 @@ def run(holdout: str, stages: list[str], logits_run: str | None = None, logits_d
         res.update(pmi_n_queries=len(zf.files) - 1, pmi_zbar_mean=round(float(zbar.mean()), 4), pmi_zbar_std=round(float(zbar.std()), 4))
     res.update(nbz_diag)   # #103: nbz の組の数・つながりのある分子（記録用）
     res.update(fragnn_diag)   # #120: 読んだ npz のパスと sha256（記録用）
+    res.update(scorer_diag)   # #350: 読んだ npz・モデルの sha256、混ぜた／そのままの分子の数
     (out_dir / f"result_{tag}.json").write_text(json.dumps(res, indent=2))
     return res
 
@@ -523,7 +547,7 @@ def _dump(holdout, truth, targets, zf, pool, fpc, hidden, rule, spectra, frag, f
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--holdout", required=True)
-    ap.add_argument("--stages", default="score,prior", help="カンマ区切り: score[,pmi|,nbz][,sanpier|,fragnn|,fragnnblind][,prior][,frag][,elem][,lib][,reflast][,pubchem]")
+    ap.add_argument("--stages", default="score,prior", help="カンマ区切り: score[,pmi|,nbz][,sanpier|,fragnn|,fragnnblind][,prior][,frag][,elem][,lib][,reflast][,pubchem]、または score,prior,frag,scorer（#350）")
     ap.add_argument("--logits-run", default=None, help="outputs/holdout_eval/<run>/pc_logits.npz（既定 <holdout>_fold0）")
     ap.add_argument("--logits-dir", default=None, help="#199: pc_logits.npz のあるディレクトリ（既定は outputs/holdout_eval/<run>/）")
     ap.add_argument("--truth-dir", default=None, help="#199: truth.csv のあるディレクトリ（既定は outputs/holdouts/<holdout>/）")
