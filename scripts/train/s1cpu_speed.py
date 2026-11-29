@@ -71,20 +71,30 @@ def kernel_queries(n_structs=KERNEL_STRUCTS):
     return TOTAL_QUERIES * n_structs / TOTAL_STRUCTS
 
 
-def speed_estimate(report, meta, kernel_n_cand=None):
+# 作者の記録（TC v1fe_sim1x/log_0.txt・after_sim1x_d2.log。sim1_trial.py の AUTHOR_* と同じ値）: シャード 0 の最初の
+# 40 構造は 641 s、6 シャード合計は 36,099 シャード秒で 5,350 構造。最初の 40 構造は全体平均より重い（1 構造あたり
+# 16.0 s 対 6.75 s、クエリ数も 5.0 対 2.93 / 構造）ので、1 構造あたりの外挿にはこの比を掛ける（結果の前に固定）
+AUTHOR_FIRST40_S = 641.0
+AUTHOR_FIRST40_STRUCTS = 40
+AUTHOR_TOTAL_SHARD_S = 36099.0
+KAPPA_STRUCT = (AUTHOR_TOTAL_SHARD_S / TOTAL_STRUCTS) / (AUTHOR_FIRST40_S / AUTHOR_FIRST40_STRUCTS)
+
+
+def speed_estimate(report, meta):
     """事前登録の式。report = カーネルの trial_report.json、meta = rows_0_p000_meta.parquet（DataFrame）。
 
     s_struct = 段 1 の構造の処理の秒（done 行、打ち切りなら最後の進み具合の行）÷ 処理した構造数
-    s_cand   = 同じ秒 ÷ 処理したクエリの n_cand の合計（打ち切りで meta が無ければ None）
-    E1 = s_struct × 1,784。E2 = s_cand × C（C = kernel_n_cand。渡されなければ
-         この測定のクエリあたりの n_cand の平均 × 15,701 × 1,784 / 5,350）
+    s_cand   = 同じ秒 ÷ 処理したクエリの n_cand の合計（meta が無ければ None）
+    E1 = s_struct × KAPPA_STRUCT（0.421、作者の記録の最初の 40 構造の重さの補正）× 1,784
+    E2 = s_cand × C（C = この測定のクエリあたりの n_cand の平均 × 15,701 × 1,784 / 5,350）
     固定 = 段 1 を起こすまでの秒（cpu_patch の step の時刻）＋（段 1 の wall − 構造の処理の秒）
     見込み = max(E1, E2) ＋ 固定 を 12 h × 0.8 と比べる。入らなければ、全 5,350 構造に要るカーネルの数も出す。
+    記録だけ: 計画の式そのまま（補正なしの E1_raw = s_struct × 1,784）の見込みと判定（raw_*）。
     """
     S = report.get("summary") or {}
     sec = S.get("seconds")
     ns = S.get("structs") or 0
-    out = dict(seconds=sec, structs=ns, source=S.get("source"))
+    out = dict(seconds=sec, structs=ns, source=S.get("source"), kappa_struct=KAPPA_STRUCT)
     if not sec or not ns:
         out.update(ok=False, reason="no_progress")
         return out
@@ -92,11 +102,9 @@ def speed_estimate(report, meta, kernel_n_cand=None):
     n_cand_sum = int(meta["n_cand"].sum()) if meta is not None and len(meta) else None
     s_cand = sec / n_cand_sum if n_cand_sum else None
     mean_c = float(meta["n_cand"].mean()) if n_cand_sum else None
-    if kernel_n_cand is None and mean_c is not None:
-        c_kernel, c_src = mean_c * kernel_queries(), "この測定の n_cand の平均 × 15,701 × 1,784 / 5,350"
-    else:
-        c_kernel, c_src = kernel_n_cand, "k0 の meta の n_cand の合計"
-    e1 = s_struct * KERNEL_STRUCTS
+    c_kernel = mean_c * kernel_queries() if mean_c is not None else None
+    e1 = s_struct * KAPPA_STRUCT * KERNEL_STRUCTS
+    e1_raw = s_struct * KERNEL_STRUCTS
     e2 = s_cand * c_kernel if (s_cand and c_kernel) else None
     steps = {s["name"]: s["t"] for s in report.get("steps", [])}
     st1 = report.get("stage1") or {}
@@ -104,11 +112,12 @@ def speed_estimate(report, meta, kernel_n_cand=None):
     big = max(e1, e2) if e2 is not None else e1
     est = big + fixed
     limit = SESSION_LIMIT_S * LIMIT_FRAC
+    raw = (max(e1_raw, e2) if e2 is not None else e1_raw) + fixed
     out.update(s_per_struct=s_struct, s_per_cand=s_cand, n_cand_sum=n_cand_sum, n_cand_mean=mean_c,
-               c_kernel=c_kernel, c_kernel_source=c_src, e1_s=e1, e2_s=e2, fixed_s=fixed, est_s=est,
-               est_h=est / 3600, limit_s=limit, ok=bool(est <= limit))
+               c_kernel=c_kernel, e1_s=e1, e2_s=e2, fixed_s=fixed, est_s=est, est_h=est / 3600, limit_s=limit,
+               ok=bool(est <= limit), raw_e1_s=e1_raw, raw_est_s=raw, raw_est_h=raw / 3600, raw_ok=bool(raw <= limit))
     if not out["ok"]:
-        per = max(s_struct * TOTAL_STRUCTS, (s_cand * c_kernel * TOTAL_STRUCTS / KERNEL_STRUCTS) if e2 else 0.0)
+        per = max(s_struct * KAPPA_STRUCT * TOTAL_STRUCTS, (s_cand * c_kernel * TOTAL_STRUCTS / KERNEL_STRUCTS) if e2 else 0.0)
         room = limit - fixed
         out["kernels_needed_all"] = int(math.ceil(per / room)) if room > 0 else None
     return out

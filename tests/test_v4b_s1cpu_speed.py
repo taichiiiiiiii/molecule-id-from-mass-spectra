@@ -144,16 +144,27 @@ def _report(sec=4000.0, structs=40, wall=4020.0, t_patch=80.0):
 def test_speed_estimate_formula_and_limit():
     meta = pd.DataFrame(dict(n_cand=[100] * 200))
     s = sc.speed_estimate(_report(), meta)
+    assert sc.KAPPA_STRUCT == pytest.approx((36099 / 5350) / (641 / 40))
     assert s["s_per_struct"] == 100.0 and s["s_per_cand"] == 4000.0 / 20000
-    assert s["e1_s"] == 100.0 * 1784
+    assert s["e1_s"] == pytest.approx(100.0 * sc.KAPPA_STRUCT * 1784) and s["raw_e1_s"] == 100.0 * 1784
     assert s["e2_s"] == pytest.approx(0.2 * 100 * 15701 * 1784 / 5350)
     assert s["fixed_s"] == pytest.approx(80.0 + 20.0)
     assert s["est_s"] == pytest.approx(max(s["e1_s"], s["e2_s"]) + 100.0)
     assert s["limit_s"] == 12 * 3600 * 0.8 and s["ok"] is False and s["kernels_needed_all"] >= 2
     fast = sc.speed_estimate(_report(sec=400.0, wall=420.0), meta)
     assert fast["ok"] is True and "kernels_needed_all" not in fast
-    k0 = sc.speed_estimate(_report(sec=400.0, wall=420.0), meta, kernel_n_cand=500000)
-    assert k0["c_kernel"] == 500000 and k0["c_kernel_source"].startswith("k0")
+
+
+@pytest.mark.skipif(not TRIAL1_META.exists(), reason="試走 1 の rows が手元に無い（CI）")
+def test_judge_on_trial1_itself_calibrates_the_gate(tmp_path):
+    """試走 1（T4）を CPU の出力の代わりに入れると: 一致は入り、補正つきの速さは入る（6.76 h）、計画の式そのままだと
+    T4 でも入らない（11.5 h > 9.6 h）。補正を入れた理由の記録（結果の前に固定）。"""
+    import s1cpu_judge
+    r = s1cpu_judge.judge(TRIAL1_META.parent, TRIAL1_META.parent)
+    assert r["agree"]["ok"] and r["agree"]["untied"]["n_groups"] == 173 and r["agree"]["untied"]["n_cells_out"] == 0
+    assert r["speed"]["ok"] and r["speed"]["est_h"] == pytest.approx(6.759, abs=0.01)
+    assert not r["speed"]["raw_ok"] and r["speed"]["raw_est_h"] == pytest.approx(11.513, abs=0.01)
+    assert r["decision"]["route"] == "cpu"
 
 
 def test_speed_estimate_without_progress():
