@@ -13,6 +13,11 @@
   段 3（作者の引数）をその切片で通し、出来たランカーが配布の ranker_v4b.pkl と同じ形式・同じ 160 特徴の並びかを確かめる。
   あわせて、自前の fpnet_final.pt を fpnet.ModelBank（推論の読み方）と fpnet6.ModelBank（段 1 の読み方）で読み、
   T4 fp16 のロジットの差が PARITY_TOL（1e-3）以下かを確かめる（実測値を記録）。
+- 配線 v2（#317 issuecomment-7248063565 §4）: v1 の wiring_mismatch は TC v1 エンジン engine.py 356 行の
+  付加イオンの同点の解き方（PYTHONHASHSEED 依存、H3）で一部説明できる。v2 は (a) 段 1 の rows を out/ に写す、
+  (b) 段 1 と同じ env の子プロセスの PYTHONHASHSEED と hash_randomization を記録、(c) 同点の 27 群（TIED_GIDS）を
+  カーネル内で数え直して違えば tie_list_mismatch、(d) v4b_retrain.compare_rows_v2 と判定 1〜4 で status を決める、
+  (e) 段 1 の環境は v1 と同じ。
 - 案 Y（本番）: 段 1 のバンク = 自前 A′、推論のバンク = 自前 full1′。どちらも TC 06_train_fpnet.py そのもので学習する
   （A′ = 既定 --holdout np,nplib,syn,plusk,twin --steps 40000、np の検証で最良の EMA 重み。full1′ = --holdout "" --val_every 40000）。
 - mode sim / train（本番）: 段 1 のエンジンのバンクは「段 1 のクエリの fold を学習から外した自前の FPNet」でなければ止まる
@@ -40,6 +45,7 @@ OWN_SIM_BANK = None
 
 STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_bank_gate を通らなければ止まる
     REPORT['mode'] = MODE
+    REPORT['wiring_version'] = 2   # #317 配線 v2（rows を残す・同点の群で分けて比べる）
     if MODE != 'wiring':
         ok, why = (False, 'OWN_SIM_BANK 未設定') if OWN_SIM_BANK is None else engine_bank_gate(OWN_SIM_BANK)
         REPORT['engine_bank_gate'] = dict(ok=ok, reason=why)
@@ -60,6 +66,19 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
     REPORT['trial1_ref']['ok'] = REPORT['trial1_ref']['meta_sha256'] == TRIAL1['meta_sha256']
     step('trial1_ref', ok=REPORT['trial1_ref']['ok'])
     assert REPORT['trial1_ref']['ok'], ('trial1 ref meta sha256 mismatch', REPORT['trial1_ref'])
+    # 5-0b. 配線 v2 (c): 同点の群を試走 1 の meta と spec_meta から数え、固定の一覧（TIED_GIDS）と照合。違えば段 1 を回さない
+    _ref_meta_df = pd.read_parquet(ref_meta)
+    _sm = pd.read_parquet(SPEC / 'spec_meta.parquet', columns=['sid', 'mode', 'adduct_ix'])
+    TIED = tied_merged_adduct_groups(_ref_meta_df, _sm)
+    del _sm
+    _n_tied_rows = int(_ref_meta_df[_ref_meta_df.gid.isin(list(TIED))].n_cand.sum())
+    REPORT['tie_list'] = dict(expected=list(TIED_GIDS), counted=sorted(TIED), sets=TIED, n_groups=len(TIED),
+                              n_rows=_n_tied_rows, max_query_spectra=MAX_QUERY_SPECTRA,
+                              ok=sorted(TIED) == list(TIED_GIDS))
+    step('tie_list', ok=REPORT['tie_list']['ok'], n_groups=len(TIED), n_rows=_n_tied_rows)
+    if not REPORT['tie_list']['ok']:
+        REPORT['status'] = 'tie_list_mismatch'
+        return
     # 5a. 段 2 の資源（v4b code/fe_v4/res）と族のコードの照合（TC の fams を v4b MANIFEST と）
     _res = R / 'work/analysis/fe_v4/res'
     if _res.is_symlink() or _res.is_file():
@@ -95,9 +114,21 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
         REPORT['bank_parity'] = dict(error=o[-3000:])
     step('bank_parity', **{k: v for k, v in REPORT['bank_parity'].items() if k != 'error'})
 
-    # 5c. 段 1（作者と同じバンク = FPNet A、シャード 0 の 40 構造）
+    # 5c. 段 1（作者と同じバンク = FPNet A、シャード 0 の 40 構造）。環境は v1 と同じ（v2 (e): PYTHONHASHSEED を決めない）
     env = dict(os.environ, **TC_ENV, CUDA_VISIBLE_DEVICES='0')
     cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS
+    # v2 (b): 段 1 と同じ env・同じ python で子プロセスを起こし、PYTHONHASHSEED と hash_randomization を記録する
+    # （どちらも env と起動の仕方だけで決まる値。段 1 の起動そのものは変えない）
+    _hp = subprocess.run([sys.executable, '-c', HASH_PROBE_SRC], cwd=str(R), env=env, capture_output=True, text=True,
+                         timeout=120)
+    try:
+        REPORT['stage1_hash_env'] = json.loads(_hp.stdout.strip().splitlines()[-1])
+    except Exception:
+        REPORT['stage1_hash_env'] = dict(error=(_hp.stdout + _hp.stderr)[-2000:])
+    REPORT['stage1_hash_env']['parent'] = dict(PYTHONHASHSEED=os.environ.get('PYTHONHASHSEED'),
+                                               hash_randomization=int(sys.flags.hash_randomization))
+    REPORT['stage1_hash_env']['env_has_PYTHONHASHSEED'] = 'PYTHONHASHSEED' in env
+    step('stage1_hash_env', **{k: v for k, v in REPORT['stage1_hash_env'].items() if k != 'error'})
     t1 = time.time()
     p = subprocess.run(cmd, cwd=str(R), env=env, capture_output=True, text=True, timeout=STAGE1_TIMEOUT_S)
     (OUT / 'sim1_stdout.log').write_text(p.stdout + p.stderr)
@@ -105,15 +136,22 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
     step('stage1', rc=p.returncode, wall_s=REPORT['stage1']['wall_s'])
     assert p.returncode == 0, 'stage 1 failed'
     sim = R / 'work/analysis/v1fe/sim1x'
+    # v2 (a): 段 1 の rows を out/ に写す（次からは手元で行単位に比べられる）
+    for _n in ('rows_0_p000.npz', 'rows_0_p000_meta.parquet'):
+        shutil.copy2(sim / _n, OUT / _n)
+    REPORT['stage1_rows_out'] = {_n: dict(bytes=(OUT / _n).stat().st_size, sha256=sha256_file(OUT / _n))
+                                 for _n in ('rows_0_p000.npz', 'rows_0_p000_meta.parquet')}
     def load_rows(npz, meta):
         with np.load(npz, allow_pickle=True) as z:
             d = dict(X=z['X'], y=z['y'], g=z['g'], features=[str(x) for x in z['features']])
         d['meta'] = pd.read_parquet(meta)
         return d
     new = load_rows(sim / 'rows_0_p000.npz', sim / 'rows_0_p000_meta.parquet')
-    cmp = compare_rows(load_rows(ref_npz, ref_meta), new)
-    REPORT['wiring_rows_vs_trial1'] = cmp
-    step('rows_vs_trial1', ok=cmp['ok'], max_abs=cmp.get('X_max_abs_diff'), bit=cmp.get('X_bit_identical'))
+    # v2 (d): 同点の無い群・同点の群に分けて比べる（判定 2〜4）
+    cmp = compare_rows_v2(load_rows(ref_npz, ref_meta), new, TIED)
+    REPORT['wiring_rows_vs_trial1_v2'] = cmp
+    step('rows_vs_trial1_v2', ok=cmp['ok'], judge=cmp['judge'], max_abs=cmp.get('X_max_abs_diff'),
+         untied_bit=(cmp.get('untied') or {}).get('bit_identical'))
 
     # 5d. 段 2（6 族、作者の build_sim1x_loop.sh の最終パスと同じ --procs 3）
     fe_env = dict(os.environ, PYTHONIOENCODING='utf-8', NUMBA_NUM_THREADS='2', OMP_NUM_THREADS='2',
@@ -183,10 +221,13 @@ STAGE = r'''    # 5. 版 1（配線）。本番の mode は v4b_retrain.engine_b
     _pd = REPORT['bank_parity'].get('own_max_abs_diff')
     REPORT['bank_parity_check'] = dict(own_max_abs_diff=_pd, tol=PARITY_TOL,
                                        ok=_pd is not None and float(_pd) <= PARITY_TOL)
-    ok = bool(REPORT['trial1_ref']['ok'] and cmp['ok'] and chk['ok'] and REPORT['ctx_zs_models'] == [3]
+    # 配線 v2 の判定（#317 issuecomment-7248063565 §4、結果の前に固定）。4 つすべてで ok
+    j1 = bool(REPORT['trial1_ref']['ok'] and chk['ok'] and REPORT['ctx_zs_models'] == [3]
               and REPORT['bank_parity_check']['ok'])
+    REPORT['judge_v2'] = dict(j1_other_checks=j1, **cmp['judge'])
+    ok = bool(j1 and cmp['ok'] and all(REPORT['judge_v2'].values()))
     REPORT['status'] = 'ok' if ok else 'wiring_mismatch'
-    step('summary', status=REPORT['status'])
+    step('summary', status=REPORT['status'], judge=REPORT['judge_v2'])
 
 try:
     main()
@@ -198,10 +239,23 @@ except Exception as e:
 finally:
     save()
     log('V4B_RETRAIN', REPORT.get('mode'), REPORT['status'], el(), 's')
-    log(dumps({k: REPORT.get(k) for k in ('status', 'wiring_rows_vs_trial1', 'ranker_format', 'bank_parity',
+    log(dumps({k: REPORT.get(k) for k in ('status', 'judge_v2', 'tie_list', 'stage1_hash_env', 'stage1_rows_out',
+                                          'wiring_rows_vs_trial1_v2', 'ranker_format', 'bank_parity',
                                           'bank_parity_check', 'trial1_ref',
                                           'ctx_zs_models', 'distributed_ranker_on_slice', 'mismatch', 'engine_bank_gate')}))
 '''
+
+# 配線 v2 (b): 段 1 と同じ env で起こした子プロセスのハッシュの設定
+HASH_PROBE_SRC = r'''import os, sys, json
+print(json.dumps(dict(PYTHONHASHSEED=os.environ.get('PYTHONHASHSEED'), hash_randomization=int(sys.flags.hash_randomization),
+                      executable=sys.executable, version=sys.version.split()[0])))
+'''
+
+# 配線 v2 (c): 試走 1（シャード 0、200 群）で merged ビューの付加イオンが同点になる 27 群（2,626 行）。
+# #317 issuecomment-7248063565 §4 で結果の前に固定。カーネルが数えた一覧と違えば status tie_list_mismatch
+TIED_GIDS = (11, 13, 21, 23, 25, 27, 29, 30, 32, 34, 36, 38, 81, 83, 101, 103, 115, 117, 119, 120, 122, 124,
+             146, 148, 150, 152, 154)
+assert len(TIED_GIDS) == 27 and list(TIED_GIDS) == sorted(set(TIED_GIDS))
 
 # fpnet.ModelBank と fpnet6.ModelBank（T4、fp16 autocast = simulate_v1ctx.py と同じ置き換え）で同じロジットか
 PARITY_SRC = r'''import sys, json, numpy as np, torch
@@ -257,6 +311,8 @@ def build(spec_readme, v4g_manifest, v4b_manifest, mode="wiring"):
         f"OWN_SIM_BANK = {OWN_SIM_BANK!r}",
         f"TRIAL1 = {TRIAL1!r}",
         f"PARITY_TOL = {PARITY_TOL!r}",
+        f"TIED_GIDS = {TIED_GIDS!r}",
+        f"HASH_PROBE_SRC = {HASH_PROBE_SRC!r}",
         "STAGE1_TIMEOUT_S = 40 * 60",
         "STAGE2_TIMEOUT_S = 25 * 60",
         "STAGE3_TIMEOUT_S = 10 * 60",
@@ -268,6 +324,8 @@ def build(spec_readme, v4g_manifest, v4b_manifest, mode="wiring"):
           "FPNet A のバンクで回し、#88 の試走 1 の rows と比べる。段 3 の出力が配布の `ranker_v4b.pkl` と同じ形式・同じ "
           "160 特徴の並びかを確かめる。自前の `fpnet_final.pt` は読み方の一致（fpnet / fpnet6）だけを確かめ、段 1 の"
           "バンクには使わない（全 train で学習しているため、L13）。結果は `/kaggle/working/out/trial_report.json`。"
+          "配線 v2（#317 issuecomment-7248063565 §4）: 段 1 の rows を out/ に残し、merged ビューの付加イオンが同点の "
+          "27 群とそれ以外の 173 群に分けて比べる（判定 1〜4、結果の前に固定）。段 1 の環境は v1 と同じ（PYTHONHASHSEED を決めない）。"
           "生成: `scripts/train/make_v4b_retrain_ownfp_kernel.py`。")
     code = lambda s: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s}
     cells = [{"cell_type": "markdown", "metadata": {}, "source": md}, code(base.module_source()),
