@@ -218,3 +218,43 @@ def test_l13_gate_stops():
     small = _l13_df(); small = small[small.ug.isin(small.ug.unique()[:10])].copy()   # 照会 < 30 のセルは G1 に使わない
     small.loc[small.y == 0, "finite"] = False
     assert not any(r.startswith("G1") for r in AF.l13_gate(AF.l13_counts(small), 0.99)["reasons"])
+
+
+def test_src_class_and_provenance_record():
+    src = np.array([1, 2, 3, 0])
+    assert [AF.src_class(p, src) for p in (-1, 0, 1, 2, 3)] == ["gen", "pool_train_only", "pool_coconut_only", "pool_both",
+                                                                "pool_other"]
+    df = pd.DataFrame(dict(ug=[1, 1, 1, 2, 2], fold="np", regime="c1", y=[1, 0, 0, 1, 0], finite=[True, True, False, True, True],
+                           in_pred_train=[False, True, False, False, False], src=["pool_both", "pool_train_only", "gen", "pool_both",
+                                                                                   "pool_coconut_only"],
+                           adll=[-1.0, -0.5, np.nan, -2.0, -3.0], adll_rank=[2.0, 1.0, np.nan, 1.0, 2.0]))
+    pr = AF.l13_provenance(df)
+    assert pr["np"]["pool_train_only|in_pred_train=True"]["decoy_above_truth"] == 1.0
+    assert pr["np"]["pool_coconut_only|in_pred_train=False"]["decoy_above_truth"] == 0.0
+    assert pr["np"]["gen|in_pred_train=False"]["nan_decoy"] == 1.0
+    assert pr["np"]["pool_both|in_pred_train=False"]["n_truth_rows"] == 2 and set(pr) == {"np", "all"}
+
+
+def test_save_predictors(tmp_path):
+    class M:
+        def __init__(self, s):
+            self.s = s
+
+        def model_to_string(self):
+            return self.s
+
+    models = {k: [M(f"{k}{j}") for j in range(4)] for k in range(5)}
+    r = AF.save_predictors(tmp_path / "p.pkl", models, {k: {"a"} for k in range(5)})
+    import pickle
+    b = pickle.load(open(tmp_path / "p.pkl", "rb"))
+    assert r["n_models"] == 20 and b["labels"] == list(AF.LABELS) and b["models"][3][2] == "32"
+    assert r["sha256"] == hashlib.sha256((tmp_path / "p.pkl").read_bytes()).hexdigest()
+
+
+def test_kernel_exits_are_the_preregistered_ones():
+    nb, _ = _committed()
+    src = mk._src(nb["cells"][4])
+    for s in ("rep['status'] = 'stopped_l13'", "rep['status'] = 'stopped_time'", "rep['status'] = 'compared_stage3_failed'",
+              "need = 1.5 * (float(REPORT['cv_run']['wall_s']) + float(REPORT['stage3']['wall_s']))",
+              "AF.save_predictors(Path('/kaggle/working') / 'adll_predictors.pkl', models, tk)"):
+        assert src.count(s) >= 1, s

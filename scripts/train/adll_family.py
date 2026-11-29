@@ -179,6 +179,36 @@ def l13_counts(df) -> dict:
     return out
 
 
+SRC_CLASSES = ("gen", "pool_train_only", "pool_coconut_only", "pool_both", "pool_other")
+
+
+def src_class(pid: int, pool_src) -> str:
+    """候補の出どころ: 生成（pid < 0）か、プールの src（v2 プール: 1 = train だけ、2 = COCONUT だけ、3 = 両方、#162）。"""
+    if pid < 0:
+        return "gen"
+    return {1: "pool_train_only", 2: "pool_coconut_only", 3: "pool_both"}.get(int(pool_src[pid]), "pool_other")
+
+
+def l13_provenance(df) -> dict:
+    """記録だけ（止めない）。df は l13_counts の列 ＋ adll・src。型ごと（と all）に、出どころ × 予測器の学習に入っているか
+    の組ごとの数: 正解と偽物の行の数、NaN の割合、adll だけで正解より上に来る偽物の割合（正解の adll が有限の照会で）。"""
+    out = {}
+    tv = df[(df.y > 0) & df.finite].groupby("ug").adll.max()
+    for t, d in list(df.groupby("fold")) + [("all", df)]:
+        cell = {}
+        for (sc, ip), g in d.groupby(["src", "in_pred_train"]):
+            tr, de = g[g.y > 0], g[g.y <= 0]
+            dt = de[de.finite & de.ug.isin(tv.index)]
+            above = (dt.adll.to_numpy() > tv.reindex(dt.ug).to_numpy()) if len(dt) else np.zeros(0, bool)
+            cell[f"{sc}|in_pred_train={bool(ip)}"] = dict(
+                n_truth_rows=int(len(tr)), n_decoy_rows=int(len(de)),
+                nan_truth=float((~tr.finite).mean()) if len(tr) else None,
+                nan_decoy=float((~de.finite).mean()) if len(de) else None,
+                decoy_above_truth=float(above.mean()) if len(above) else None)
+        out[str(t)] = cell
+    return out
+
+
 def l13_gate(counts: dict, finite_frac_enveda: float) -> dict:
     """G1: NaN の割合の差（正解 − 偽物）が L13_MAX_NAN_GAP を超えるセル（照会 ≥ L13_MIN_QUERIES）があれば止める。
     G2: enveda の照会の行で有限の割合が L13_MIN_FINITE 未満なら止める。
@@ -196,6 +226,19 @@ def l13_gate(counts: dict, finite_frac_enveda: float) -> dict:
         reasons.append(f"G2: enveda の照会の行の有限の割合 {finite_frac_enveda:.3f} < {L13_MIN_FINITE}")
     return dict(ok=not reasons, reasons=reasons, rule=dict(min_queries=L13_MIN_QUERIES, max_nan_gap=L13_MAX_NAN_GAP,
                                                          min_finite=L13_MIN_FINITE))
+
+
+def save_predictors(path, models, train_keys_by_fold) -> dict:
+    """予測器 20 本を 1 つの pickle に保存する（提出でも同じ 20 本を pred_fold の規則で使う。事前登録 §2）。
+    中身: labels、n_pred_folds、fold ごとの 4 本の model_to_string、fold ごとの学習の鍵の数。"""
+    import pickle
+    blob = dict(labels=list(LABELS), n_pred_folds=N_PRED_FOLDS, rule="pred_fold = sha256(scorer_key) mod 5",
+                models={k: [m.model_to_string() for m in models[k]] for k in range(N_PRED_FOLDS)},
+                n_train_keys={k: len(train_keys_by_fold[k]) for k in range(N_PRED_FOLDS)})
+    with open(path, "wb") as fh:
+        pickle.dump(blob, fh, protocol=4)
+    h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    return dict(path=str(path), sha256=h, n_models=sum(len(models[k]) for k in range(N_PRED_FOLDS)))
 
 
 def feature_layout_ok(names, v4b_features) -> bool:

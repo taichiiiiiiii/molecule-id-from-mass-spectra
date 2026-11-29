@@ -49,10 +49,11 @@ E1_NEW = ("        for c in sorted((kdir / 'sim1x' / 'ctx').glob('ctx_s*_c*.pkl'
           "            os.symlink(c, sim / 'ctx' / c.name)\n" + E1_OLD)
 E2_OLD = "    REPORT['status'] = 'ok' if ok else 'stage3_or_cv_failed'\n"
 E2_NEW = ("    # 5f. #187 付加イオンの族 adll（7 番目の族、scripts/train/adll_family.py）。対照（上の cv_v1a）と同じ rows・fold で比べる\n"
+          "    REPORT['adll'] = dict(status='started')   # adll_stage が途中まで書く（落ちても REPORT に残る）\n"
           "    if ok:\n"
-          "        REPORT['adll'] = adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_out, ref_json, step)\n"
+          "        adll_stage(REPORT['adll'], R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_out, ref_json, step)\n"
           "    else:\n"
-          "        REPORT['adll'] = dict(status='skipped_control_failed')\n"
+          "        REPORT['adll']['status'] = 'skipped_control_failed'\n"
           "    step('adll', status=REPORT['adll'].get('status'), decision=REPORT['adll'].get('decision'))\n"
           "    ok = bool(ok and REPORT['adll'].get('status') in ADLL_DONE)\n" + E2_OLD)
 E4_OLD = "                                          'ranker_format', 'ranker_out', 'cv_run', 'cv', 'mismatch')}))\n"
@@ -80,12 +81,12 @@ _sys.path.insert(0, str(_ADLL / 'scripts' / 'research')); _sys.path.insert(0, st
 ADLL_DONE = ('compared', 'stopped_l13')
 
 
-def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a, ref_json, step):
+def adll_stage(rep, R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a, ref_json, step):
     import ast, pickle, shutil, subprocess, time
     import numpy as np, pandas as pd
     import adduct_ll_queryfold as AQ
     import adll_family as AF
-    rep = dict(status='started', design=dict(labels=list(AF.LABELS), cols=list(AF.COLS), enveda_libs=list(AF.ENVEDA_LIBS),
+    rep.update(status='started', design=dict(labels=list(AF.LABELS), cols=list(AF.COLS), enveda_libs=list(AF.ENVEDA_LIBS),
                                              p_clip=AF.P_CLIP, n_pred_folds=AF.N_PRED_FOLDS, lgb_params=AQ.LGB_PARAMS,
                                              num_rounds=AQ.NUM_ROUNDS, hold_folds=list(AQ.HOLD_FOLDS)))
     t0 = time.time()
@@ -137,11 +138,13 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
                             pos={a: int(Y[:, j].sum()) for j, a in enumerate(AF.LABELS)},
                             fold_sizes=[int((pf == k).sum()) for k in range(AF.N_PRED_FOLDS)], seconds=round(time.time() - t0, 1))
     del Xtr
+    # 予測器 20 本を残す（提出でも同じ 20 本を pred_fold の規則で使う。事前登録 §2。全データの模型は作らない）
+    rep['predictors_out'] = AF.save_predictors(Path('/kaggle/working') / 'adll_predictors.pkl', models, tk)
     step('adll_predictor', n_train=rep['predictor']['n_train'], seconds=rep['predictor']['seconds'])
     # (d) 候補（ctx の pid → プールの key・smiles、生成の候補は key_gen・smiles_gen）
-    pm = pd.read_parquet(POOL / 'pool_meta.parquet', columns=['key', 'smiles', 'pid'])
+    pm = pd.read_parquet(POOL / 'pool_meta.parquet', columns=['key', 'smiles', 'pid', 'src'])
     assert (pm.pid.to_numpy() == np.arange(len(pm))).all()
-    pkey, psmi = pm.key.to_numpy().astype(object), pm.smiles.to_numpy().astype(object)
+    pkey, psmi, psrc = pm.key.to_numpy().astype(object), pm.smiles.to_numpy().astype(object), pm.src.to_numpy()
     ctx_files = sorted((sim / 'ctx').glob('ctx_s*_c*.pkl'))
     recs_by_file = {}
     smiles_of = {}
@@ -162,7 +165,7 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
                 # 鍵ごとの SMILES: プールの候補のものを優先し、無ければ最初に出た生成の候補のもの（ファイル名の順で決定的）
                 if k is not None and (p >= 0 or k not in smiles_of):
                     smiles_of[k] = s
-            lst.append((int(r['shard']) * 10_000_000 + int(r['gid']), keys))
+            lst.append((int(r['shard']) * 10_000_000 + int(r['gid']), keys, [AF.src_class(int(p), psrc) for p in pid]))
         recs_by_file[f.name] = lst
     ukeys = sorted(smiles_of)
     rep['oof_check'] = AF.check_oof(ukeys, tk)
@@ -194,7 +197,7 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
     l13 = []; fin_env = [0, 0]; seen = set()
     for name, lst in recs_by_file.items():
         ugs, blocks = [], []
-        for ug, keys in lst:
+        for ug, keys, srcs in lst:
             Pm = np.stack([P.get(k, nan) if k is not None else nan for k in keys]) if keys else np.zeros((0, 4))
             F = AF.family_block(qy[ug], Pm, qenv[ug])
             assert len(F) == int(mq.n_cand.loc[ug]) == len(ytab[ug]), ('n_cand', ug)
@@ -204,7 +207,8 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
                 fin_env[0] += int(fin.sum()); fin_env[1] += len(fin)
                 if int(mq.has_truth.loc[ug]) > 0:
                     l13.append(pd.DataFrame(dict(ug=ug, fold=mq.fold.loc[ug], regime=mq.regime.loc[ug], y=ytab[ug], finite=fin,
-                                                 in_pred_train=[k in train_keyset for k in keys],
+                                                 in_pred_train=[k in train_keyset for k in keys], src=srcs,
+                                                 adll=F[:, AF.COLS.index('adll')],
                                                  adll_rank=F[:, AF.COLS.index('adll_rank')])))
             else:
                 assert np.isnan(F).all()
@@ -212,16 +216,26 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
     allug = set(int(u) for u in mq.index)
     rep['family_cover'] = dict(n_written=len(seen), n_rows_groups=len(allug), ok=seen == allug)
     assert rep['family_cover']['ok'], 'adll の族が rows の群を覆わない'
-    l13df = pd.concat(l13, ignore_index=True) if l13 else pd.DataFrame(columns=['ug', 'fold', 'regime', 'y', 'finite', 'in_pred_train', 'adll_rank'])
+    l13df = pd.concat(l13, ignore_index=True) if l13 else pd.DataFrame(columns=['ug', 'fold', 'regime', 'y', 'finite', 'in_pred_train', 'src', 'adll', 'adll_rank'])
     rep['l13_counts'] = AF.l13_counts(l13df)
     rep['finite_frac_enveda'] = fin_env[0] / max(fin_env[1], 1)
     rep['l13_gate'] = AF.l13_gate(rep['l13_counts'], rep['finite_frac_enveda'])
-    (OUT / 'adll_l13.json').write_text(AF.dumps(dict(counts=rep['l13_counts'], gate=rep['l13_gate'],
+    prov = AF.l13_provenance(l13df) if len(l13df) else {}
+    (OUT / 'adll_l13.json').write_text(AF.dumps(dict(counts=rep['l13_counts'], gate=rep['l13_gate'], provenance_record_only=prov,
                                                     finite_frac_enveda=rep['finite_frac_enveda'])))
     step('adll_l13', ok=rep['l13_gate']['ok'], reasons=rep['l13_gate']['reasons'])
     if not rep['l13_gate']['ok']:
         rep['status'] = 'stopped_l13'; rep['decision'] = 'reject'
         rep['note'] = 'L13 の関門で止めた（事前登録: 止めたら不採用。同じカーネルで族を直して回し直さない）'
+        return rep
+    # 残り時間の関門（事前登録 §3）: 変種の CV ＋ 段 3 の見込み = 対照の実測の 1.5 倍。足りなければ判定せずに止める
+    need = 1.5 * (float(REPORT['cv_run']['wall_s']) + float(REPORT['stage3']['wall_s']))
+    left = BUDGET - el()
+    rep['time_gate'] = dict(need_s=round(need, 1), left_s=round(left, 1), ok=bool(left >= need))
+    step('adll_time_gate', **rep['time_gate'])
+    if not rep['time_gate']['ok']:
+        rep['status'] = 'stopped_time'; rep['decision'] = None
+        rep['note'] = '残り時間が足りないので判定しない（事前登録 §3: 族と対照の出力を kernel_sources で読む CV だけのカーネルで続ける）'
         return rep
     # (f) 変種の CV（同じ道具・同じ rows・同じ fold。族を足すだけ）と compare（b − a）
     only_adll = only + ',' + ','.join(AF.ONLY)
@@ -255,19 +269,25 @@ def adll_stage(R, OUT, sim, POOL, Q, one, metas, rows_files, only, fe_env, cv_a,
     step('adll_compare', decision=rep['decision'], verdict=cmpj['verdict'])
     # (g) 変種の段 3（全 rows、作者の引数のまま ＋ 族 adll）。採否に関わらず作って残す（使うのは adopt のときだけ）
     outp = sim / 'ranker_v4b_adll.pkl'
-    p = subprocess.run([_sys.executable, 'work/analysis/fe_v4/train_v4_ranker.py', '--no_lock', '--fams', fams_adll,
-                        '--only', only_adll] + STAGE3_ARGS + ['--out', str(outp)],
-                       cwd=str(R), env=fe_env, capture_output=True, text=True, timeout=STAGE3_TIMEOUT_S)
+    rep['status'] = 'compared'
+    try:
+        p = subprocess.run([_sys.executable, 'work/analysis/fe_v4/train_v4_ranker.py', '--no_lock', '--fams', fams_adll,
+                            '--only', only_adll] + STAGE3_ARGS + ['--out', str(outp)],
+                           cwd=str(R), env=fe_env, capture_output=True, text=True, timeout=STAGE3_TIMEOUT_S)
+    except Exception as e:   # 打ち切りなど。判定（compare）はそのまま確定（事前登録 §3）
+        rep['stage3'] = dict(error=repr(e)); rep['status'] = 'compared_stage3_failed'
+        return rep
     (OUT / 'stage3_adll_stdout.log').write_text(p.stdout + p.stderr)
     rep['stage3'] = dict(rc=p.returncode, tail=(p.stdout + p.stderr)[-3000:])
-    assert p.returncode == 0, 'adll stage 3 failed'
+    if p.returncode != 0:
+        rep['status'] = 'compared_stage3_failed'
+        return rep
     oj = json.loads(Path(str(outp).replace('.pkl', '.json')).read_text())
     rep['stage3']['layout_ok'] = AF.feature_layout_ok(oj['features'], ref_json['features'])
     assert rep['stage3']['layout_ok'], 'adll ranker layout'
     shutil.copy2(outp, Path('/kaggle/working') / 'ranker_v4b_adll.pkl')
     shutil.copy2(str(outp).replace('.pkl', '.json'), Path('/kaggle/working') / 'ranker_v4b_adll.json')
     rep['ranker_out'] = dict(sha256=AQ.sha256(Path('/kaggle/working') / 'ranker_v4b_adll.pkl'))
-    rep['status'] = 'compared'
     rep['seconds'] = round(time.time() - t0, 1)
     return rep
 '''
