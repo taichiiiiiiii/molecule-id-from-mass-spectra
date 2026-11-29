@@ -134,6 +134,11 @@
    },
    {
     "kind": "step_added",
+    "name": "aprime_report",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
     "name": "cover",
     "category": "shard_plan"
    },
@@ -178,6 +183,31 @@
     "old": "casmi26 v4b retrain ownfp",
     "new": "casmi26 v4b s1full k0",
     "category": "shard_plan"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "parity の相手を自前 fpnet_final（配線）から A′ に替え、tol（1e-3）を越えたら段 1 の前に止める（配線では判定 1 の一部として記録だけ）"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "A′ の aprime_report.json（status ok・重みの sha256・--holdout）を読み、外した fold は記録の値で engine_bank_gate に渡す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 は subprocess.run 1 本 → Popen 2 本（ログはファイル直書き、10 分おきに S1PROG を出す）。打ち切りは min(STAGE1_TIMEOUT_S, BUDGET − 経過 − STAGE2_TIMEOUT_S − 900 s)。途中で止まれば parts も out に残す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 の出力の点検（check_shard_output: done = そのシャードの全構造、94 列、有限、行 = n_cand、ctx がある）と、段 2 の族のファイル数 = ctx の数。rows・ctx・族を out/sim1x/ に写し、trial_report.json を stage1_report.json にも写す"
+   },
+   {
+    "kind": "body",
+    "category": "drop_wiring_compare",
+    "note": "段 3・配布のランカーの切片での採点（distributed_ranker_on_slice）は s1 では回さない（段 3 は s3 へ）"
    },
    {
     "kind": "stage1_env",
@@ -310,6 +340,11 @@
    },
    {
     "kind": "step_added",
+    "name": "aprime_report",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
     "name": "cover",
     "category": "shard_plan"
    },
@@ -354,6 +389,31 @@
     "old": "casmi26 v4b retrain ownfp",
     "new": "casmi26 v4b s1full k1",
     "category": "shard_plan"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "parity の相手を自前 fpnet_final（配線）から A′ に替え、tol（1e-3）を越えたら段 1 の前に止める（配線では判定 1 の一部として記録だけ）"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "A′ の aprime_report.json（status ok・重みの sha256・--holdout）を読み、外した fold は記録の値で engine_bank_gate に渡す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 は subprocess.run 1 本 → Popen 2 本（ログはファイル直書き、10 分おきに S1PROG を出す）。打ち切りは min(STAGE1_TIMEOUT_S, BUDGET − 経過 − STAGE2_TIMEOUT_S − 900 s)。途中で止まれば parts も out に残す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 の出力の点検（check_shard_output: done = そのシャードの全構造、94 列、有限、行 = n_cand、ctx がある）と、段 2 の族のファイル数 = ctx の数。rows・ctx・族を out/sim1x/ に写し、trial_report.json を stage1_report.json にも写す"
+   },
+   {
+    "kind": "body",
+    "category": "drop_wiring_compare",
+    "note": "段 3・配布のランカーの切片での採点（distributed_ranker_on_slice）は s1 では回さない（段 3 は s3 へ）"
    },
    {
     "kind": "stage1_env",
@@ -486,6 +546,11 @@
    },
    {
     "kind": "step_added",
+    "name": "aprime_report",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
     "name": "cover",
     "category": "shard_plan"
    },
@@ -530,6 +595,31 @@
     "old": "casmi26 v4b retrain ownfp",
     "new": "casmi26 v4b s1full k2",
     "category": "shard_plan"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "parity の相手を自前 fpnet_final（配線）から A′ に替え、tol（1e-3）を越えたら段 1 の前に止める（配線では判定 1 の一部として記録だけ）"
+   },
+   {
+    "kind": "body",
+    "category": "aprime_input",
+    "note": "A′ の aprime_report.json（status ok・重みの sha256・--holdout）を読み、外した fold は記録の値で engine_bank_gate に渡す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 は subprocess.run 1 本 → Popen 2 本（ログはファイル直書き、10 分おきに S1PROG を出す）。打ち切りは min(STAGE1_TIMEOUT_S, BUDGET − 経過 − STAGE2_TIMEOUT_S − 900 s)。途中で止まれば parts も out に残す"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1 の出力の点検（check_shard_output: done = そのシャードの全構造、94 列、有限、行 = n_cand、ctx がある）と、段 2 の族のファイル数 = ctx の数。rows・ctx・族を out/sim1x/ に写し、trial_report.json を stage1_report.json にも写す"
+   },
+   {
+    "kind": "body",
+    "category": "drop_wiring_compare",
+    "note": "段 3・配布のランカーの切片での採点（distributed_ranker_on_slice）は s1 では回さない（段 3 は s3 へ）"
    },
    {
     "kind": "stage1_env",
@@ -781,6 +871,31 @@
     "old": "casmi26 v4b retrain ownfp",
     "new": "casmi26 v4b s3full",
     "category": "shard_plan"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 1・2 を回さず、3 つの s1 の stage1_report.json（status ok・kernel_index・シャード・A′ の sha256・PYTHONHASHSEED '0'）と rows の sha256 を照合し、rows と族を symlink で 1 つの sim1x に集める"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "段 3 の前に check_family_cover（全群が 6 族にある）。train_v4_ranker.py が積集合に無い群を黙って落とすため"
+   },
+   {
+    "kind": "body",
+    "category": "shard_plan",
+    "note": "ランカーの出力先を out/ranker_v4b_wiring_slice.pkl（配線）から /kaggle/working/ranker_v4b.pkl・.json （配布と同じ名前、#317 §5）に替えた"
+   },
+   {
+    "kind": "body",
+    "category": "drop_wiring_compare",
+    "note": "配布のランカーでの採点（distributed_ranker_on_slice、配布のランカーは同じ構造で学習しているので記録だけだった）をやめ、照会 fold の CV に置き換えた"
+   },
+   {
+    "kind": "body",
+    "category": "cv_after_stage3",
+    "note": "段 3 の後に ranker_query_fold_cv.py cv を /tmp/Q に置いて回す（ROOT 相対のパスに train_structs・fold 表を symlink、docs の json はバイトのまま）"
    }
   ]
  },

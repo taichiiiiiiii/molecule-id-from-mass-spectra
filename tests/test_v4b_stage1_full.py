@@ -124,8 +124,9 @@ def test_diff_vs_wiring_only_allowed(i):
         if "simulate_v1ctx.py" not in ln:
             assert ln in fp_w["cmd_lines"], ln
     rec = json.loads(mk.DIFF_OUT.read_text())["diffs"][SLUGS[i]]
-    exp = diffs + ([dict(kind="stage1_env", new="stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
-                         category="hashseed")] if kind == "s1" else [])
+    exp = diffs + mk.BODY_NOTES[kind] + ([dict(kind="stage1_env", new="stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
+                                              category="hashseed")] if kind == "s1" else [])
+    assert all(n["category"] in mk.CATEGORIES for n in mk.BODY_NOTES[kind])
     assert rec == json.loads(json.dumps(exp))
 
 

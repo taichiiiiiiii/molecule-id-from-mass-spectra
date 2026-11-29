@@ -13,8 +13,10 @@
 分けた（計画の「3 つの notebook」から 1 つ増える理由。#317 issuecomment-7250613655）。
 
 配線のカーネル（PR #318、commit 99734ee の `make_v4b_retrain_ownfp_kernel.py`、`taichiiiii/casmi26-v4b-retrain-ownfp` v2 で
-status=ok）との差は次の 6 つだけ。生成のたびに、配線のノートの指紋（`docs/research/v4b/wiring_99734ee_fingerprint.json`）と
-比べ、差がすべて下の区分のどれかに入ることを assert する（`diff_vs_wiring`）:
+status=ok）との差は次の 6 つに分ける。生成のたびに、配線のノートの指紋（`docs/research/v4b/wiring_99734ee_fingerprint.json`）と
+比べ、**構造の差**（定数の名前と値・head の行・段の step・TC を起こす行・metadata）がすべて下の区分のどれかに入ることを
+assert する（`diff_vs_wiring`）。段の本文の論理の差は指紋では見えないので、`BODY_NOTES` に手で書き、同じ diff json に残す
+（レビューで 1 行ずつ確かめる）:
   structs_full         構造は全量（--max_structs を外す）。打ち切りの時間を全量に合わせる
   aprime_input         段 1 のバンク = A′（kernel_sources `taichiiiii/casmi26-fpnet06-aprime`、glob がちょうど 1 回、sha256 照合）
   shard_plan           3 カーネル × 2 シャード（段 3・CV は 4 つ目の CPU カーネル）
@@ -147,7 +149,26 @@ S1_STAGE = r'''    # 5. 版 1a の本番（段 1 ＋ 段 2）。カーネル KER
         REPORT['status'] = 'blocked_aprime_sha256_pending'
         return
     assert REPORT['aprime']['sha256'] == APRIME['sha256'], 'aprime sha256 mismatch'
-    ok, why = engine_bank_gate(APRIME)
+    # A′ のカーネル自身の記録（同じ out/ の aprime_report.json）: status ok・重みの sha256・学習から外した fold を読み、
+    # 外した fold は定数ではなくこの記録から engine_bank_gate に渡す（レビュー minor 4）
+    _ar = ap.parent / 'aprime_report.json'
+    try:
+        _arj = json.loads(_ar.read_text())
+        _ta = list(_arj.get('train_args') or [])
+        _hold = _ta[_ta.index('--holdout') + 1].split(',') if '--holdout' in _ta else None
+        _w = ((_arj.get('weights') or {}).get(APRIME['file']) or {}).get('sha256')
+        REPORT['aprime_report'] = dict(path=str(_ar), status=_arj.get('status'), holdout=_hold, weights_sha256=_w,
+                                       best_val=_arj.get('best_val'))
+    except Exception as e:
+        REPORT['aprime_report'] = dict(path=str(_ar), error=repr(e))
+    _a = REPORT['aprime_report']
+    _a['ok'] = bool(_a.get('status') == 'ok' and _a.get('weights_sha256') == APRIME['sha256']
+                    and _a.get('holdout') == list(APRIME['holdout_folds']))
+    step('aprime_report', ok=_a['ok'], holdout=_a.get('holdout'))
+    if not _a['ok']:
+        REPORT['status'] = 'blocked_aprime_report'
+        return
+    ok, why = engine_bank_gate(dict(APRIME, holdout_folds=_a['holdout']))
     REPORT['engine_bank_gate'] = dict(ok=ok, reason=why)
     if not ok:
         REPORT['status'] = 'blocked_engine_bank'
@@ -666,7 +687,7 @@ ALLOWED = {
                       # 段 3 は s3 のカーネルへ、段 1・2 は s1 のカーネルへ（シャードの割り振り）
                       "stage3": "shard_plan", "stage3_failure": "shard_plan", "bank_parity": "shard_plan",
                       "stage1_hash_env": "shard_plan", "stage1": "shard_plan", "stage2": "shard_plan"},
-    "steps_added": {"cover": "shard_plan", "aprime": "aprime_input", "stage1_started": "shard_plan",
+    "steps_added": {"cover": "shard_plan", "aprime": "aprime_input", "aprime_report": "aprime_input", "stage1_started": "shard_plan",
                     "stage1_outputs": "shard_plan", "inputs_1a": "shard_plan", "family_cover": "shard_plan",
                     "cv": "cv_after_stage3"},
     "cmd_lines": {
@@ -744,6 +765,42 @@ def diff_vs_wiring(fp_new, fp_wiring, head_new, head_wiring, kind="s1"):
     return out
 
 
+# 指紋では見えない段の本文の差（手で書く。レビューで本文と照らす）
+BODY_NOTES = {
+    "s1": [
+        dict(kind="body", category="aprime_input",
+             note="parity の相手を自前 fpnet_final（配線）から A′ に替え、tol（1e-3）を越えたら段 1 の前に止める"
+                  "（配線では判定 1 の一部として記録だけ）"),
+        dict(kind="body", category="aprime_input",
+             note="A′ の aprime_report.json（status ok・重みの sha256・--holdout）を読み、外した fold は記録の値で engine_bank_gate に渡す"),
+        dict(kind="body", category="shard_plan",
+             note="段 1 は subprocess.run 1 本 → Popen 2 本（ログはファイル直書き、10 分おきに S1PROG を出す）。打ち切りは "
+                  "min(STAGE1_TIMEOUT_S, BUDGET − 経過 − STAGE2_TIMEOUT_S − 900 s)。途中で止まれば parts も out に残す"),
+        dict(kind="body", category="shard_plan",
+             note="段 1 の出力の点検（check_shard_output: done = そのシャードの全構造、94 列、有限、行 = n_cand、ctx がある）と、"
+                  "段 2 の族のファイル数 = ctx の数。rows・ctx・族を out/sim1x/ に写し、trial_report.json を stage1_report.json にも写す"),
+        dict(kind="body", category="drop_wiring_compare",
+             note="段 3・配布のランカーの切片での採点（distributed_ranker_on_slice）は s1 では回さない（段 3 は s3 へ）"),
+    ],
+    "s3": [
+        dict(kind="body", category="shard_plan",
+             note="段 1・2 を回さず、3 つの s1 の stage1_report.json（status ok・kernel_index・シャード・A′ の sha256・"
+                  "PYTHONHASHSEED '0'）と rows の sha256 を照合し、rows と族を symlink で 1 つの sim1x に集める"),
+        dict(kind="body", category="shard_plan",
+             note="段 3 の前に check_family_cover（全群が 6 族にある）。train_v4_ranker.py が積集合に無い群を黙って落とすため"),
+        dict(kind="body", category="shard_plan",
+             note="ランカーの出力先を out/ranker_v4b_wiring_slice.pkl（配線）から /kaggle/working/ranker_v4b.pkl・.json "
+                  "（配布と同じ名前、#317 §5）に替えた"),
+        dict(kind="body", category="drop_wiring_compare",
+             note="配布のランカーでの採点（distributed_ranker_on_slice、配布のランカーは同じ構造で学習しているので記録だけだった）をやめ、"
+                  "照会 fold の CV に置き換えた"),
+        dict(kind="body", category="cv_after_stage3",
+             note="段 3 の後に ranker_query_fold_cv.py cv を /tmp/Q に置いて回す（ROOT 相対のパスに train_structs・fold 表を symlink、"
+                  "docs の json はバイトのまま）"),
+    ],
+}
+
+
 def check_hashseed_in_stage1(nb):
     """T3: 段 1 の子プロセスの env が stage1_env（PYTHONHASHSEED=STAGE1_HASHSEED を入れる）で作られていること。"""
     runner = _src([c for c in nb["cells"] if c["cell_type"] == "code"][-1])
@@ -773,6 +830,7 @@ def write_all(built, check_wiring=True):
             head_new = runner[:_STAGE_MARK.search(runner).start()]
             kind = "s3" if slug == S3_SLUG else "s1"
             diffs[slug] = diff_vs_wiring(fingerprint(nb, meta), fp_w, head_new, wiring_head(), kind)
+            diffs[slug] += BODY_NOTES[kind]
             if kind == "s1":
                 assert check_hashseed_in_stage1(nb), slug
                 diffs[slug].append(dict(kind="stage1_env", new="stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
