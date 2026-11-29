@@ -147,16 +147,16 @@ popwenman/casmi26-scorer-train-v80 final_model.pt
   - 生のバイトの差が、置き換えた 1 行と新しい塊の中にだけあること
   - セル 7 以外のセルとノートの metadata が同じであること
   - 全コードセルが `compile()` を通ること
-  - push で送る大きさが 978,313 B で、1,000,000 B 未満であること（土台は 977,970 B）
+  - push で送る大きさが 1,000,000 B 未満であること（sha を埋めた今の出力は 978,370 B、土台は 977,970 B）
   - `_swap_to_ours` を偽の `/kaggle/input` の上で動かす
     - 自前があれば選ばれる
     - 自前が無ければ AssertionError（元のセルなら公開 kit に戻る、ということも同じ木で確かめる）
     - sha が `PENDING` や違う値なら AssertionError
-- 今の出力は `--scorer-sha256` を渡していないので、`PENDING` が入っている。**push しない**
+- 今の出力は自前 full の sha256 `f89dce3e…`（Model から落として一致を確かめた値、11/30、#314）を埋め込んでいる（生成器の `SCORER_SHA256`）
 
 ### 上げる手順（#314 の ALL_DONE の後。この回では行わない）
 
-1. `scorer_train/models/full/training_result.json` で、次の 3 つを確かめる
+1. `scorer_train/models/foldfull/training_result.json`（学習ループの TAG が `fold$F` なので full の出力はこの名前） で、次の 3 つを確かめる
    - `wall_seconds` がある
    - `time_budget_exhausted=false`（holdout・refit とも）
    - best_epoch を記録する

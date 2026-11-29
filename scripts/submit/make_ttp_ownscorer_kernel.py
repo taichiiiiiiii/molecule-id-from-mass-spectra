@@ -16,8 +16,8 @@ sha256 1ce6058f…）。出力: kernels/casmi26-ttp-ownscorer/{notebook.ipynb, k
 metadata: id・title・code_file と、kernel_sources の popwenman/casmi26-scorer-train-v80 → model_sources の自前 Model。
 
 置き換えは JSON の生の文字列の上で行い（1 回だけ当たることを assert）、他のバイトは変えない。
---scorer-sha256 を渡さないときは 'PENDING' を埋め込む。そのノートは commit run のセル 7 で例外を出すので push しないこと
-（#314 の ALL_DONE の後、Model を上げて sha256 を確かめてから、その値を渡して作り直す）。
+--scorer-sha256 の既定は SCORER_SHA256（Model から落として一致を確かめた自前 full の値）。'PENDING' を渡すと
+commit run のセル 7 で例外を出すノートになる（テスト用。push しない）。
 """
 from __future__ import annotations
 
@@ -39,6 +39,8 @@ MODEL_HANDLE = "taichiiiii/casmi26-own-scorer/PyTorch/full/1"
 MOUNT_KEY = "casmi26-own-scorer/pytorch/full/"
 CELL = 7
 SOURCE_LIMIT = 1_000_000  # kernels push の上限（CLI が送る形で数える）
+# #314 自前 full の final_model.pt（Model taichiiiii/casmi26-own-scorer/PyTorch/full/1 から落として一致を確かめた値、11/30）
+SCORER_SHA256 = "f89dce3e5e8baaf5d1fdd0b3ee33282e18d9e5bb787d432eebe32d6f6b0f3029"
 
 OLD = "    _own = [h for h in _hits if 'scorer-train-v80' in str(h)]      # ours: keep the pipeline's scorer fixed when tier scorers are attached\n"
 
@@ -115,7 +117,7 @@ def build_meta(base_meta: dict) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scorer-sha256", default="PENDING")
+    ap.add_argument("--scorer-sha256", default=SCORER_SHA256)
     ap.add_argument("--check", action="store_true", help="書かずに、コミット済みの出力と一致するかだけ見る")
     args = ap.parse_args(argv)
     raw_b = (BASE_DIR / "notebook.ipynb").read_bytes()

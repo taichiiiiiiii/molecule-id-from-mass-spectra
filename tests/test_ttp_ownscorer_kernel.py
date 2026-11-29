@@ -34,8 +34,8 @@ def test_only_the_marker_line_changes_in_bytes():
         s += 1
     old_mid, new_mid = a[p:len(a) - s], b[p:len(b) - s]
     # 共通の前後を除いた残りが、置き換えた 1 行と新しい塊の中にだけ収まる
-    assert old_mid in K.json_body(K.OLD) and new_mid in K.json_body(K.new_block("PENDING"))
-    assert a.replace(K.json_body(K.OLD), K.json_body(K.new_block("PENDING"))) == b
+    assert old_mid in K.json_body(K.OLD) and new_mid in K.json_body(K.new_block(K.SCORER_SHA256))
+    assert a.replace(K.json_body(K.OLD), K.json_body(K.new_block(K.SCORER_SHA256))) == b
 
 
 def test_metadata_changes_only_the_swap():
