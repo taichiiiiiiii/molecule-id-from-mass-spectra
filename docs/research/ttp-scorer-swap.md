@@ -34,7 +34,7 @@ notebook sha256 `1ce6058f…`、`kernels/casmi26-ttp-baseline/notebook.ipynb` �
   - 凍結パイプラインには `final_model.pt`・`scorer-train`・`neural` の文字列が 1 つも無い（復号した内側ノートを grep した）
     - 1 回目は cell 7 42 行の `run_public_pipeline()` の中で、`runner.py` が別プロセスで実行する
       （`MODULES['runner.py']` 13–17 行）。neural の点はその後で作る（cell 7 60 行）
-    - cell 17（P5 tail）は、neural の点ができた後に、同じ凍結のセル 2–38 を実行し直す
+    - cell 17（P5 tail）は、neural の点ができた後に、同じ凍結のセル 2–38（28・32・34 を除く。SKIP = (28, 32, 34)）と 39 を実行し直す
       - なので時間の順番だけでは言えない。言えるのは上の grep からで、凍結のコードが neural の点を読まないことによる
       - Engine 1 の学習済みランカー（v4b）も、neural の点を読まない
 - **build_consensus の重みは固定の定数（確かめた）。**
