@@ -1,0 +1,39 @@
+{
+ "fold": 0,
+ "train_identities": 197158,
+ "config": {
+  "batch_size": 96,
+  "hard_negatives": 16,
+  "negative_pool": 128,
+  "temperature": 0.1
+ },
+ "self_test": "ok (300 pools equal to kit hard_pools)",
+ "counts": {
+  "n_queries": 5000,
+  "ppm": 10.0,
+  "seed": 1,
+  "window_train_identities_pct10_25_50_75_90": [
+   3.0,
+   14.0,
+   44.0,
+   90.0,
+   142.0
+  ],
+  "share_window_ge_pool": 0.1292,
+  "pool_size_median": 128.0,
+  "pool_in_window_mean": 53.7574,
+  "pool_in_window_pct10_50_90": [
+   3.0,
+   44.0,
+   128.0
+  ],
+  "pool_same_formula_mean": 33.0574,
+  "inbatch_negatives_per_query": 95,
+  "inbatch_in_window_mean": 0.029,
+  "inbatch_in_window_share": 0.00030526315789473684,
+  "hard_negatives_per_query": 16,
+  "hard_in_window_mean": 6.7118,
+  "denominator_columns": 111,
+  "denominator_in_window_share": 0.06072792792792793
+ }
+}

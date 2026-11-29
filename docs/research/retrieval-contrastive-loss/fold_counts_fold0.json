@@ -1,0 +1,41 @@
+{
+ "rdkit": "2026.03.3",
+ "key_folds_rows": 273833,
+ "sets": {
+  "v3_c1": {
+   "n": 200,
+   "by_fold": {
+    "0": 200
+   },
+   "not_a_training_identity": 0
+  },
+  "v3_c2": {
+   "n": 200,
+   "by_fold": {
+    "0": 200
+   },
+   "not_a_training_identity": 0
+  },
+  "v3_c2n": {
+   "n": 195,
+   "by_fold": {
+    "0": 195
+   },
+   "not_a_training_identity": 0
+  },
+  "enveda_v1": {
+   "n": 200,
+   "by_fold": {
+    "0": 200
+   },
+   "not_a_training_identity": 0
+  },
+  "rk_f1_c1": {
+   "n": 125,
+   "by_fold": {
+    "1": 125
+   },
+   "not_a_training_identity": 0
+  }
+ }
+}
