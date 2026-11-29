@@ -54,7 +54,7 @@
 - **自前スコアラーの 5 fold（#314、ローカル MPS）**: fold 0 は best epoch 51・診断 MRR@25 0.6482・20,939 s で終わり
   （[#314 issuecomment-7248614796](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7248614796)）、
   fold 1 は best epoch 63・診断 MRR@25 0.6868・26,435 s で終わった。fold 2 は 11-29 15:45 JST に memguard（空き 12% < 15%）で止まり、
-  ループは停止中（`scratch/scorer_train/run_all.loop`。再起動すると fold 2 を最初からやり直す）
+  ループは停止中（`scratch/scorer_train/logs/run_all.loop`。再起動すると fold 2 を最初からやり直す）
 - **版 2（#315）**: 版 1 を対照にした工夫入りの自前 FPNet（NP をバッチの半分に、ほか）。事前登録 `docs/research/fpnet-v2-prereg.md` が
   PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。学習・提出はまだ
 - 最近マージした PR: #321（版 A の 5 組のバギングの分岐、既定は fold0）、#323（fold のバギングと順位の統合の調査）、
