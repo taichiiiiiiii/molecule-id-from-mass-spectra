@@ -57,7 +57,10 @@ def _compare_exact(ref, new, out):
     same_meta = len(mr) == len(mn)
     if same_meta:
         for c in cols:
-            if c in mr and c in mn and not (mr[c].astype(str).values == mn[c].astype(str).values).all():
+            if c not in mr or c not in mn:
+                same_meta = False
+                out.setdefault("meta_diff_cols", []).append(f"missing:{c}")
+            elif not (mr[c].astype(str).values == mn[c].astype(str).values).all():
                 same_meta = False
                 out.setdefault("meta_diff_cols", []).append(c)
         qa = [list(map(int, q)) for q in mr["qidx"]]
@@ -73,10 +76,18 @@ def _compare_exact(ref, new, out):
 
 
 def _diff_mask(ref_X, new_X, rtol, atol):
+    """|ref − new| と許容の外のセル。片方だけが NaN・inf のセル、符号の違う inf も外れにする（NaN > tol は False に
+    なって素通りするため、#317 配線 v2 のレビュー）。両方が同じ inf、両方が NaN のセルは差 0 として扱う。"""
     import numpy as np
     a = ref_X.astype(np.float64)
-    d = np.abs(a - new_X.astype(np.float64))
-    return d, d > atol + rtol * np.abs(a)
+    b = new_X.astype(np.float64)
+    with np.errstate(invalid="ignore"):
+        d = np.abs(a - b)
+        bad = d > atol + rtol * np.abs(a)
+    same_nonfinite = (np.isnan(a) & np.isnan(b)) | (np.isinf(a) & (a == b))
+    bad |= ~np.isfinite(d) & ~same_nonfinite
+    d = np.where(same_nonfinite, 0.0, d)
+    return d, bad
 
 
 def compare_rows(ref, new, rtol=1e-4, atol=1e-5):
@@ -255,7 +266,8 @@ def compare_rows_v2(ref, new, tied_gids, rtol=1e-4, atol=1e-5, frag_max_cand=FRA
         out["tied_sets"] = dict(sorted(sets.items()))
         jx = np.array([col[c] for c in XS_COLS], int)
         out["xs_all_zero"] = dict(ref=bool((ref["X"][:, jx] == 0).all()), new=bool((new["X"][:, jx] == 0).all()))
-        out["X_max_abs_diff"] = float(d.max()) if d.size else 0.0
+        out["X_nonfinite"] = dict(ref=int((~np.isfinite(ref["X"])).sum()), new=int((~np.isfinite(new["X"])).sum()))
+        out["X_max_abs_diff"] = float(np.nanmax(d)) if d.size else 0.0
         out["X_n_out_of_tol"] = int(bad.sum())
         out["X_cols_out_of_tol"] = [F[j] for j in np.flatnonzero(bad.any(0))]
         out["X_bit_identical"] = bool(bit.all())

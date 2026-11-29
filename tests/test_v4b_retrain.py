@@ -354,3 +354,31 @@ def test_hash_probe_reports_env(tmp_path):
         o = json.loads(subprocess.run([sys.executable, "-c", mk.HASH_PROBE_SRC], env=env, capture_output=True,
                                       text=True, check=True).stdout.strip().splitlines()[-1])
         assert o["PYTHONHASHSEED"] == seed and o["hash_randomization"] == rnd
+
+
+def test_compare_rows_v2_nonfinite_is_out_of_tol():
+    # レビュー major: NaN > tol は False なので、片方だけが NaN のセルを明示的に外れにする
+    a = _rows94()
+    F = a["features"]
+    b = _copy(a); b["X"][a["g"] == 10, F.index("lib_max")] = np.nan
+    r = vr.compare_rows_v2(a, b, TIED_SYN)
+    assert not r["ok"] and not r["judge"]["j3_untied_all_cols"] and r["X_nonfinite"] == dict(ref=0, new=5)
+    b = _copy(a); b["X"][a["g"] == 11, F.index("n_cand")] = np.inf
+    r = vr.compare_rows_v2(a, b, TIED_SYN)
+    assert not r["judge"]["j4_tied_indep_cols"] and r["judge"]["j3_untied_all_cols"]
+    # 両方が同じ位置で NaN・同じ inf なら差 0
+    a2 = _copy(a); a2["X"][0, F.index("lib_max")] = np.nan; a2["X"][1, F.index("ap")] = -np.inf
+    r = vr.compare_rows_v2(a2, _copy(a2), TIED_SYN)
+    assert r["ok"] and r["X_max_abs_diff"] == 0.0
+    b = _copy(a2); b["X"][1, F.index("ap")] = np.inf
+    assert not vr.compare_rows_v2(a2, b, TIED_SYN)["ok"]
+    # v1 の compare_rows も同じ
+    b = _copy(a); b["X"][0, 0] = np.nan
+    assert not vr.compare_rows(a, b)["ok"]
+
+
+def test_compare_rows_v2_missing_meta_column():
+    a = _rows94()
+    b = _copy(a); b["meta"] = b["meta"].drop(columns=["regime"])
+    r = vr.compare_rows_v2(a, b, TIED_SYN)
+    assert not r["ok"] and not r["judge"]["j2_exact"] and "missing:regime" in r["meta_diff_cols"]
