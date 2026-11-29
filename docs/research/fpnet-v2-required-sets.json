@@ -1,0 +1,18 @@
+{
+  "_doc": "FPNet 版 2（#315）と版 1a（#317）の照会 fold ランカー CV で判定に使う『必要な集合』。結果の前に固定（docs/research/fpnet-v2-prereg.md (g)）。項目 8 の道具（scripts/train/ranker_query_fold_cv.py、未作成）はこのファイルを読む。1 つでも rows に無ければ status=incomplete で判定しない（不採用）。",
+  "version": 1,
+  "fixed_at": "2026-11-29 (JST), before any 1a/2 result exists",
+  "rule": {"gate_lower_bound_all": -0.02, "require_any_lower_bound_gt": 0.0, "ci": "paired bootstrap over query structures (sid), 2000 reps, seed 0, percentile 95%", "source": "owner 2026-11-26 (#228, #177), judge_holdout.py (#249)"},
+  "cv_fold": {"column": "fold_identity", "file": "data/ext/panel/casmi26-identity-disjoint-validation-folds/structures.parquet", "join": "train_structs.inchikey14 -> structures.inchikey14 (structures.parquet has 1,756 duplicate inchikey14 alias rows; each inchikey14 has exactly one fold_identity, so dedupe by inchikey14 first)", "k": 5, "note": "rk_f* と同じ割り方（identity_group 単位）。5,350 照会構造すべてに付く（欠け 0、同じ正準の鍵が 2 つの fold にまたがる例 0）"},
+  "types": {"column": "fold", "values": ["np", "nplib", "syn", "plusk"], "source": "TC fe_v4/simulate_v1ctx.py --folds default 'np,nplib,syn,plusk' (launch_sim1x.sh does not override); twin is excluded from queries"},
+  "answer_source_x_reference": {
+    "column": "regime",
+    "values": {
+      "c1": "プールにあり・参照あり（照会のライブラリのスペクトルだけ隠す。ほかのライブラリの参照は残る）",
+      "c2": "プールにあり・参照なし（その構造の全スペクトルを隠す。enveda_v1 型）",
+      "c3": "外部の候補だけ（全スペクトルを隠し、正解をプールから外す。正解は生成の候補〈is_gen〉でだけ届く）"
+    },
+    "source": "TC fe_v4/simulate_v1ctx.py Ctx.args: c1 exclude=(sid & qlib), c2/c3 exclude=sid, c3 drop_pid=truth"
+  },
+  "required_sets": ["np", "nplib", "syn", "plusk", "c1", "c2", "c3"]
+}

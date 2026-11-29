@@ -1,0 +1,259 @@
+{
+ "status": "incomplete",
+ "missing_sets": [
+  "syn"
+ ],
+ "overall": {
+  "n_queries": 200,
+  "n_structs": 40,
+  "mrr": 0.740361111111111
+ },
+ "per_fold": {
+  "0": {
+   "n_queries": 25,
+   "n_structs": 5,
+   "mrr": 0.67
+  },
+  "1": {
+   "n_queries": 25,
+   "n_structs": 5,
+   "mrr": 0.84
+  },
+  "2": {
+   "n_queries": 65,
+   "n_structs": 13,
+   "mrr": 0.6844444444444445
+  },
+  "3": {
+   "n_queries": 40,
+   "n_structs": 8,
+   "mrr": 0.8020833333333334
+  },
+  "4": {
+   "n_queries": 45,
+   "n_structs": 9,
+   "mrr": 0.75
+  }
+ },
+ "per_set": {
+  "np": {
+   "n_queries": 120,
+   "n_structs": 24,
+   "mrr": 0.735462962962963,
+   "status": "ok"
+  },
+  "nplib": {
+   "n_queries": 70,
+   "n_structs": 14,
+   "mrr": 0.7402380952380953,
+   "status": "ok"
+  },
+  "syn": {
+   "n_queries": 0,
+   "n_structs": 0,
+   "mrr": null,
+   "status": "absent",
+   "reason": "rows に syn の照会が無い（列 fold）"
+  },
+  "plusk": {
+   "n_queries": 10,
+   "n_structs": 2,
+   "mrr": 0.8,
+   "status": "ok"
+  },
+  "c1": {
+   "n_queries": 80,
+   "n_structs": 40,
+   "mrr": 0.9354166666666666,
+   "status": "ok"
+  },
+  "c2": {
+   "n_queries": 80,
+   "n_structs": 40,
+   "mrr": 0.8493055555555555,
+   "status": "ok"
+  },
+  "c3": {
+   "n_queries": 40,
+   "n_structs": 40,
+   "mrr": 0.1323611111111111,
+   "status": "ok"
+  }
+ },
+ "l13_truth_lib_max": {
+  "all": {
+   "n_truth": 173,
+   "frac_ge_0_99": 0.1791907514450867,
+   "n_ge_0_99": 31,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.8974446058273315,
+    "0.9": 1.0,
+    "1.0": 1.0
+   }
+  },
+  "np": {
+   "n_truth": 108,
+   "frac_ge_0_99": 0.1574074074074074,
+   "n_ge_0_99": 17,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.8823498040437698,
+    "0.9": 1.0,
+    "1.0": 1.0
+   }
+  },
+  "nplib": {
+   "n_truth": 57,
+   "frac_ge_0_99": 0.21052631578947367,
+   "n_ge_0_99": 12,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.9429527521133423,
+    "0.9": 1.0,
+    "1.0": 1.0
+   }
+  },
+  "syn": {
+   "n_truth": 0
+  },
+  "plusk": {
+   "n_truth": 8,
+   "frac_ge_0_99": 0.25,
+   "n_ge_0_99": 2,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.38553380966186523,
+    "0.75": 0.9353183507919312,
+    "0.9": 1.0,
+    "1.0": 1.0
+   }
+  },
+  "c1": {
+   "n_truth": 80,
+   "frac_ge_0_99": 0.3875,
+   "n_ge_0_99": 31,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.6339468836784363,
+    "0.25": 0.7699301540851593,
+    "0.5": 0.9088414311408997,
+    "0.75": 1.0,
+    "0.9": 1.0,
+    "1.0": 1.0
+   }
+  },
+  "c2": {
+   "n_truth": 80,
+   "frac_ge_0_99": 0.0,
+   "n_ge_0_99": 0,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.0,
+    "0.9": 0.0,
+    "1.0": 0.0
+   }
+  },
+  "c3": {
+   "n_truth": 13,
+   "frac_ge_0_99": 0.0,
+   "n_ge_0_99": 0,
+   "quantiles": {
+    "0.0": 0.0,
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.0,
+    "0.9": 0.0,
+    "1.0": 0.0
+   }
+  }
+ },
+ "l13_note": "記録だけ。値で列を選ばない。見える test は 400/400 が完全一致（#311）",
+ "label": "trial1 wiring only",
+ "folds_log": [
+  {
+   "fold": 0,
+   "n_train_groups": 150,
+   "n_train_structs": 35,
+   "n_test_groups": 25,
+   "n_test_structs": 5
+  },
+  {
+   "fold": 1,
+   "n_train_groups": 152,
+   "n_train_structs": 35,
+   "n_test_groups": 25,
+   "n_test_structs": 5
+  },
+  {
+   "fold": 2,
+   "n_train_groups": 116,
+   "n_train_structs": 27,
+   "n_test_groups": 65,
+   "n_test_structs": 13
+  },
+  {
+   "fold": 3,
+   "n_train_groups": 139,
+   "n_train_structs": 32,
+   "n_test_groups": 40,
+   "n_test_structs": 8
+  },
+  {
+   "fold": 4,
+   "n_train_groups": 135,
+   "n_train_structs": 31,
+   "n_test_groups": 45,
+   "n_test_structs": 9
+  }
+ ],
+ "n_rows": 17590,
+ "n_features": 94,
+ "fams": [],
+ "params": {
+  "objective": "lambdarank",
+  "metric": "None",
+  "learning_rate": 0.03,
+  "num_leaves": 63,
+  "min_data_in_leaf": 40,
+  "feature_fraction": 0.7,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "max_depth": -1,
+  "lambdarank_truncation_level": 30,
+  "label_gain": [
+   0,
+   1
+  ],
+  "verbose": -1,
+  "num_threads": 12
+ },
+ "rounds": 500,
+ "seeds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "v4b_json_sha256": "739825276686cf4d40937f3704e37dd5742f17f871fdf06f71b21afd6e2ea9ef",
+ "rows_inputs": [
+  "/Users/taichi/.hermes/profiles/massspec/cache/scratch/lg/trial1/out/rows_0_p000.npz"
+ ],
+ "per_query_sha256": "a4d3331302e61080604c347ef304130a7099199dccabc56db04f53c8fdfb245d"
+}

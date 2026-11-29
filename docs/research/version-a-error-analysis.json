@@ -1,0 +1,2694 @@
+{
+ "issue": 324,
+ "new": "exp016",
+ "base": "exp007",
+ "table_new_sha256": "4eb2dadcef53cf3bbe8a56368c2a27d1d7e5ffcdac6f4053045ff50f4ec1c496",
+ "table_base_sha256": "954c165f55cc01d3c63f74884e0ea9f2edf18a0a2292e553e0e0cbdd17898b71",
+ "features_new_sha256": "720557d172d7edde14726b907eb554e54777ac98043c4386146be64a56febe6b",
+ "n_pos": 3398,
+ "n_molecules": 3373,
+ "rr_counts": {
+  "a": {
+   "down": 49,
+   "up": 64,
+   "same": 663,
+   "n": 776
+  },
+  "b": {
+   "down": 29,
+   "up": 40,
+   "same": 210,
+   "n": 279
+  },
+  "c": {
+   "down": 64,
+   "up": 241,
+   "same": 483,
+   "n": 788
+  },
+  "d": {
+   "down": 5,
+   "up": 19,
+   "same": 721,
+   "n": 745
+  },
+  "e": {
+   "down": 39,
+   "up": 248,
+   "same": 498,
+   "n": 785
+  }
+ },
+ "shapes": {
+  "a": {
+   "down": {
+    "n": 49,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 49,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 29,
+     "Q": 20
+    },
+    "src_truth": {
+     "L": 49,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 49,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 32,
+      "-": 11,
+      "0": 0,
+      "na": 6
+     },
+     "gl_ent_mean": {
+      "+": 35,
+      "-": 8,
+      "0": 0,
+      "na": 6
+     },
+     "nbr_ms_mean": {
+      "+": 16,
+      "-": 31,
+      "0": 2,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 21,
+      "-": 28,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 64,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 44,
+     "same_formula": 19,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 60,
+     "Q": 4
+    },
+    "src_truth": {
+     "L": 64,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 20,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 10,
+      "-": 5,
+      "0": 0,
+      "na": 5
+     },
+     "gl_ent_mean": {
+      "+": 12,
+      "-": 3,
+      "0": 0,
+      "na": 5
+     },
+     "nbr_ms_mean": {
+      "+": 8,
+      "-": 11,
+      "0": 1,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 6,
+      "-": 14,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 663,
+    "top1_state": {
+     "truth_absent": 3,
+     "top1_is_truth": 619,
+     "same_formula": 41,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 656,
+     "Q": 7
+    },
+    "src_truth": {
+     "L": 660,
+     "Q": 0,
+     "absent": 3
+    },
+    "n_top1_wrong": 41,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 18,
+      "-": 12,
+      "0": 0,
+      "na": 11
+     },
+     "gl_ent_mean": {
+      "+": 18,
+      "-": 12,
+      "0": 0,
+      "na": 11
+     },
+     "nbr_ms_mean": {
+      "+": 13,
+      "-": 28,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 17,
+      "-": 24,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "b": {
+   "down": {
+    "n": 29,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 26,
+     "diff_formula": 3,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 26,
+     "Q": 3
+    },
+    "src_truth": {
+     "L": 29,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 29,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 15,
+      "-": 5,
+      "0": 0,
+      "na": 9
+     },
+     "gl_ent_mean": {
+      "+": 17,
+      "-": 3,
+      "0": 0,
+      "na": 9
+     },
+     "nbr_ms_mean": {
+      "+": 13,
+      "-": 16,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 22,
+      "-": 7,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 40,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 12,
+     "same_formula": 26,
+     "diff_formula": 2,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 40,
+     "Q": 0
+    },
+    "src_truth": {
+     "L": 40,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 28,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 11,
+      "-": 7,
+      "0": 1,
+      "na": 9
+     },
+     "gl_ent_mean": {
+      "+": 13,
+      "-": 6,
+      "0": 0,
+      "na": 9
+     },
+     "nbr_ms_mean": {
+      "+": 11,
+      "-": 17,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 15,
+      "-": 13,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 210,
+    "top1_state": {
+     "truth_absent": 31,
+     "top1_is_truth": 151,
+     "same_formula": 27,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 205,
+     "Q": 5
+    },
+    "src_truth": {
+     "L": 179,
+     "Q": 0,
+     "absent": 31
+    },
+    "n_top1_wrong": 28,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 6,
+      "-": 7,
+      "0": 0,
+      "na": 15
+     },
+     "gl_ent_mean": {
+      "+": 7,
+      "-": 6,
+      "0": 0,
+      "na": 15
+     },
+     "nbr_ms_mean": {
+      "+": 11,
+      "-": 16,
+      "0": 1,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 13,
+      "-": 15,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "c": {
+   "down": {
+    "n": 64,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 63,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 20,
+     "Q": 44
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 64,
+     "absent": 0
+    },
+    "n_top1_wrong": 64,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 40,
+      "-": 18,
+      "0": 0,
+      "na": 6
+     },
+     "gl_ent_mean": {
+      "+": 46,
+      "-": 12,
+      "0": 0,
+      "na": 6
+     },
+     "nbr_ms_mean": {
+      "+": 41,
+      "-": 22,
+      "0": 1,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 41,
+      "-": 23,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 241,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 126,
+     "same_formula": 115,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 53,
+     "Q": 188
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 241,
+     "absent": 0
+    },
+    "n_top1_wrong": 115,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 56,
+      "-": 50,
+      "0": 0,
+      "na": 9
+     },
+     "gl_ent_mean": {
+      "+": 50,
+      "-": 56,
+      "0": 0,
+      "na": 9
+     },
+     "nbr_ms_mean": {
+      "+": 47,
+      "-": 68,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 71,
+      "-": 44,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 483,
+    "top1_state": {
+     "truth_absent": 201,
+     "top1_is_truth": 228,
+     "same_formula": 54,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 116,
+     "Q": 367
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 282,
+     "absent": 201
+    },
+    "n_top1_wrong": 54,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 34,
+      "-": 18,
+      "0": 0,
+      "na": 2
+     },
+     "gl_ent_mean": {
+      "+": 33,
+      "-": 19,
+      "0": 0,
+      "na": 2
+     },
+     "nbr_ms_mean": {
+      "+": 23,
+      "-": 31,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 35,
+      "-": 19,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "d": {
+   "down": {
+    "n": 5,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 5,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 5,
+     "Q": 0
+    },
+    "src_truth": {
+     "L": 5,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 5,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 3,
+      "-": 1,
+      "0": 0,
+      "na": 1
+     },
+     "gl_ent_mean": {
+      "+": 3,
+      "-": 1,
+      "0": 0,
+      "na": 1
+     },
+     "nbr_ms_mean": {
+      "+": 4,
+      "-": 1,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 5,
+      "-": 0,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 19,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 12,
+     "same_formula": 5,
+     "diff_formula": 2,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 18,
+     "Q": 1
+    },
+    "src_truth": {
+     "L": 19,
+     "Q": 0,
+     "absent": 0
+    },
+    "n_top1_wrong": 7,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 2,
+      "-": 1,
+      "0": 1,
+      "na": 3
+     },
+     "gl_ent_mean": {
+      "+": 3,
+      "-": 1,
+      "0": 0,
+      "na": 3
+     },
+     "nbr_ms_mean": {
+      "+": 3,
+      "-": 4,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 4,
+      "-": 3,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 721,
+    "top1_state": {
+     "truth_absent": 5,
+     "top1_is_truth": 711,
+     "same_formula": 4,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 721,
+     "Q": 0
+    },
+    "src_truth": {
+     "L": 716,
+     "Q": 0,
+     "absent": 5
+    },
+    "n_top1_wrong": 5,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 3,
+      "-": 1,
+      "0": 0,
+      "na": 1
+     },
+     "gl_ent_mean": {
+      "+": 3,
+      "-": 1,
+      "0": 0,
+      "na": 1
+     },
+     "nbr_ms_mean": {
+      "+": 5,
+      "-": 0,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 2,
+      "-": 3,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "e": {
+   "down": {
+    "n": 39,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 38,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 15,
+     "Q": 24
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 39,
+     "absent": 0
+    },
+    "n_top1_wrong": 39,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 26,
+      "-": 7,
+      "0": 0,
+      "na": 6
+     },
+     "gl_ent_mean": {
+      "+": 29,
+      "-": 4,
+      "0": 0,
+      "na": 6
+     },
+     "nbr_ms_mean": {
+      "+": 13,
+      "-": 24,
+      "0": 2,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 16,
+      "-": 23,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 248,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 134,
+     "same_formula": 113,
+     "diff_formula": 1,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 65,
+     "Q": 183
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 248,
+     "absent": 0
+    },
+    "n_top1_wrong": 114,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 55,
+      "-": 47,
+      "0": 1,
+      "na": 11
+     },
+     "gl_ent_mean": {
+      "+": 52,
+      "-": 51,
+      "0": 0,
+      "na": 11
+     },
+     "nbr_ms_mean": {
+      "+": 53,
+      "-": 57,
+      "0": 4,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 34,
+      "-": 80,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 498,
+    "top1_state": {
+     "truth_absent": 229,
+     "top1_is_truth": 224,
+     "same_formula": 45,
+     "diff_formula": 0,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 115,
+     "Q": 383
+    },
+    "src_truth": {
+     "L": 0,
+     "Q": 269,
+     "absent": 229
+    },
+    "n_top1_wrong": 45,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 33,
+      "-": 11,
+      "0": 0,
+      "na": 1
+     },
+     "gl_ent_mean": {
+      "+": 27,
+      "-": 17,
+      "0": 0,
+      "na": 1
+     },
+     "nbr_ms_mean": {
+      "+": 17,
+      "-": 28,
+      "0": 0,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 12,
+      "-": 33,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "all": {
+   "down": {
+    "n": 186,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 0,
+     "same_formula": 181,
+     "diff_formula": 5,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 95,
+     "Q": 91
+    },
+    "src_truth": {
+     "L": 83,
+     "Q": 103,
+     "absent": 0
+    },
+    "n_top1_wrong": 186,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 116,
+      "-": 42,
+      "0": 0,
+      "na": 28
+     },
+     "gl_ent_mean": {
+      "+": 130,
+      "-": 28,
+      "0": 0,
+      "na": 28
+     },
+     "nbr_ms_mean": {
+      "+": 87,
+      "-": 94,
+      "0": 5,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 105,
+      "-": 81,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "up": {
+    "n": 612,
+    "top1_state": {
+     "truth_absent": 0,
+     "top1_is_truth": 328,
+     "same_formula": 278,
+     "diff_formula": 6,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 236,
+     "Q": 376
+    },
+    "src_truth": {
+     "L": 123,
+     "Q": 489,
+     "absent": 0
+    },
+    "n_top1_wrong": 284,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 134,
+      "-": 110,
+      "0": 3,
+      "na": 37
+     },
+     "gl_ent_mean": {
+      "+": 130,
+      "-": 117,
+      "0": 0,
+      "na": 37
+     },
+     "nbr_ms_mean": {
+      "+": 122,
+      "-": 157,
+      "0": 5,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 130,
+      "-": 154,
+      "0": 0,
+      "na": 0
+     }
+    }
+   },
+   "same": {
+    "n": 2575,
+    "top1_state": {
+     "truth_absent": 469,
+     "top1_is_truth": 1933,
+     "same_formula": 171,
+     "diff_formula": 2,
+     "formula_na": 0
+    },
+    "src_top": {
+     "L": 1813,
+     "Q": 762
+    },
+    "src_truth": {
+     "L": 1555,
+     "Q": 551,
+     "absent": 469
+    },
+    "n_top1_wrong": 173,
+    "sign_top_minus_truth": {
+     "gl_cos_mean": {
+      "+": 94,
+      "-": 49,
+      "0": 0,
+      "na": 30
+     },
+     "gl_ent_mean": {
+      "+": 88,
+      "-": 55,
+      "0": 0,
+      "na": 30
+     },
+     "nbr_ms_mean": {
+      "+": 69,
+      "-": 103,
+      "0": 1,
+      "na": 0
+     },
+     "nbr_tani_mean": {
+      "+": 79,
+      "-": 94,
+      "0": 0,
+      "na": 0
+     }
+    }
+   }
+  },
+  "cases20": {
+   "n": 20,
+   "top1_state": {
+    "truth_absent": 0,
+    "top1_is_truth": 0,
+    "same_formula": 20,
+    "diff_formula": 0,
+    "formula_na": 0
+   },
+   "src_top": {
+    "L": 16,
+    "Q": 4
+   },
+   "src_truth": {
+    "L": 12,
+    "Q": 8,
+    "absent": 0
+   },
+   "n_top1_wrong": 20,
+   "sign_top_minus_truth": {
+    "gl_cos_mean": {
+     "+": 12,
+     "-": 3,
+     "0": 0,
+     "na": 5
+    },
+    "gl_ent_mean": {
+     "+": 12,
+     "-": 3,
+     "0": 0,
+     "na": 5
+    },
+    "nbr_ms_mean": {
+     "+": 6,
+     "-": 13,
+     "0": 1,
+     "na": 0
+    },
+    "nbr_tani_mean": {
+     "+": 14,
+     "-": 6,
+     "0": 0,
+     "na": 0
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "type": "a",
+   "set": "b8_f3_a_t10",
+   "molecule_id": "mf3a_00094",
+   "sha256": "01e4dfd7a83d0eecba7270be21ca87f6289ac38d5f4ce21adb59144c365a24e5",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "Cc1ccc(C(=O)N2CCC(O)(C(=O)O)CC2)cc1C",
+    "formula": "C15H19NO4",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CCc1ccccc1C(=O)N1CCC(OC)(C(=O)O)C1",
+    "formula": "C15H19NO4",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "cc_z",
+     "top": -1.308333700444995,
+     "truth": 0.5648778823885274,
+     "diff": -1.8732115828335225,
+     "diff_sd": 1.8922662247333035
+    },
+    {
+     "col": "tani_pred_z",
+     "top": -0.3408010753974622,
+     "truth": 1.0126705458899807,
+     "diff": -1.353471621287443,
+     "diff_sd": 1.508977644266871
+    },
+    {
+     "col": "nbr_ms_mean",
+     "top": 0.24089827471788486,
+     "truth": 0.13227731766905793,
+     "diff": 0.10862095704882693,
+     "diff_sd": 1.4691218422740369
+    },
+    {
+     "col": "tani_pred_dmean",
+     "top": -0.006816021507949244,
+     "truth": 0.020253410917799614,
+     "diff": -0.027069432425748857,
+     "diff_sd": 1.3008594289011544
+    },
+    {
+     "col": "tani_pred_dmax",
+     "top": -0.027069432425748857,
+     "truth": 0.0,
+     "diff": -0.027069432425748857,
+     "diff_sd": 1.0821346279212725
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": -1.12401075993637
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": 0.8420298556970879
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.618904279766681
+    },
+    {
+     "col": "fz_softmax",
+     "diff": -0.2639892433584243
+    },
+    {
+     "col": "fz_dmean",
+     "diff": -0.22380210233247447
+    }
+   ]
+  },
+  {
+   "type": "a",
+   "set": "b8_f2_a_t10",
+   "molecule_id": "mf2a_00031",
+   "sha256": "02eb75424672183bbbbd922c74895d2ae4180fdcb5be8a9f37bec33f0a1c615a",
+   "rr_new": 0.3333333333333333,
+   "rr_base": 0.5,
+   "rank_new": 3.0,
+   "rank_base": 2.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "0",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "NCCn1cc(C(=O)NCCCC2CCCC2)nn1",
+    "formula": "C13H23N5O",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "NCCn1cc(C(=O)NCCC2CCCCC2)nn1",
+    "formula": "C13H23N5O",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "gl_cos_mean_z",
+     "top": 2.6050258943089704,
+     "truth": 0.8221677791179985,
+     "diff": 1.782858115190972,
+     "diff_sd": 1.7949311085091941
+    },
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.02781054029745078,
+     "truth": 0.023731249058747683,
+     "diff": 0.004079291238703098,
+     "diff_sd": 1.7372205784507733
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 6.003183861009381,
+     "truth": 4.8974858162553865,
+     "diff": 1.1056980447539946,
+     "diff_sd": 1.1227521857459375
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.8612110526248792,
+     "truth": 0.7025886617311663,
+     "diff": 0.15862239089371288,
+     "diff_sd": 1.0763373256925075
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.9162465027265032,
+     "truth": 0.7576241118327903,
+     "diff": 0.15862239089371288,
+     "diff_sd": 1.0158261794335923
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "lib_max_sim",
+     "diff": -0.42686216602402877
+    },
+    {
+     "col": "fz_dmean",
+     "diff": 0.24654203360136198
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": 0.19818578828835365
+    },
+    {
+     "col": "gl_cos_mean_z",
+     "diff": 0.15670935190550028
+    },
+    {
+     "col": "ctrl_rank",
+     "diff": 0.14208048016572006
+    }
+   ]
+  },
+  {
+   "type": "a",
+   "set": "b8_f3_a_t10",
+   "molecule_id": "mf3a_00070",
+   "sha256": "165a5d30ef7e367831d5d65c0e124e370f4cdaecae901164de4bb26191a07327",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "Cc1ccccc1C(=O)NCC(=O)N1CCCC2(CCOCC2)C1",
+    "formula": "C19H26N2O3",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "Cc1ccccc1C(=O)NCC(=O)N1CCC(C2CCOCC2)C1",
+    "formula": "C19H26N2O3",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "fz_softmax",
+     "top": 0.07030960550332965,
+     "truth": 0.368561154212893,
+     "diff": -0.29825154870956333,
+     "diff_sd": 3.49645853104777
+    },
+    {
+     "col": "nbr_ms_mean",
+     "top": 0.25041914359410367,
+     "truth": 0.4173989175550803,
+     "diff": -0.16697977396097663,
+     "diff_sd": 2.258437412163287
+    },
+    {
+     "col": "mf_mid_int_cov_dmean",
+     "top": 0.10243222541621361,
+     "truth": -0.028169988817638977,
+     "diff": 0.1306022142338526,
+     "diff_sd": 1.803969993790757
+    },
+    {
+     "col": "mf_mid_int_cov",
+     "top": 0.20073660283646833,
+     "truth": 0.07013438860261574,
+     "diff": 0.1306022142338526,
+     "diff_sd": 1.5310012108121216
+    },
+    {
+     "col": "mf_int_cov_dmean",
+     "top": 0.20976856371954694,
+     "truth": 0.06676620313979223,
+     "diff": 0.1430023605797547,
+     "diff_sd": 1.4787551106052443
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 2.1574806817205228
+    },
+    {
+     "col": "ctrl_rank",
+     "diff": -0.9396896033481938
+    },
+    {
+     "col": "lib_max_sim",
+     "diff": -0.7613397063296463
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.42037321069618094
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": -0.30037054875508895
+    }
+   ]
+  },
+  {
+   "type": "a",
+   "set": "b8_f1_a_t10",
+   "molecule_id": "mf1a_00160",
+   "sha256": "1cefc378fff9b316a88721ed259aa34032d1e60b5d675ac300182d0627e9d236",
+   "rr_new": 0.3333333333333333,
+   "rr_base": 0.5,
+   "rank_new": 3.0,
+   "rank_base": 2.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "-",
+    "gl_ent_mean": "-",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "O=C(C1CCN(c2cc(C(F)(F)F)ccn2)CC1)N1CCOCC1",
+    "formula": "C16H20F3N3O2",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "O=C(C1CCN(c2ncccc2C(F)(F)F)CC1)N1CCOCC1",
+    "formula": "C16H20F3N3O2",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "nbr_ms_mean",
+     "top": 0.2726261180237609,
+     "truth": 0.3893239213624694,
+     "diff": -0.1166978033387085,
+     "diff_sd": 1.5783629281891711
+    },
+    {
+     "col": "tani_pred_z",
+     "top": -0.6655096793782358,
+     "truth": -0.09990413260800995,
+     "diff": -0.5656055467702259,
+     "diff_sd": 0.6305903368241751
+    },
+    {
+     "col": "tani_pred_dmean",
+     "top": -0.013310193587564717,
+     "truth": -0.001998082652160199,
+     "diff": -0.011312110935404518,
+     "diff_sd": 0.5436193097679894
+    },
+    {
+     "col": "mf_mid_int_cov_dmean",
+     "top": 0.1129453727771054,
+     "truth": 0.07488912583070462,
+     "diff": 0.03805624694640078,
+     "diff_sd": 0.5256597521744251
+    },
+    {
+     "col": "tani_pred_dmax",
+     "top": -0.05238655483535895,
+     "truth": -0.04107444389995443,
+     "diff": -0.011312110935404518,
+     "diff_sd": 0.45221587085971127
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 0.3394100089554639
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": -0.3186966837257543
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": -0.24206465295038182
+    },
+    {
+     "col": "tani_pred_dmean",
+     "diff": -0.24003287731763365
+    },
+    {
+     "col": "fz_softmax",
+     "diff": 0.16945671609686083
+    }
+   ]
+  },
+  {
+   "type": "b",
+   "set": "b8_f1_b_t10",
+   "molecule_id": "mf1b_00077",
+   "sha256": "043bb9c1dd78adc9226887cf23103f396adb593ed21e9116e4760f4a27487c16",
+   "rr_new": 0.25,
+   "rr_base": 0.5,
+   "rank_new": 4.0,
+   "rank_base": 2.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "na",
+    "gl_ent_mean": "na",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "O=C1c2c(O)cc(O)cc2OC(c2ccc(O)c(O)c2)C1O",
+    "formula": "C15H12O7",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "COC1(c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c2C1=O",
+    "formula": "C15H12O7",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "fz_softmax",
+     "top": 0.3448328073673822,
+     "truth": 0.002842427178511805,
+     "diff": 0.3419903801888704,
+     "diff_sd": 4.009217010008118
+    },
+    {
+     "col": "nbr_tani_mean",
+     "top": 0.8774950364999615,
+     "truth": 0.4879574358115253,
+     "diff": 0.38953760068843624,
+     "diff_sd": 3.349610330266434
+    },
+    {
+     "col": "cc_z",
+     "top": -1.4355841913585161,
+     "truth": 0.5855037857362254,
+     "diff": -2.0210879770947416,
+     "diff_sd": 2.041646844018487
+    },
+    {
+     "col": "metfrag_lite_z",
+     "top": -0.09211647849142071,
+     "truth": 1.1127332759050255,
+     "diff": -1.2048497543964463,
+     "diff_sd": 1.207000166689417
+    },
+    {
+     "col": "cc",
+     "top": 0.009627284013532925,
+     "truth": 0.13530199575937088,
+     "diff": -0.12567471174583794,
+     "diff_sd": 1.14523981445942
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "nbr_tani_mean",
+     "diff": 1.169137004995866
+    },
+    {
+     "col": "ctrl_rank",
+     "diff": 0.6697633097034439
+    },
+    {
+     "col": "has_ref",
+     "diff": 0.39021006117475454
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": 0.24237937582101177
+    },
+    {
+     "col": "fz_softmax",
+     "diff": 0.22234327436075285
+    }
+   ]
+  },
+  {
+   "type": "b",
+   "set": "b8_f1_b_t10",
+   "molecule_id": "mf1b_00067",
+   "sha256": "04974849ae80176a4630032666e86dbdb52aab50b2b34f60c80c1ee3097ffd95",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "Q",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "CON=C(C1=CSC(=N1)N)C(=O)N[CH]2[CH]3N(C2=O)C(=C(CS3)CSC4=CC=NC=C4)C(=O)O",
+    "formula": "C19H18N6O5S3",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "CON=C(C(=O)NC1C(=O)N2C(C(=O)O)=C(C=Cc3scnc3C)CSC12)c1csc(N)n1",
+    "formula": "C19H18N6O5S3",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "gl_ent_mean_z",
+     "top": 5.518644004698622,
+     "truth": 0.4186377550310907,
+     "diff": 5.100006249667532,
+     "diff_sd": 5.131185580863266
+    },
+    {
+     "col": "gl_cos_mean_z",
+     "top": 6.293919163259763,
+     "truth": 1.6065779727181462,
+     "diff": 4.687341190541616,
+     "diff_sd": 4.719082493111605
+    },
+    {
+     "col": "ctrl_rank",
+     "top": 61.0,
+     "truth": 1.0,
+     "diff": 60.0,
+     "diff_sd": 3.013169513672244
+    },
+    {
+     "col": "gl_cos_mean_softmax",
+     "top": 0.024838937952677744,
+     "truth": 0.017972991165192853,
+     "diff": 0.006865946787484891,
+     "diff_sd": 2.9744210227305437
+    },
+    {
+     "col": "q_rank",
+     "top": 3.0,
+     "truth": 61.0,
+     "diff": -58.0,
+     "diff_sd": 2.9228313259467056
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 3.994511045762685
+    },
+    {
+     "col": "ctrl_rank",
+     "diff": -3.5941364947708285
+    },
+    {
+     "col": "fz",
+     "diff": -0.8503301010945001
+    },
+    {
+     "col": "has_ref",
+     "diff": -0.7446279163263996
+    },
+    {
+     "col": "gl_ent_mean_z",
+     "diff": 0.733136974574471
+    }
+   ]
+  },
+  {
+   "type": "b",
+   "set": "b8_f4_b_t10",
+   "molecule_id": "mf4b_00113",
+   "sha256": "2c9fe7e0aa402b8415871920abdca9594e74e3691b70b198a58a39d4c06695cf",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "na",
+    "gl_ent_mean": "na",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "CCC=CCC=CCC=CCC=CCC=CCCCCCC(=O)OCC(COC(=O)CCCCCCCCCCCCCCCCC)OC(=O)CCCCCCCC=CCC=CCC=CCC",
+    "formula": "C61H102O6",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "CCC=CCC=CCC=CCCCCCCCC(=O)OC(COC(=O)CCCCCC=CCC=CCC=CCC=CCCCCC)COC(=O)CCCCCCCC=CCCCCCCCC",
+    "formula": "C61H102O6",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "fz_softmax",
+     "top": 0.014538262783870928,
+     "truth": 0.085871640388807,
+     "diff": -0.07133337760493608,
+     "diff_sd": 0.8362544897230682
+    },
+    {
+     "col": "metfrag_lite_z",
+     "top": 1.904604328414052,
+     "truth": 1.347906253530778,
+     "diff": 0.5566980748832739,
+     "diff_sd": 0.557691667967668
+    },
+    {
+     "col": "mf_low_int_cov_dmean",
+     "top": 0.00016711587821297003,
+     "truth": 0.022734433540333873,
+     "diff": -0.022567317662120903,
+     "diff_sd": 0.5437666231126652
+    },
+    {
+     "col": "mf_n_matched_dmean",
+     "top": 1.8041666666666671,
+     "truth": 3.804166666666667,
+     "diff": -2.0,
+     "diff_sd": 0.5271201155478781
+    },
+    {
+     "col": "fz_z",
+     "top": 1.8002390070847356,
+     "truth": 2.2873881055996645,
+     "diff": -0.48714909851492894,
+     "diff_sd": 0.48714909851492894
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": -0.41336924215565984
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": 0.3169780533291738
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.14784747701897977
+    },
+    {
+     "col": "has_ref",
+     "diff": -0.12272906521052662
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "diff": -0.10639522849454436
+    }
+   ]
+  },
+  {
+   "type": "b",
+   "set": "b8_f1_b_t10",
+   "molecule_id": "mf1b_00177",
+   "sha256": "2cbc30fb5e23c5d2707431bd6c9d02fa5b9a80e7343dd131047654b73d8f6ac5",
+   "rr_new": 0.25,
+   "rr_base": 0.3333333333333333,
+   "rank_new": 4.0,
+   "rank_base": 3.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "na",
+    "gl_ent_mean": "na",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "CC(CC(=O)CC(C)C1CC(=O)C2(C)C3=C(C(=O)C(O)C12C)C1(C)CCC(=O)C(C)(C)C1CC3O)C(=O)O",
+    "formula": "C30H42O8",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "CC(CC(=O)CC(C)(O)C1CC(=O)C2(C)C3=C(C(=O)CC12C)C1(C)CCC(=O)C(C)(C)C1CC3O)C(=O)O",
+    "formula": "C30H42O8",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "fz_softmax",
+     "top": 0.13398146576864947,
+     "truth": 7.824039337986414e-08,
+     "diff": 0.13398138752825609,
+     "diff_sd": 1.5706887942465435
+    },
+    {
+     "col": "fz_z",
+     "top": 1.5028418070907679,
+     "truth": 0.831140929104902,
+     "diff": 0.6717008779858659,
+     "diff_sd": 0.6717008779858659
+    },
+    {
+     "col": "mf_n_matched_dmean",
+     "top": 12.275,
+     "truth": 14.275,
+     "diff": -2.0,
+     "diff_sd": 0.5271201155478781
+    },
+    {
+     "col": "fz_dmean",
+     "top": 32.11389078696569,
+     "truth": 17.760464807351433,
+     "diff": 14.353425979614258,
+     "diff_sd": 0.4614498979526036
+    },
+    {
+     "col": "mf_props_per_matched_dmean",
+     "top": -0.2054461954239426,
+     "truth": -0.3531734681512153,
+     "diff": 0.1477272727272727,
+     "diff_sd": 0.43630099777656
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 1.3952725432950959
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": -0.36008479937318416
+    },
+    {
+     "col": "has_ref",
+     "diff": 0.2591041731159516
+    },
+    {
+     "col": "fz_dmax",
+     "diff": 0.23275281399228276
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.21460071545859488
+    }
+   ]
+  },
+  {
+   "type": "c",
+   "set": "b8_f1_c_t10",
+   "molecule_id": "mf1c_00194",
+   "sha256": "0638d26c0b7a95837c1f1e2ddd61c73d6a465fc07eb1b42a538a1d8b84aa0736",
+   "rr_new": 0.16666666666666666,
+   "rr_base": 0.2,
+   "rank_new": 6.0,
+   "rank_base": 5.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "-",
+    "gl_ent_mean": "-",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "COc1ccc2c(ccn2CC(=O)NC(CC(C)C)C(=O)O)c1",
+    "formula": "C17H22N2O4",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "C[CH](C(=O)N[CH](CC(C)C)C(=O)O)N1CC2=CC=CC=C2C1=O",
+    "formula": "C17H22N2O4",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "ctrl_rank",
+     "top": 2.0,
+     "truth": 61.0,
+     "diff": -59.0,
+     "diff_sd": 2.9629500217777065
+    },
+    {
+     "col": "q_rank",
+     "top": 61.0,
+     "truth": 12.0,
+     "diff": 49.0,
+     "diff_sd": 2.469288533989458
+    },
+    {
+     "col": "is_tier",
+     "top": 0.0,
+     "truth": 1.0,
+     "diff": -1.0,
+     "diff_sd": 2.007266694726291
+    },
+    {
+     "col": "mf_low_int_cov_dmean",
+     "top": -0.0287230365620604,
+     "truth": 0.03163447146645894,
+     "diff": -0.06035750802851934,
+     "diff_sd": 1.4543331560955677
+    },
+    {
+     "col": "mf_int_cov_dmean",
+     "top": 0.12025500273948583,
+     "truth": 0.23598640211193475,
+     "diff": -0.11573139937244892,
+     "diff_sd": 1.1967522604919432
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 3.473515428501259
+    },
+    {
+     "col": "has_ref",
+     "diff": 0.8290537739681705
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": -0.5414992974747102
+    },
+    {
+     "col": "gl_ent_mean_z",
+     "diff": -0.37752781451893747
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": -0.3334776688413328
+    }
+   ]
+  },
+  {
+   "type": "c",
+   "set": "b8_f3_c_t10",
+   "molecule_id": "mf3c_00069",
+   "sha256": "173d44a7b6315ced1d8d7ac4866802b694a1d1b9a899089d417ac29dc2ac34c6",
+   "rr_new": 0.14285714285714285,
+   "rr_base": 0.2,
+   "rank_new": 7.0,
+   "rank_base": 5.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "O=C(Nc1ccccc1)C1CCCN(C(=O)c2cc3ccccn3c2)C1",
+    "formula": "C21H21N3O2",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CCN([CH]1CCN(C1=O)C2=CC=CC=C2)C(=O)C3=CC=CC(=C3)CC#N",
+    "formula": "C21H21N3O2",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.7628562000676598,
+     "truth": -0.14577653460183831,
+     "diff": 0.908632734669498,
+     "diff_sd": 6.16555659110041
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.908632734669498,
+     "truth": 0.0,
+     "diff": 0.908632734669498,
+     "diff_sd": 5.81893208245796
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 3.7319879144454022,
+     "truth": -0.7131570344391781,
+     "diff": 4.445144948884581,
+     "diff_sd": 4.513706279030341
+    },
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.017471350558855573,
+     "truth": 0.007042263890332373,
+     "diff": 0.0104290866685232,
+     "diff_sd": 4.441365647814138
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "top": 0.0,
+     "truth": -0.908632734669498,
+     "diff": 0.908632734669498,
+     "diff_sd": 3.4605255076532555
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 2.57093376196663
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 1.0504177776338215
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": -0.8834259684327566
+    },
+    {
+     "col": "lib_max_sim",
+     "diff": -0.5127875965825037
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "diff": 0.4750363433614533
+    }
+   ]
+  },
+  {
+   "type": "c",
+   "set": "b8_f1_c_t10",
+   "molecule_id": "mf1c_00045",
+   "sha256": "17b9dda5c58de23a77e86ca3f85168560c62e541878a521de94ab6ae8d370ef9",
+   "rr_new": 0.14285714285714285,
+   "rr_base": 0.2,
+   "rank_new": 7.0,
+   "rank_base": 5.0,
+   "state": "same_formula",
+   "src_top": "Q",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "COC1=C(C=C(C=C1)S(=O)(=O)N)NC(=O)C2CC3CC3C2",
+    "formula": "C14H18N2O4S",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "COC1=C(C=C(C=C1)S(=O)(=O)N)NC(=O)CC2CCC=C2",
+    "formula": "C14H18N2O4S",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "fz_softmax",
+     "top": 0.9296027079812058,
+     "truth": 1.1252008655638766e-12,
+     "diff": 0.9296027079800806,
+     "diff_sd": 10.897905921579012
+    },
+    {
+     "col": "fz_dmean",
+     "top": 83.31766330798467,
+     "truth": 55.8776017387708,
+     "diff": 27.440061569213874,
+     "diff_sd": 0.8821736099040512
+    },
+    {
+     "col": "fz_dmax",
+     "top": 0.0,
+     "truth": -27.440061569213867,
+     "diff": 27.440061569213867,
+     "diff_sd": 0.7529726155654113
+    },
+    {
+     "col": "fz_z",
+     "top": 2.01895949201705,
+     "truth": 1.3540299852699809,
+     "diff": 0.6649295067470691,
+     "diff_sd": 0.6649295067470691
+    },
+    {
+     "col": "fz",
+     "top": 36.14296340942383,
+     "truth": 8.702901840209961,
+     "diff": 27.440061569213867,
+     "diff_sd": 0.5753617458636001
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "fz_softmax",
+     "diff": 0.761982604467524
+    },
+    {
+     "col": "fz_dmax",
+     "diff": 0.5827527354609507
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": -0.4390879333096973
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.41936737230855536
+    },
+    {
+     "col": "gl_ent_mean_z",
+     "diff": 0.1263434398025952
+    }
+   ]
+  },
+  {
+   "type": "c",
+   "set": "b8_f3_c_t10",
+   "molecule_id": "mf3c_00055",
+   "sha256": "1f5f20dd277a562a402aafab57dcc1ec47da9dd93b27a2f4c1f3d16d202ec1a1",
+   "rr_new": 0.2,
+   "rr_base": 0.3333333333333333,
+   "rank_new": 5.0,
+   "rank_base": 3.0,
+   "state": "same_formula",
+   "src_top": "Q",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "CCOC1=CC=C(C=C1)C(=O)NCC(COC2=CC3=C(C=C2)OCO3)O",
+    "formula": "C19H21NO6",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "C[CH]1[CH](OC2=CC=CC=C2O1)C(=O)N(C)CC3=CC(=C(O3)C)C(=O)OC",
+    "formula": "C19H21NO6",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "tani_pred_z",
+     "top": -0.9968047369218027,
+     "truth": 1.3684724028670172,
+     "diff": -2.36527713978882,
+     "diff_sd": 2.6370337362831338
+    },
+    {
+     "col": "tani_pred_dmean",
+     "top": -0.02300723112125458,
+     "truth": 0.031585685430274985,
+     "diff": -0.05459291655152956,
+     "diff_sd": 2.623538947189672
+    },
+    {
+     "col": "tani_pred_dmax",
+     "top": -0.09230524065500545,
+     "truth": -0.037712324103475886,
+     "diff": -0.05459291655152956,
+     "diff_sd": 2.1824205439723845
+    },
+    {
+     "col": "gl_cos_mean_z",
+     "top": 3.8290161842192174,
+     "truth": 2.2540150542243054,
+     "diff": 1.575001129994912,
+     "diff_sd": 1.585666576648576
+    },
+    {
+     "col": "tani_pred",
+     "top": 0.1406502587896885,
+     "truth": 0.19524317534121807,
+     "diff": -0.05459291655152956,
+     "diff_sd": 1.5473786294856067
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.9406687097803981
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": 0.5550476215505297
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": -0.41317067575939403
+    },
+    {
+     "col": "fz_softmax",
+     "diff": -0.406880911802016
+    },
+    {
+     "col": "tani_pred_z",
+     "diff": -0.2796875136076609
+    }
+   ]
+  },
+  {
+   "type": "d",
+   "set": "b8_f3_d_t10",
+   "molecule_id": "mf3d_4e3eb0",
+   "sha256": "2995867ba686b5137e6383e9661088ea15abb003bd2eb2722b018a231bcf4e7e",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "-",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "N#Cc1ccc(CS(=O)(=O)Nc2ncccc2F)cc1",
+    "formula": "C13H10FN3O2S",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "N#Cc1ccc(CS(=O)(=O)Nc2ccncc2F)cc1",
+    "formula": "C13H10FN3O2S",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.029850802822897402,
+     "truth": 0.01237093042397402,
+     "diff": 0.01747987239892338,
+     "diff_sd": 7.444036785605328
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 5.771743690842818,
+     "truth": -0.3401332893119051,
+     "diff": 6.111876980154723,
+     "diff_sd": 6.2061457655971
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.8318412888378575,
+     "truth": -0.0490210461366761,
+     "diff": 0.8808623349745336,
+     "diff_sd": 5.97711965245208
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.8808623349745336,
+     "truth": 0.0,
+     "diff": 0.8808623349745336,
+     "diff_sd": 5.641088974277968
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "top": 0.0,
+     "truth": -0.8808623349745336,
+     "diff": 0.8808623349745336,
+     "diff_sd": 3.354762009558389
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "has_ref",
+     "diff": -1.0332897964813972
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "diff": 0.46002945698742237
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.3520423501839033
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": -0.3136886149638256
+    },
+    {
+     "col": "fz_softmax",
+     "diff": 0.27522522168241204
+    }
+   ]
+  },
+  {
+   "type": "d",
+   "set": "b8_f2_d_t10",
+   "molecule_id": "mf2d_6b08ba",
+   "sha256": "87f31fa85bccecd46a0a5ed7f49d1d16fc4fc437b20eb0c35defabe057b9591a",
+   "rr_new": 0.05263157894736842,
+   "rr_base": 0.25,
+   "rank_new": 19.0,
+   "rank_base": 4.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "-",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "Cc1ccccc1C1(C(=O)N2CCOC3(CCOCC3)C2)CCCC1",
+    "formula": "C21H29NO3",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CCOC1CC(NC(=O)C2(c3ccccc3)CCOCC2)C12CCC2",
+    "formula": "C21H29NO3",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "mf_low_int_cov_dmean",
+     "top": 0.11741704246975829,
+     "truth": -0.06309766288578245,
+     "diff": 0.18051470535554073,
+     "diff_sd": 4.349558650389253
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 3.7734962730611072,
+     "truth": -0.3129292897422832,
+     "diff": 4.086425562803391,
+     "diff_sd": 4.149454052391282
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.5445197237411306,
+     "truth": -0.045156045765151566,
+     "diff": 0.5896757695062821,
+     "diff_sd": 4.00126386445244
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.5896757695062821,
+     "truth": 0.0,
+     "diff": 0.5896757695062821,
+     "diff_sd": 3.776314810709818
+    },
+    {
+     "col": "mf_low_int_cov",
+     "top": 0.2002882990269235,
+     "truth": 0.01977359367138276,
+     "diff": 0.18051470535554073,
+     "diff_sd": 3.4054252976843835
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 1.2908847769857794
+    },
+    {
+     "col": "ctrl_rank",
+     "diff": 0.8561186494312818
+    },
+    {
+     "col": "fz_softmax",
+     "diff": 0.4795751827123446
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.44055580849770154
+    },
+    {
+     "col": "has_ref",
+     "diff": -0.42819927710953615
+    }
+   ]
+  },
+  {
+   "type": "d",
+   "set": "b8_f4_d_t10",
+   "molecule_id": "mf4d_ce4fe3",
+   "sha256": "95ef22d122eefb6b3221c78655ded85c79f8f13ce68e4574b07803d23fc14dde",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "na",
+    "gl_ent_mean": "na",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "O=C(COc1ccccc1C(F)(F)F)NC1CC(O)C12CCOCC2",
+    "formula": "C17H20F3NO4",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "COC(=O)C1(NC(=O)COc2ccccc2C(F)(F)F)CCCCC1",
+    "formula": "C17H20F3NO4",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "lib_max_sim_z",
+     "top": 8.848082081318621,
+     "truth": -0.13682388272542303,
+     "diff": 8.984905964044044,
+     "diff_sd": 9.123487970078294
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.7345394128737109,
+     "truth": -0.011358680170523003,
+     "diff": 0.7458980930442339,
+     "diff_sd": 5.061315456052635
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.7458980930442339,
+     "truth": 0.0,
+     "diff": 0.7458980930442339,
+     "diff_sd": 4.776770831878556
+    },
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.017295957741382047,
+     "truth": 0.00820361347255855,
+     "diff": 0.009092344268823497,
+     "diff_sd": 3.8720960691153934
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "top": 0.0,
+     "truth": -0.7458980930442339,
+     "diff": 0.7458980930442339,
+     "diff_sd": 2.8407510302040424
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "has_ref",
+     "diff": -1.0395776643101033
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": 0.815996310806657
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": -0.5882405443393375
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.34534468473462926
+    },
+    {
+     "col": "np_score",
+     "diff": -0.3320492746040279
+    }
+   ]
+  },
+  {
+   "type": "d",
+   "set": "b8_f4_d_t10",
+   "molecule_id": "mf4d_8bc25a",
+   "sha256": "e6117a538525c83b03165433b22806aa1307e2cc451fc9ae3a8057eeef09aee5",
+   "rr_new": 0.09090909090909091,
+   "rr_base": 1.0,
+   "rank_new": 11.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "L",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "CN(CCC(=O)O)C(=O)C1CC1c1cccnc1",
+    "formula": "C13H16N2O3",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CC(C)N(C(=O)c1ccnc(C(=O)O)c1)C1CC1",
+    "formula": "C13H16N2O3",
+    "has_ref": 0
+   },
+   "top_feature_diffs": [
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.5255245949239968,
+     "truth": -0.1046131365231151,
+     "diff": 0.6301377314471119,
+     "diff_sd": 4.2758198061596016
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.6301377314471119,
+     "truth": 0.0,
+     "diff": 0.6301377314471119,
+     "diff_sd": 4.035435354658004
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 3.1277695818551967,
+     "truth": -0.6226269701550048,
+     "diff": 3.7503965520102014,
+     "diff_sd": 3.8082421743997292
+    },
+    {
+     "col": "fz_softmax",
+     "top": 1.100531715578313e-06,
+     "truth": 0.3196167296765834,
+     "diff": -0.3196156291448678,
+     "diff_sd": 3.746913630507295
+    },
+    {
+     "col": "mf_n_matched_dmean",
+     "top": 11.76666666666667,
+     "truth": -2.2333333333333307,
+     "diff": 14.0,
+     "diff_sd": 3.6898408088351466
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 3.2351234692467283
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": 1.2853076500437963
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": 0.700553580282654
+    },
+    {
+     "col": "has_ref",
+     "diff": -0.6246313371214177
+    },
+    {
+     "col": "gl_cos_mean_dmean",
+     "diff": 0.4202743647784697
+    }
+   ]
+  },
+  {
+   "type": "e",
+   "set": "b8_f1_e_t10",
+   "molecule_id": "mf1e_00143",
+   "sha256": "0cf011c097074846784c39df3396103a769610eafcec84fcc3d0b2fa667c13df",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "O=C(NCC(c1ccccc1F)N1CCOCC1)N1CCC2CCCC21",
+    "formula": "C20H28FN3O2",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "C1CC1C2CCN(C2)C(=O)NCC(C3=CC=CC=C3F)N4CCOCC4",
+    "formula": "C20H28FN3O2",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "mf_high_int_cov_dmean",
+     "top": 0.12626394868794882,
+     "truth": 0.023105500513052057,
+     "diff": 0.10315844817489676,
+     "diff_sd": 3.1698653316138428
+    },
+    {
+     "col": "ctrl_rank",
+     "top": 1.0,
+     "truth": 61.0,
+     "diff": -60.0,
+     "diff_sd": 3.013169513672244
+    },
+    {
+     "col": "q_rank",
+     "top": 61.0,
+     "truth": 6.0,
+     "diff": 55.0,
+     "diff_sd": 2.77165039529429
+    },
+    {
+     "col": "is_tier",
+     "top": 0.0,
+     "truth": 1.0,
+     "diff": -1.0,
+     "diff_sd": 2.007266694726291
+    },
+    {
+     "col": "mf_high_int_cov",
+     "top": 0.1572884935313196,
+     "truth": 0.05413004535642283,
+     "diff": 0.10315844817489678,
+     "diff_sd": 1.9623867051320236
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 2.3778096822094286
+    },
+    {
+     "col": "lib_max_sim",
+     "diff": -0.6999212478948138
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": -0.5034969197709253
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.47222408145839
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": -0.42432816843770693
+    }
+   ]
+  },
+  {
+   "type": "e",
+   "set": "b8_f1_e_t10",
+   "molecule_id": "mf1e_00171",
+   "sha256": "11c58dd8f7a3d3900af1b1ace33f47201f7dedf0f32918aceec029c738dc1718",
+   "rr_new": 0.5,
+   "rr_base": 1.0,
+   "rank_new": 2.0,
+   "rank_base": 1.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "Nc1ncncc1C(=O)N(Cc1ccc(C(F)(F)F)cc1)C1CC1",
+    "formula": "C16H15F3N4O",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CC1=CC(=NN1)C2=NC(=NO2)C(C)(C)C3=CC(=CC=C3)C(F)(F)F",
+    "formula": "C16H15F3N4O",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "mf_low_int_cov_dmean",
+     "top": -0.03547621495348627,
+     "truth": 0.1309513924826339,
+     "diff": -0.16642760743612017,
+     "diff_sd": 4.010125591494611
+    },
+    {
+     "col": "mf_int_cov_dmean",
+     "top": -0.03735214855968591,
+     "truth": 0.2865133980104058,
+     "diff": -0.3238655465700917,
+     "diff_sd": 3.349020465101929
+    },
+    {
+     "col": "mf_low_int_cov",
+     "top": 0.002046244473964213,
+     "truth": 0.16847385191008438,
+     "diff": -0.16642760743612017,
+     "diff_sd": 3.139670995112384
+    },
+    {
+     "col": "ctrl_rank",
+     "top": 1.0,
+     "truth": 61.0,
+     "diff": -60.0,
+     "diff_sd": 3.013169513672244
+    },
+    {
+     "col": "q_rank",
+     "top": 61.0,
+     "truth": 4.0,
+     "diff": 57.0,
+     "diff_sd": 2.8724376823959004
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 3.121052113390031
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.8624311699232527
+    },
+    {
+     "col": "fz_softmax",
+     "diff": -0.7561792085017975
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": -0.7141487459745289
+    },
+    {
+     "col": "fz_z",
+     "diff": -0.5277943514619717
+    }
+   ]
+  },
+  {
+   "type": "e",
+   "set": "b8_f4_e_t10",
+   "molecule_id": "mf4e_00152",
+   "sha256": "11e3694b6d5caea33ec3f364ed0e9d170f6bb5817d1ac5e748569d6700ba7984",
+   "rr_new": 0.16666666666666666,
+   "rr_base": 0.2,
+   "rank_new": 6.0,
+   "rank_base": 5.0,
+   "state": "same_formula",
+   "src_top": "L",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "na",
+    "gl_ent_mean": "na",
+    "nbr_ms_mean": "+",
+    "nbr_tani_mean": "-"
+   },
+   "top": {
+    "smiles": "CS(=O)(=O)C1(C(=O)NCC2(N3CCOCC3)CC2)CC1",
+    "formula": "C13H22N2O4S",
+    "has_ref": 1
+   },
+   "truth": {
+    "smiles": "CC(=O)N1CCCCC1C(=O)NCC2(CC2)S(=O)(=O)C",
+    "formula": "C13H22N2O4S",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "ctrl_rank",
+     "top": 2.0,
+     "truth": 61.0,
+     "diff": -59.0,
+     "diff_sd": 2.9629500217777065
+    },
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.01776676348533396,
+     "truth": 0.023500081182363713,
+     "diff": -0.005733317697029755,
+     "diff_sd": 2.4416098050509913
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": 3.666628726551423,
+     "truth": 5.6617818198314,
+     "diff": -1.9951530932799768,
+     "diff_sd": 2.025926071775094
+    },
+    {
+     "col": "is_tier",
+     "top": 0.0,
+     "truth": 1.0,
+     "diff": -1.0,
+     "diff_sd": 2.007266694726291
+    },
+    {
+     "col": "lib_max_sim_dmean",
+     "top": 0.5139766632737892,
+     "truth": 0.7936510470418181,
+     "diff": -0.2796743837680289,
+     "diff_sd": 1.8977395094951348
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "ctrl_rank",
+     "diff": 3.1275183512831664
+    },
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.9695226029564596
+    },
+    {
+     "col": "metfrag_lite_dmax",
+     "diff": -0.6490482414667756
+    },
+    {
+     "col": "nbr_ms_mean",
+     "diff": 0.37606010189432404
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": -0.2813280413773027
+    }
+   ]
+  },
+  {
+   "type": "e",
+   "set": "b8_f4_e_t10",
+   "molecule_id": "mf4e_00050",
+   "sha256": "291bacefdcb05e95379a9cb37abb71423c232c444636193ec035b9ea26c9802a",
+   "rr_new": 0.1,
+   "rr_base": 0.16666666666666666,
+   "rank_new": 10.0,
+   "rank_base": 6.0,
+   "state": "same_formula",
+   "src_top": "Q",
+   "src_truth": "Q",
+   "signs": {
+    "gl_cos_mean": "+",
+    "gl_ent_mean": "+",
+    "nbr_ms_mean": "-",
+    "nbr_tani_mean": "+"
+   },
+   "top": {
+    "smiles": "CC1=C(C(=NN1C)C)CC(=O)N2CCCC[CH]2C(=O)O",
+    "formula": "C14H21N3O3",
+    "has_ref": 0
+   },
+   "truth": {
+    "smiles": "CC1=C(C(=NN1C)C)CC(=O)N(CC2CC2)CC(=O)O",
+    "formula": "C14H21N3O3",
+    "has_ref": 1
+   },
+   "top_feature_diffs": [
+    {
+     "col": "lib_max_sim_dmean",
+     "top": -0.17611189846784306,
+     "truth": 0.6399503035219682,
+     "diff": -0.8160622019898113,
+     "diff_sd": 5.5374162697938925
+    },
+    {
+     "col": "lib_max_sim",
+     "top": 0.0,
+     "truth": 0.8160622019898113,
+     "diff": -0.8160622019898113,
+     "diff_sd": 5.226105495931796
+    },
+    {
+     "col": "lib_max_sim_z",
+     "top": -0.8115567987734622,
+     "truth": 2.9490115331146987,
+     "diff": -3.7605683318881606,
+     "diff_sd": 3.8185708424706273
+    },
+    {
+     "col": "lib_max_sim_softmax",
+     "top": 0.006811263552979502,
+     "truth": 0.015404194596011918,
+     "diff": -0.008592931043032416,
+     "diff_sd": 3.6594142863676202
+    },
+    {
+     "col": "lib_max_sim_dmax",
+     "top": -0.9235717152970389,
+     "truth": -0.10750951330722758,
+     "diff": -0.8160622019898113,
+     "diff_sd": 3.107970864426996
+    }
+   ],
+   "top_contrib_diffs": [
+    {
+     "col": "gl_ent_mean_dmax",
+     "diff": 0.6631718504597144
+    },
+    {
+     "col": "nbr_tani_mean",
+     "diff": 0.46089693057111103
+    },
+    {
+     "col": "fz_softmax",
+     "diff": 0.26549632301169784
+    },
+    {
+     "col": "lib_max_sim_z",
+     "diff": 0.17343797586187368
+    },
+    {
+     "col": "has_ref",
+     "diff": 0.1425110063720427
+    }
+   ]
+  }
+ ],
+ "selection": "rr_new < rr_base の分子、型 a〜e の順、型の中で molecule_id の sha256 昇順の先頭 4 件",
+ "note": "dev の値は開発用。採否・列・定数・ハイパラは決めない（#324）"
+}
