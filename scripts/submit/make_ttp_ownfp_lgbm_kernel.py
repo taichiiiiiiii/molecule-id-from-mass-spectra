@@ -9,11 +9,14 @@
 変えるのは凍結パイプライン（セル 4 の FROZEN_B64 = 0.465 系の内側ノート、sha256 d1e757c2…）のセル 37 だけ:
   14–16 行  エンジンの FP バンク fpnet_full1.pt → 自前の FPNet（--variant で選ぶ。1a = A′ 既定、1b = full1′。どちらも
             TC 06_train_fpnet.py で学習、#82 の fpnet_final.pt ではない。明示のパス → 無ければ glob がちょうど 1 本、sha256 固定）
-  23 行     ランカー v4b ranker_v4b.pkl → 自前で作り直した ranker_v4b.pkl（段 1 のバンク = 自前 A′、同上）
+            1a は A′-fp16（taichiiiii/casmi26-fpnet06-aprime-fp16 の out/fpnet_aprime.pt、sha256 b0789970…、#317）
+  23 行     ランカー v4b ranker_v4b.pkl → 自前で作り直した ranker_v4b.pkl（taichiiiii/casmi26-v4b-s3full の段 3 の出力、
+            LightGBM 4 本・160 特徴。段 1 のバンク = 自前 A′、同上。sha256 は s3 が終わるまで PENDING）
 差し替えるのはこのバンクとランカーの 2 つだけ。model views の fe_A / fe_B / fe_D（セル 37 18 行）は作者のまま。
 P5 tail（外側セル 17）は同じ FROZEN の 2–38 を実行し直すので、同じ差し替えが自動で入る（FROZEN_SHA256 を共有）。
 外側の変更: セル 4 の FROZEN_B64 と FROZEN_SHA256 の 2 か所だけ。metadata は id・title・kernel_sources の 3 か所。
---fpnet-sha256 / --ranker-sha256 を渡さないときは 'PENDING_full1prime' / 'PENDING' を埋め込み、カーネルは Engine 1 の初期化で例外を出す（push しないこと）。
+sha256 が 'PENDING' で始まるとき（--ranker-sha256 を渡さない・1b の --fpnet-sha256 を渡さない）は、カーネルはファイルを読む前に
+Engine 1 の初期化で例外を出す（push しないこと）。main() は --allow-pending を付けない限り PENDING の出力を作らない。
 """
 import argparse
 import base64
@@ -31,14 +34,21 @@ BASE_FROZEN_SHA = "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5f
 #   1a（既定）: 推論も A′（段 1 の学習データづくりと同じ自前 FPNet、既定 --holdout np,nplib,syn,plusk,twin --steps 40000）
 #   1b: 推論は full1′（--holdout "" --val_every 40000 --steps 40000）
 INFER_FPNET = {
-    "1a": dict(kernel="taichiiiii/casmi26-fpnet06-aprime", file="fpnet_aprime.pt", sha256="PENDING_Aprime"),
-    "1b": dict(kernel="taichiiiii/casmi26-fpnet06-full1prime", file="fpnet_full1prime.pt", sha256="PENDING_full1prime"),
+    # A′-fp16（#343 の生成器、TC 06 を fp16 autocast + GradScaler で。--holdout np,nplib,syn,plusk,twin、40,000 step）。
+    # 出力は /kaggle/working/out/fpnet_aprime.pt（kernels files は out/ を省いて見せる。#317 issuecomment-7261682561 の (b)）
+    "1a": dict(kernel="taichiiiii/casmi26-fpnet06-aprime-fp16", subdir="out/", file="fpnet_aprime.pt",
+               sha256="b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8"),
+    "1b": dict(kernel="taichiiiii/casmi26-fpnet06-full1prime", subdir="", file="fpnet_full1prime.pt",
+               sha256="PENDING_full1prime"),
 }
 DEFAULT_VARIANT = "1a"
 OWN_FPNET_SHA = INFER_FPNET[DEFAULT_VARIANT]["sha256"]
 FP_KERNEL = INFER_FPNET[DEFAULT_VARIANT]["kernel"]
 FP_FILE = INFER_FPNET[DEFAULT_VARIANT]["file"]
-RK_KERNEL = "taichiiiii/casmi26-v4b-retrain-ownfp"
+# 段 3 の CPU カーネル（#339 make_v4b_stage1_full_kernel.py の s3: /kaggle/working/ranker_v4b.pkl に写す）
+RK_KERNEL = "taichiiiii/casmi26-v4b-s3full"
+RK_SUBDIR = ""
+RK_FILE = "ranker_v4b.pkl"
 CELL = 37
 
 OLD_BANK = """_FULL = glob.glob('/kaggle/input/**/casmi26-fpnet-full1/**/fpnet_full1.pt', recursive=True)   # v4m
@@ -48,11 +58,13 @@ print('engine FP bank:', _FULL[0] if _FULL else 'fpnet_0 (A) FALLBACK', flush=Tr
 OLD_RK = "RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'))\n"
 
 
-def _own_file(var, kernel, name, sha):
+def _own_file(var, kernel, name, sha, subdir=""):
     slug = kernel.split("/")[1]
     return (f"def _own_{var}():\n"
             f"    import hashlib as _h\n"
-            f"    p = '/kaggle/input/notebooks/{kernel}/{name}'\n"
+            f"    if '{sha}'.startswith('PENDING'):\n"
+            f"        raise RuntimeError('OWN_{var.upper()} sha256 is PENDING: rebuild the notebook with the real sha256')\n"
+            f"    p = '/kaggle/input/notebooks/{kernel}/{subdir}{name}'\n"
             f"    route = 'explicit'\n"
             f"    if not os.path.exists(p):\n"
             f"        hits = glob.glob('/kaggle/input/**/{slug}/**/{name}', recursive=True)\n"
@@ -67,7 +79,7 @@ def _own_file(var, kernel, name, sha):
 
 def new_bank(fpnet_sha=None, variant=DEFAULT_VARIANT):
     fp = INFER_FPNET[variant]
-    return (_own_file("fpnet", fp["kernel"], fp["file"], fpnet_sha or fp["sha256"])
+    return (_own_file("fpnet", fp["kernel"], fp["file"], fpnet_sha or fp["sha256"], fp["subdir"])
             + "_OWNFP = _own_fpnet()\n"
               "bank = fpnet.ModelBank([_OWNFP], device=dev)\n"
               "assert len(bank.models) == 1 and bank.nbits == 10226, (len(bank.models), bank.nbits)\n"
@@ -75,7 +87,7 @@ def new_bank(fpnet_sha=None, variant=DEFAULT_VARIANT):
 
 
 def new_rk(ranker_sha):
-    return (_own_file("ranker", RK_KERNEL, "ranker_v4b.pkl", ranker_sha)
+    return (_own_file("ranker", RK_KERNEL, RK_FILE, ranker_sha, RK_SUBDIR)
             + "RK = pickle.load(open(_own_ranker(), 'rb'))\n"
               "assert len(RK['features']) == 160 and len(RK['boosters']) == 4, (len(RK['features']), len(RK['boosters']))\n")
 
@@ -136,7 +148,12 @@ def main():
                     help="推論の FPNet: 1a = A′（既定）、1b = full1′")
     ap.add_argument("--fpnet-sha256", default=None, help="既定は選んだ版のプレースホルダ")
     ap.add_argument("--out", type=Path, default=KDIR)
+    ap.add_argument("--allow-pending", action="store_true",
+                    help="sha256 が PENDING のまま作る（launch-ready の下書き。そのノートは push しない）")
     a = ap.parse_args()
+    fsha0 = a.fpnet_sha256 or INFER_FPNET[a.variant]["sha256"]
+    if not a.allow_pending and (a.ranker_sha256.startswith("PENDING") or fsha0.startswith("PENDING")):
+        ap.error("sha256 が PENDING（--allow-pending を付けない限り作らない）")
     base_nb = json.loads(a.base.read_text())
     nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256, a.fpnet_sha256, a.variant)
     fp = INFER_FPNET[a.variant]
@@ -156,7 +173,8 @@ def main():
     (a.out / "diff.md").write_text(
         f"# baseline → ownfp-lgbm の差分\n\n- 外側で変わったセル: {changed}（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）\n"
         f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
-        f"- 版 {a.variant}: 差し替えるのはエンジンのバンク（自前 `{fp['kernel']}/{fp['file']}`）とランカーだけ。model views fe_A/B/D は作者のまま\n"
+        f"- 版 {a.variant}: 差し替えるのはエンジンのバンク（自前 `{fp['kernel']}/{fp['subdir']}{fp['file']}`）と"
+        f"ランカー（自前 `{RK_KERNEL}/{RK_SUBDIR}{RK_FILE}`）だけ。model views fe_A/B/D は作者のまま\n"
         f"- fpnet sha256: {fsha}\n- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
     print("wrote", a.out, "changed outer cells", changed, "frozen", info["new_frozen_sha256"], "bytes", nbytes)
 

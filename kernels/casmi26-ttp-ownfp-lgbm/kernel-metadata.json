@@ -30,8 +30,8 @@
   ],
   "kernel_sources": [
     "popwenman/casmi26-scorer-train-v80",
-    "taichiiiii/casmi26-fpnet06-aprime",
-    "taichiiiii/casmi26-v4b-retrain-ownfp"
+    "taichiiiii/casmi26-fpnet06-aprime-fp16",
+    "taichiiiii/casmi26-v4b-s3full"
   ],
   "competition_sources": [
     "enveda-CASMI26-molecule-id-mass-spectra"

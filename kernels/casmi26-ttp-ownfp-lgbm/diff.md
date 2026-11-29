@@ -1,16 +1,16 @@
 # baseline → ownfp-lgbm の差分
 
 - 外側で変わったセル: [4]（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）
-- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → 16b49a942301d61f3b04e18a735a135e12393262b59cd54e01a9860cdaa07ea4
-- 版 1a: 差し替えるのはエンジンのバンク（自前 `taichiiiii/casmi26-fpnet06-aprime/fpnet_aprime.pt`）とランカーだけ。model views fe_A/B/D は作者のまま
-- fpnet sha256: PENDING_Aprime
+- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → ea2f6f6031d2b29f9ffc770db9d4903b46b7ad2686608c588c94b06bb0e9857a
+- 版 1a: 差し替えるのはエンジンのバンク（自前 `taichiiiii/casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt`）とランカー（自前 `taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl`）だけ。model views fe_A/B/D は作者のまま
+- fpnet sha256: b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8
 - ranker sha256: PENDING
 - 凍結パイプラインのセル 37 の差分:
 
 ```diff
 --- frozen/cell37 (baseline)
 +++ frozen/cell37 (ownfp-lgbm)
-@@ -12,16 +12,44 @@
+@@ -12,16 +12,48 @@
  torch.backends.cudnn.benchmark = False
  L = _external_reference_library(_EXTERNAL_REFERENCE_STATE); P = Pool('work')
  tfp = np.load('work/train_fp_sel.npy')
@@ -19,14 +19,16 @@
 -print('engine FP bank:', _FULL[0] if _FULL else 'fpnet_0 (A) FALLBACK', flush=True)
 +def _own_fpnet():
 +    import hashlib as _h
-+    p = '/kaggle/input/notebooks/taichiiiii/casmi26-fpnet06-aprime/fpnet_aprime.pt'
++    if 'b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8'.startswith('PENDING'):
++        raise RuntimeError('OWN_FPNET sha256 is PENDING: rebuild the notebook with the real sha256')
++    p = '/kaggle/input/notebooks/taichiiiii/casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt'
 +    route = 'explicit'
 +    if not os.path.exists(p):
-+        hits = glob.glob('/kaggle/input/**/casmi26-fpnet06-aprime/**/fpnet_aprime.pt', recursive=True)
++        hits = glob.glob('/kaggle/input/**/casmi26-fpnet06-aprime-fp16/**/fpnet_aprime.pt', recursive=True)
 +        assert len(hits) == 1, ('OWN_FPNET glob', hits)
 +        p, route = hits[0], 'glob'
 +    s = _h.sha256(open(p, 'rb').read()).hexdigest()
-+    assert s == 'PENDING_Aprime', ('OWN_FPNET sha256 mismatch', p, s)
++    assert s == 'b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8', ('OWN_FPNET sha256 mismatch', p, s)
 +    print('OWN_FPNET path', p, 'route=' + route, flush=True)
 +    print('OWN_FPNET ok', s, flush=True)
 +    return p
@@ -43,10 +45,12 @@
 -RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'))
 +def _own_ranker():
 +    import hashlib as _h
-+    p = '/kaggle/input/notebooks/taichiiiii/casmi26-v4b-retrain-ownfp/ranker_v4b.pkl'
++    if 'PENDING'.startswith('PENDING'):
++        raise RuntimeError('OWN_RANKER sha256 is PENDING: rebuild the notebook with the real sha256')
++    p = '/kaggle/input/notebooks/taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl'
 +    route = 'explicit'
 +    if not os.path.exists(p):
-+        hits = glob.glob('/kaggle/input/**/casmi26-v4b-retrain-ownfp/**/ranker_v4b.pkl', recursive=True)
++        hits = glob.glob('/kaggle/input/**/casmi26-v4b-s3full/**/ranker_v4b.pkl', recursive=True)
 +        assert len(hits) == 1, ('OWN_RANKER glob', hits)
 +        p, route = hits[0], 'glob'
 +    s = _h.sha256(open(p, 'rb').read()).hexdigest()

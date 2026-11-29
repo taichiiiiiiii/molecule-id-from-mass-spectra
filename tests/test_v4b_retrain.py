@@ -121,8 +121,9 @@ def test_speed_kernel_compiles_and_saves_no_weights():
 def test_swap_variants():
     sys.path.insert(0, str(ROOT / "scripts" / "submit"))
     import make_ttp_ownfp_lgbm_kernel as sw
-    assert sw.DEFAULT_VARIANT == "1a" and sw.INFER_FPNET["1a"]["sha256"] == "PENDING_Aprime"
-    assert "fpnet_aprime.pt" in sw.new_bank() and "PENDING_Aprime" in sw.new_bank()
+    aprime_fp16 = "b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8"
+    assert sw.DEFAULT_VARIANT == "1a" and sw.INFER_FPNET["1a"]["sha256"] == aprime_fp16
+    assert "casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt" in sw.new_bank() and aprime_fp16 in sw.new_bank()
     b = sw.new_bank(variant="1b")
     assert "fpnet_full1prime.pt" in b and "PENDING_full1prime" in b and "fpnet_final.pt" not in b
 
