@@ -1,0 +1,66 @@
+{
+  "sets": {
+    "v3_c1": {
+      "n": 200,
+      "mrr_ctrl": 0.8535416666666665,
+      "mrr_var": 0.8448979468599034,
+      "diff": -0.008643719806763284,
+      "lo": -0.04036941425120773,
+      "hi": 0.023042844202898514,
+      "better": 18,
+      "worse": 24,
+      "same": 158,
+      "n_changed": 42,
+      "top1_changed_label_free": 47,
+      "var_sha256": "c2edebbd9dd5e29885bf6f6f95e418ca7e0059d623594510ece898fbb2d3cf8e"
+    },
+    "v3_c2": {
+      "n": 200,
+      "mrr_ctrl": 0.0,
+      "mrr_var": 0.0,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "better": 0,
+      "worse": 0,
+      "same": 200,
+      "n_changed": 0,
+      "top1_changed_label_free": 115,
+      "var_sha256": "ed096787da4df7cf9a86775207da73928cf4bff27e2270a4c0ad8af86bbfeebc"
+    },
+    "v3_c2n": {
+      "n": 195,
+      "mrr_ctrl": 0.6283582986214564,
+      "mrr_var": 0.5989806333267871,
+      "diff": -0.02937766529466934,
+      "lo": -0.07083550043261581,
+      "hi": 0.012018850399113488,
+      "better": 32,
+      "worse": 36,
+      "same": 127,
+      "n_changed": 68,
+      "top1_changed_label_free": 73,
+      "var_sha256": "9db95526aa24977061cc29b374b6d3882fc729f331a265f492ab19ead8ea0137"
+    },
+    "enveda_v1": {
+      "n": 200,
+      "mrr_ctrl": 0.8376388888888888,
+      "mrr_var": 0.776011222473179,
+      "diff": -0.061627666415709895,
+      "lo": -0.10038294787941528,
+      "hi": -0.023906414690382148,
+      "better": 19,
+      "worse": 37,
+      "same": 144,
+      "n_changed": 56,
+      "top1_changed_label_free": 61,
+      "var_sha256": "0b4f4df1be9bdca92eb0771963d5306743bf5453036f8aab42ec982a2c4399ae"
+    }
+  },
+  "verdict": "reject",
+  "rule": {
+    "margin": -0.02,
+    "small": 0.02,
+    "boot": "evaluate.paired_bootstrap 2000 \u56de\u30fbseed 0\u30fb\u767e\u5206\u4f4d"
+  }
+}
