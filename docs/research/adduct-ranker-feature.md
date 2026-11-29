@@ -208,7 +208,7 @@ Issue #187（次の手 (a)）。計画は 2026-11-29 夕の項目 3（カード 
 - **意味のずれへの対処**（§6）: 照会のライブラリが enveda の timsTOF（enveda-180・enveda-np-examples）でなければ、3 列とも NaN にする。本番の照会はすべて timsTOF なので、本番では常に値がある。「enveda の照会か」という列は足さない
 - **候補の予測 p_a(c) は、どの候補も「その候補を見ていない 1 本の模型」から出す。CV と提出で同じ仕組みにする**（記憶による近道と、模型の出どころの違いによる近道を防ぐ。レビューの指摘で直した）
   - 予測器の学習の構造を、scorer_key の sha256 を 5 で割った余りで 5 つの fold に分け、fold ごとに 1 本ずつ、計 5 本学ぶ（ほかの設定は §3 のまま）
-  - 候補 c の予測は、c の scorer_key の同じ余りの fold を外した 1 本で出す。学習に入っている候補（OOF）にも、入っていない候補（照会 fold の正解、プールにしか無い構造、隠れた test の正解）にも、同じ規則を当てる。なので、正解らしさと模型の出どころが結びつかない
+  - 候補 c の予測は、c の scorer_key の同じ余りの fold を外した 1 本で出す。scorer_key が無い候補は、生の inchikey14 の sha256 で余りを決める。学習に入っている候補（OOF）にも、入っていない候補（照会 fold の正解、プールにしか無い構造、隠れた test の正解）にも、同じ規則を当てる。なので、正解らしさと模型の出どころが結びつかない
   - CV 用の 5 本は、照会 fold と v3 の鍵を外した構造（§4）で学ぶ。提出用の 5 本は、enveda-180 の全構造で学ぶ（同じ規則。学習のコードは解と一緒に出す。#187 §3 の 756893 の基準）
   - 提出でも、enveda-180 の構造の候補には、その構造を見ていない fold の 1 本の予測を使う。全構造で学んだ 1 本の模型で、その構造自身の記録を当てる形にはしない
 - **測りかた**: 版 2 の照会 fold のランカー CV（#333 の道具）で、族を足す前と後を比べる
@@ -243,6 +243,9 @@ VECLIB_MAXIMUM_THREADS=1 .venv/bin/python scripts/research/adduct_ll_queryfold.p
 # L13 の数え上げ（12.9 s、最大 RSS 1,018,183,680 B）
 .venv/bin/python scripts/research/adduct_set_counts.py --train data/train.parquet --tc-queries \
     --out outputs/local_eval/adduct_set_counts_v2.json
+# 同じ数え上げを TC の既定の seed 21 で（§6）
+.venv/bin/python scripts/research/adduct_set_counts.py --train data/train.parquet --tc-queries --tc-seed 21 \
+    --out outputs/local_eval/adduct_set_counts_v2_seed21.json
 ```
 
 - 出力は `outputs/local_eval/adduct_ll_queryfold/{prep.json, results.json, eval_predictions.parquet}` と `outputs/local_eval/adduct_set_counts_v2.json`。どれもクローンの中の実のディレクトリにある
