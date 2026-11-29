@@ -96,7 +96,7 @@ def test_metadata_shapes():
     for k, d in enumerate(mk.S1_DIRS):
         _, m = _committed(d)
         assert m["enable_gpu"] is True and m["machine_shape"] == "NvidiaTeslaT4"
-        assert m["kernel_sources"] == ["taichiiiii/casmi26-fpnet06-aprime"]
+        assert m["kernel_sources"] == ["taichiiiii/casmi26-fpnet06-aprime-fp16"]
         assert m["dataset_sources"] == mk.base.DATASETS
         assert m["title"].replace(" ", "-") == m["id"].split("/")[1]
     _, m = _committed(mk.S3_DIR)
@@ -203,6 +203,25 @@ def test_aprime_sha256_changes_only_one_line():
             d = [(x, y) for x, y in zip(la, lb) if x != y]
             assert len(la) == len(lb) and len(d) == 1 and d[0][0].startswith("APRIME = ") and sha in d[0][1]
     assert "'sha256': 'PENDING'" in mk._src(nb0["cells"][3])
+
+
+def test_aprime_matches_fp16_report_contract():
+    """A′-fp16（PR #343 の make_fpnet06_fp16_kernel.py、push 済み v1）が書く名前と、段 1 の照合が読む名前が合う。
+
+    #343 の生成器: OUT_PT = '/kaggle/working/out/fpnet_aprime.pt'、report = out/aprime_report.json、
+    REP['weights'][<ファイル名>]['sha256']、TRAIN_ARGS に '--holdout', 'np,nplib,syn,plusk,twin'（ap.TRAIN_ARGS と同じ）。
+    """
+    b = mk.aprime_bank(None)
+    assert b["kernel"] == "taichiiiii/casmi26-fpnet06-aprime-fp16"
+    assert b["file"] == "fpnet_aprime.pt"
+    assert ",".join(b["holdout_folds"]) == "np,nplib,syn,plusk,twin"
+    assert "_ar = ap.parent / 'aprime_report.json'" in mk.S1_STAGE
+    assert "(_arj.get('weights') or {}).get(APRIME['file'])" in mk.S1_STAGE
+    assert "_ta[_ta.index('--holdout') + 1].split(',')" in mk.S1_STAGE
+    # 旧 A′（bf16、`casmi26-fpnet06-aprime`）の slug はノートにもう出てこない（fp16 の slug の部分文字列としてだけ）
+    for d in mk.S1_DIRS:
+        txt = (d / "notebook.ipynb").read_text() + (d / "kernel-metadata.json").read_text()
+        assert txt.count("casmi26-fpnet06-aprime") == txt.count("casmi26-fpnet06-aprime-fp16") > 0
 
 
 def test_aprime_bank_passes_gate():

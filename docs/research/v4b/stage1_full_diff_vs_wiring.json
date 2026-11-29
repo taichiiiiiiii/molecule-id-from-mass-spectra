@@ -173,7 +173,7 @@
      "taichiiiii/casmi26-v4b-sim1-trial/1"
     ],
     "new": [
-     "taichiiiii/casmi26-fpnet06-aprime"
+     "taichiiiii/casmi26-fpnet06-aprime-fp16"
     ],
     "category": "aprime_input"
    },
@@ -379,7 +379,7 @@
      "taichiiiii/casmi26-v4b-sim1-trial/1"
     ],
     "new": [
-     "taichiiiii/casmi26-fpnet06-aprime"
+     "taichiiiii/casmi26-fpnet06-aprime-fp16"
     ],
     "category": "aprime_input"
    },
@@ -585,7 +585,7 @@
      "taichiiiii/casmi26-v4b-sim1-trial/1"
     ],
     "new": [
-     "taichiiiii/casmi26-fpnet06-aprime"
+     "taichiiiii/casmi26-fpnet06-aprime-fp16"
     ],
     "category": "aprime_input"
    },

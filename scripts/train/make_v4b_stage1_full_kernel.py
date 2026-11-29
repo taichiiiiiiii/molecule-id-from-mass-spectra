@@ -18,7 +18,7 @@ status=ok）との差は次の 6 つに分ける。生成のたびに、配線�
 assert する（`diff_vs_wiring`）。段の本文の論理の差は指紋では見えないので、`BODY_NOTES` に手で書き、同じ diff json に残す
 （レビューで 1 行ずつ確かめる）:
   structs_full         構造は全量（--max_structs を外す）。打ち切りの時間を全量に合わせる
-  aprime_input         段 1 のバンク = A′（kernel_sources `taichiiiii/casmi26-fpnet06-aprime`、glob がちょうど 1 回、sha256 照合）
+  aprime_input         段 1 のバンク = A′（kernel_sources `taichiiiii/casmi26-fpnet06-aprime-fp16`、glob がちょうど 1 回、sha256 照合）
   shard_plan           3 カーネル × 2 シャード（段 3・CV は 4 つ目の CPU カーネル）
   hashseed             段 1 の env に PYTHONHASHSEED=0
   cv_after_stage3      段 3 の後に照会 fold のランカー CV（scripts/train/ranker_query_fold_cv.py をそのまま埋め込む）
@@ -47,7 +47,7 @@ S1_SLUGS = tuple(f"{OWNER}/casmi26-v4b-s1full-k{k}" for k in range(len(vf.SHARD_
 S3_SLUG = f"{OWNER}/casmi26-v4b-s3full"
 S1_DIRS = tuple(ROOT / "kernels" / s.split("/")[1] for s in S1_SLUGS)
 S3_DIR = ROOT / "kernels" / S3_SLUG.split("/")[1]
-APRIME_KERNEL = f"{OWNER}/casmi26-fpnet06-aprime"
+APRIME_KERNEL = f"{OWNER}/casmi26-fpnet06-aprime-fp16"
 FOLDS_DATASET = "dmitriigluzdov/casmi26-identity-disjoint-validation-folds"
 FOLDS_SHA256 = "7c16c4968a15956e94eba58e3ff94d4a6c2f6899b10a2f2824047601a46bd6c8"   # structures.parquet（手元の写しで計算）
 CV_PY = ROOT / "scripts" / "train" / "ranker_query_fold_cv.py"
@@ -141,7 +141,7 @@ S1_STAGE = r'''    # 5. 版 1a の本番（段 1 ＋ 段 2）。カーネル KER
         REPORT['status'] = 'stopped_fams_mismatch'
         return
 
-    # 5b. A′（kernel_sources taichiiiii/casmi26-fpnet06-aprime の fpnet_aprime.pt、glob がちょうど 1 回、sha256 照合）
+    # 5b. A′（kernel_sources taichiiiii/casmi26-fpnet06-aprime-fp16 の fpnet_aprime.pt、glob がちょうど 1 回、sha256 照合）
     ap = one(APRIME['file'], lambda p: APRIME['kernel'].split('/')[1] in str(p))
     REPORT['aprime'] = dict(path=str(ap), bytes=ap.stat().st_size, sha256=sha256_file(ap), expected=APRIME['sha256'])
     step('aprime', sha256=REPORT['aprime']['sha256'], expected=APRIME['sha256'])
@@ -605,7 +605,7 @@ def build_s1(k, exp, aprime_sha256=None):
     slug = S1_SLUGS[k]
     md = (f"# casmi26 v4b 版 1a 本番 段 1＋段 2（カーネル {k}: シャード {vf.SHARD_PLAN[k][0]}・{vf.SHARD_PLAN[k][1]}）\n\n"
           "TC `ahmedberatozer/casmi26-training-code` の段 1 `simulate_v1ctx.py` を作者の引数のまま（README §2.3）全構造で回す。"
-          "変えるのはエンジンのバンクだけ（自前 A′ = TC 06 既定、`taichiiiii/casmi26-fpnet06-aprime` の `fpnet_aprime.pt`、"
+          "変えるのはエンジンのバンクだけ（自前 A′ = TC 06 既定、`taichiiiii/casmi26-fpnet06-aprime-fp16` の `fpnet_aprime.pt`、"
           "sha256 固定）。2 シャードを GPU 0・1 で同時に回し、env に `PYTHONHASHSEED=0`（#317 issuecomment-7250613655）。"
           "続けて段 2 `build_feats.py`（6 族）をそのシャードの ctx で回す。rows・ctx・族は `/kaggle/working/out/sim1x/`、"
           "記録は `out/stage1_report.json`。段 3 と照会 fold の CV は `taichiiiii/casmi26-v4b-s3full`（CPU）。"

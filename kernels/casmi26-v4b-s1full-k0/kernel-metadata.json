@@ -19,7 +19,7 @@
     "ahmedberatozer/casmi26-v4b-models"
   ],
   "kernel_sources": [
-    "taichiiiii/casmi26-fpnet06-aprime"
+    "taichiiiii/casmi26-fpnet06-aprime-fp16"
   ],
   "competition_sources": [],
   "model_sources": [],
