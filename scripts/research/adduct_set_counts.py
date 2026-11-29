@@ -250,6 +250,7 @@ def main(argv=None):
     ap.add_argument("--structs", default="data/ext/v4g/casmi26-v2-pool/train_structs.parquet")
     ap.add_argument("--pool", default="data/ext/v4g/casmi26-v2-pool/pool_meta.parquet")
     ap.add_argument("--code", default="data/casmi26-fpnet-code", help="casmi.chem.ADDUCT_LIST の在り処")
+    ap.add_argument("--tc-seed", type=int, default=0, help="照会の抽選の seed（TC の simulate_v1ctx.py の既定は 21）")
     a = ap.parse_args(argv)
     cols = ["molecule_id", "adduct", "instrument_type"]
     res = {"inputs": {}, "sets": {}}
@@ -286,7 +287,8 @@ def main(argv=None):
         from casmi import chem
         for p in (a.spec_meta, a.split, a.structs, a.pool):
             res["inputs"][p] = dict(sha256=sha256(p))
-        res["tc_queries"] = tc_query_counts(a.spec_meta, a.split, a.structs, a.pool, list(chem.ADDUCT_LIST))
+        res["tc_queries"] = tc_query_counts(a.spec_meta, a.split, a.structs, a.pool, list(chem.ADDUCT_LIST),
+                                            seed=a.tc_seed)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1, ensure_ascii=False)
