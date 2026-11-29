@@ -1,0 +1,828 @@
+{
+ "wiring_fingerprint": "docs/research/v4b/wiring_99734ee_fingerprint.json",
+ "categories": [
+  "structs_full",
+  "aprime_input",
+  "shard_plan",
+  "hashseed",
+  "cv_after_stage3",
+  "drop_wiring_compare"
+ ],
+ "diffs": {
+  "taichiiiii/casmi26-v4b-s1full-k0": [
+   {
+    "kind": "module2",
+    "old": "\"\"\"Engine 1 ランカー ranker_v4b.pkl の作り直し（版 1、配線）の部品。",
+    "new": "\"\"\"#317 版 1a の本番（段 1〜3 を全量で回す）の部品。",
+    "category": "drop_wiring_compare",
+    "note": "v4b_retrain.py（配線の比べの関数を含む）→ v4b_stage1_full.py（99734ee から写した関数 ＋ 割り振り・env・見込み）"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_FPNET",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_SIM_BANK",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "STAGE3_TIMEOUT_S",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TIED_GIDS",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TRIAL1",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_added",
+    "name": "APRIME",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_INDEX",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_SHARDS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "S1_SLUGS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "MODE",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "SLUG",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE1_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE2_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TC_ARGS",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TRIAL_ARGS",
+    "category": "structs_full"
+   },
+   {
+    "kind": "head_line",
+    "old": "# ---- Engine 1 ランカーの作り直し（版 1 = 配線）。TC 段 1→2→3 を切片で通す ----",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "head_line",
+    "old": "BUDGET = 90 * 60",
+    "category": "structs_full"
+   },
+   {
+    "kind": "step_removed",
+    "name": "rows_vs_trial1_v2",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3_failure",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "tie_list",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "trial1_ref",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_added",
+    "name": "aprime",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
+    "name": "cover",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_outputs",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_started",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "cmd_line",
+    "old": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS",
+    "new": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS + shard_args(s)",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "id",
+    "old": "taichiiiii/casmi26-v4b-retrain-ownfp",
+    "new": "taichiiiii/casmi26-v4b-s1full-k0",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "kernel_sources",
+    "old": [
+     "taichiiiii/casmi26-fpnet-full-train-s2",
+     "taichiiiii/casmi26-v4b-sim1-trial/1"
+    ],
+    "new": [
+     "taichiiiii/casmi26-fpnet06-aprime"
+    ],
+    "category": "aprime_input"
+   },
+   {
+    "kind": "metadata",
+    "name": "title",
+    "old": "casmi26 v4b retrain ownfp",
+    "new": "casmi26 v4b s1full k0",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "stage1_env",
+    "new": "stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
+    "category": "hashseed"
+   }
+  ],
+  "taichiiiii/casmi26-v4b-s1full-k1": [
+   {
+    "kind": "module2",
+    "old": "\"\"\"Engine 1 ランカー ranker_v4b.pkl の作り直し（版 1、配線）の部品。",
+    "new": "\"\"\"#317 版 1a の本番（段 1〜3 を全量で回す）の部品。",
+    "category": "drop_wiring_compare",
+    "note": "v4b_retrain.py（配線の比べの関数を含む）→ v4b_stage1_full.py（99734ee から写した関数 ＋ 割り振り・env・見込み）"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_FPNET",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_SIM_BANK",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "STAGE3_TIMEOUT_S",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TIED_GIDS",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TRIAL1",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_added",
+    "name": "APRIME",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_INDEX",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_SHARDS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "S1_SLUGS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "MODE",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "SLUG",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE1_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE2_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TC_ARGS",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TRIAL_ARGS",
+    "category": "structs_full"
+   },
+   {
+    "kind": "head_line",
+    "old": "# ---- Engine 1 ランカーの作り直し（版 1 = 配線）。TC 段 1→2→3 を切片で通す ----",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "head_line",
+    "old": "BUDGET = 90 * 60",
+    "category": "structs_full"
+   },
+   {
+    "kind": "step_removed",
+    "name": "rows_vs_trial1_v2",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3_failure",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "tie_list",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "trial1_ref",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_added",
+    "name": "aprime",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
+    "name": "cover",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_outputs",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_started",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "cmd_line",
+    "old": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS",
+    "new": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS + shard_args(s)",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "id",
+    "old": "taichiiiii/casmi26-v4b-retrain-ownfp",
+    "new": "taichiiiii/casmi26-v4b-s1full-k1",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "kernel_sources",
+    "old": [
+     "taichiiiii/casmi26-fpnet-full-train-s2",
+     "taichiiiii/casmi26-v4b-sim1-trial/1"
+    ],
+    "new": [
+     "taichiiiii/casmi26-fpnet06-aprime"
+    ],
+    "category": "aprime_input"
+   },
+   {
+    "kind": "metadata",
+    "name": "title",
+    "old": "casmi26 v4b retrain ownfp",
+    "new": "casmi26 v4b s1full k1",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "stage1_env",
+    "new": "stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
+    "category": "hashseed"
+   }
+  ],
+  "taichiiiii/casmi26-v4b-s1full-k2": [
+   {
+    "kind": "module2",
+    "old": "\"\"\"Engine 1 ランカー ranker_v4b.pkl の作り直し（版 1、配線）の部品。",
+    "new": "\"\"\"#317 版 1a の本番（段 1〜3 を全量で回す）の部品。",
+    "category": "drop_wiring_compare",
+    "note": "v4b_retrain.py（配線の比べの関数を含む）→ v4b_stage1_full.py（99734ee から写した関数 ＋ 割り振り・env・見込み）"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_FPNET",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_SIM_BANK",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "STAGE3_TIMEOUT_S",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TIED_GIDS",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TRIAL1",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_added",
+    "name": "APRIME",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_INDEX",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "KERNEL_SHARDS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_added",
+    "name": "S1_SLUGS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "MODE",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "SLUG",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE1_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE2_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TC_ARGS",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TRIAL_ARGS",
+    "category": "structs_full"
+   },
+   {
+    "kind": "head_line",
+    "old": "# ---- Engine 1 ランカーの作り直し（版 1 = 配線）。TC 段 1→2→3 を切片で通す ----",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "head_line",
+    "old": "BUDGET = 90 * 60",
+    "category": "structs_full"
+   },
+   {
+    "kind": "step_removed",
+    "name": "rows_vs_trial1_v2",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage3_failure",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "tie_list",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "trial1_ref",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_added",
+    "name": "aprime",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "step_added",
+    "name": "cover",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_outputs",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "stage1_started",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "cmd_line",
+    "old": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS",
+    "new": "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS + shard_args(s)",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "id",
+    "old": "taichiiiii/casmi26-v4b-retrain-ownfp",
+    "new": "taichiiiii/casmi26-v4b-s1full-k2",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "kernel_sources",
+    "old": [
+     "taichiiiii/casmi26-fpnet-full-train-s2",
+     "taichiiiii/casmi26-v4b-sim1-trial/1"
+    ],
+    "new": [
+     "taichiiiii/casmi26-fpnet06-aprime"
+    ],
+    "category": "aprime_input"
+   },
+   {
+    "kind": "metadata",
+    "name": "title",
+    "old": "casmi26 v4b retrain ownfp",
+    "new": "casmi26 v4b s1full k2",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "stage1_env",
+    "new": "stage1_env(os.environ, TC_ENV, gpu)（PYTHONHASHSEED=0）",
+    "category": "hashseed"
+   }
+  ],
+  "taichiiiii/casmi26-v4b-s3full": [
+   {
+    "kind": "module2",
+    "old": "\"\"\"Engine 1 ランカー ranker_v4b.pkl の作り直し（版 1、配線）の部品。",
+    "new": "\"\"\"#317 版 1a の本番（段 1〜3 を全量で回す）の部品。",
+    "category": "drop_wiring_compare",
+    "note": "v4b_retrain.py（配線の比べの関数を含む）→ v4b_stage1_full.py（99734ee から写した関数 ＋ 割り振り・env・見込み）"
+   },
+   {
+    "kind": "const_removed",
+    "name": "HASH_PROBE_SRC",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_FPNET",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "OWN_SIM_BANK",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_removed",
+    "name": "PARITY_SRC",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "STAGE1_TIMEOUT_S",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "STAGE2_TIMEOUT_S",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TIED_GIDS",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_removed",
+    "name": "TRIAL1",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "const_added",
+    "name": "APRIME",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_added",
+    "name": "CV_DOCS",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "CV_SRC",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "CV_SRC_SHA256",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "CV_TIMEOUT_S",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "FOLDS_DATASET",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "FOLDS_SHA256",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "const_added",
+    "name": "S1_SLUGS",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "MODE",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "SLUG",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "const_changed",
+    "name": "STAGE3_TIMEOUT_S",
+    "category": "structs_full"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TC_ARGS",
+    "category": "aprime_input"
+   },
+   {
+    "kind": "const_changed",
+    "name": "TRIAL_ARGS",
+    "category": "structs_full"
+   },
+   {
+    "kind": "head_line",
+    "old": "# ---- Engine 1 ランカーの作り直し（版 1 = 配線）。TC 段 1→2→3 を切片で通す ----",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "head_line",
+    "old": "BUDGET = 90 * 60",
+    "category": "structs_full"
+   },
+   {
+    "kind": "step_removed",
+    "name": "bank_parity",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "rows_vs_trial1_v2",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage1",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage1_hash_env",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "stage2",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_removed",
+    "name": "tie_list",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_removed",
+    "name": "trial1_ref",
+    "category": "drop_wiring_compare"
+   },
+   {
+    "kind": "step_added",
+    "name": "cv",
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "step_added",
+    "name": "family_cover",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "step_added",
+    "name": "inputs_1a",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "dataset_sources",
+    "old": [
+     "ahmedberatozer/casmi26-training-code",
+     "ahmedberatozer/casmi26-spec-cache",
+     "ahmedberatozer/casmi26-v2-pool",
+     "ahmedberatozer/casmi26-v4b-models"
+    ],
+    "new": [
+     "ahmedberatozer/casmi26-training-code",
+     "ahmedberatozer/casmi26-spec-cache",
+     "ahmedberatozer/casmi26-v2-pool",
+     "ahmedberatozer/casmi26-v4b-models",
+     "dmitriigluzdov/casmi26-identity-disjoint-validation-folds"
+    ],
+    "category": "cv_after_stage3"
+   },
+   {
+    "kind": "metadata",
+    "name": "enable_gpu",
+    "old": true,
+    "new": false,
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "id",
+    "old": "taichiiiii/casmi26-v4b-retrain-ownfp",
+    "new": "taichiiiii/casmi26-v4b-s3full",
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "kernel_sources",
+    "old": [
+     "taichiiiii/casmi26-fpnet-full-train-s2",
+     "taichiiiii/casmi26-v4b-sim1-trial/1"
+    ],
+    "new": [
+     "taichiiiii/casmi26-v4b-s1full-k0",
+     "taichiiiii/casmi26-v4b-s1full-k1",
+     "taichiiiii/casmi26-v4b-s1full-k2"
+    ],
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "keywords",
+    "old": [
+     "gpu",
+     "chemistry"
+    ],
+    "new": [
+     "chemistry"
+    ],
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "machine_shape",
+    "old": "NvidiaTeslaT4",
+    "new": null,
+    "category": "shard_plan"
+   },
+   {
+    "kind": "metadata",
+    "name": "title",
+    "old": "casmi26 v4b retrain ownfp",
+    "new": "casmi26 v4b s3full",
+    "category": "shard_plan"
+   }
+  ]
+ },
+ "estimate": {
+  "kernels": [
+   {
+    "n_structs": 1784,
+    "e1_h": 4.433,
+    "e2_h": 5.544,
+    "stage1_h": 5.544,
+    "stage2_h": 0.471,
+    "fixed_h": 0.022,
+    "total_h": 6.038,
+    "within_limit": true
+   },
+   {
+    "n_structs": 1784,
+    "e1_h": 4.433,
+    "e2_h": 5.544,
+    "stage1_h": 5.544,
+    "stage2_h": 0.471,
+    "fixed_h": 0.022,
+    "total_h": 6.038,
+    "within_limit": true
+   },
+   {
+    "n_structs": 1782,
+    "e1_h": 4.433,
+    "e2_h": 5.538,
+    "stage1_h": 5.538,
+    "stage2_h": 0.471,
+    "fixed_h": 0.022,
+    "total_h": 6.031,
+    "within_limit": true
+   }
+  ],
+  "e2_sum_h": 16.626,
+  "stage1_upper_h": 16.626,
+  "quota_need_h": 18.107,
+  "quota_gate_h": 19.107,
+  "wall_h": 12.069,
+  "third_push_after_h": 6.038,
+  "all_within_limit": true
+ }
+}
