@@ -15,7 +15,11 @@
       "mrr_mixed": 0.8534,
       "z_truth_mean": 2.163,
       "top1_truth_lost": 16,
-      "top1_truth_lost_to_seen": 15
+      "top1_truth_lost_to_seen": 15,
+      "top1_truth_gained": 15,
+      "top1_truth_gained_ousted_seen": 12,
+      "truth_below_top1": 47,
+      "truth_below_top1_ctrl_top1_seen": 41
     }
   },
   "v3_c2": {
@@ -34,7 +38,11 @@
       "mrr_mixed": null,
       "z_truth_mean": null,
       "top1_truth_lost": 0,
-      "top1_truth_lost_to_seen": 0
+      "top1_truth_lost_to_seen": 0,
+      "top1_truth_gained": 0,
+      "top1_truth_gained_ousted_seen": 0,
+      "truth_below_top1": 0,
+      "truth_below_top1_ctrl_top1_seen": 0
     }
   },
   "v3_c2n": {
@@ -53,7 +61,11 @@
       "mrr_mixed": 0.6636,
       "z_truth_mean": 1.321,
       "top1_truth_lost": 23,
-      "top1_truth_lost_to_seen": 7
+      "top1_truth_lost_to_seen": 7,
+      "top1_truth_gained": 15,
+      "top1_truth_gained_ousted_seen": 10,
+      "truth_below_top1": 75,
+      "truth_below_top1_ctrl_top1_seen": 48
     }
   },
   "enveda_v1": {
@@ -72,7 +84,11 @@
       "mrr_mixed": 0.7878,
       "z_truth_mean": 2.084,
       "top1_truth_lost": 30,
-      "top1_truth_lost_to_seen": 27
+      "top1_truth_lost_to_seen": 27,
+      "top1_truth_gained": 11,
+      "top1_truth_gained_ousted_seen": 11,
+      "truth_below_top1": 46,
+      "truth_below_top1_ctrl_top1_seen": 44
     }
   }
 }

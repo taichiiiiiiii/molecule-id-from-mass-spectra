@@ -14,6 +14,8 @@ Issue #350: 段 scorer の不採（enveda_v1 で区間の上限 < 0）の原因�
   - 正解が並びにある分子での、対照・スコアラー単独・混ぜた後の MRR（並びの中の順位で 1/順位、上位 25 で切る）
   - 正解の位置での、スコアラーの z（正解は fold 0 = unseen）
   - 変種で 1 位が正解から別の候補に変わった分子のうち、新しい 1 位が seen の割合と、並び全体の seen の割合
+  - 逆向き: 変種で正解が 1 位に上がった分子のうち、追い出された対照の 1 位が seen の数と、
+    基準として正解が 2 位以下の分子で対照の 1 位が seen の数
 """
 from __future__ import annotations
 
@@ -66,6 +68,7 @@ def main() -> None:
         sp, agree, z_seen, z_unseen, n_seen, n_all = [], 0, [], [], 0, 0
         rr_c, rr_s, rr_m, z_truth = [], [], [], []
         moved_off, moved_seen, n_mol = 0, 0, 0
+        gained, gained_ousted_seen, below, below_top1_seen = 0, 0, 0, 0
         for mid, rows in deep.items():
             head = OS.head_of_deep(rows, TOPN)
             if len(head) < 2:
@@ -92,6 +95,12 @@ def main() -> None:
                 if pos == 0 and mixed[0] != head[0]:
                     moved_off += 1
                     moved_seen += int(pool.key[mixed[0]] in seen_keys)
+                if pos > 0:
+                    below += 1
+                    below_top1_seen += int(pool.key[head[0]] in seen_keys)
+                    if mixed[0] == head[pos]:
+                        gained += 1
+                        gained_ousted_seen += int(pool.key[head[0]] in seen_keys)
         out[h] = dict(
             n_molecules=n_mol,
             label_free=dict(spearman_median=round(float(np.nanmedian(sp)), 3), scorer_top1_agrees_ctrl=round(agree / n_mol, 3),
@@ -101,7 +110,9 @@ def main() -> None:
                             mrr_scorer_alone=round(float(np.mean(rr_s)), 4) if rr_s else None,
                             mrr_mixed=round(float(np.mean(rr_m)), 4) if rr_m else None,
                             z_truth_mean=round(float(np.mean(z_truth)), 3) if z_truth else None,
-                            top1_truth_lost=moved_off, top1_truth_lost_to_seen=moved_seen))
+                            top1_truth_lost=moved_off, top1_truth_lost_to_seen=moved_seen,
+                            top1_truth_gained=gained, top1_truth_gained_ousted_seen=gained_ousted_seen,
+                            truth_below_top1=below, truth_below_top1_ctrl_top1_seen=below_top1_seen))
     Path(args.out).write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
 
