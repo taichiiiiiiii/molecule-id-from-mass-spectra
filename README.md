@@ -37,7 +37,7 @@
   `taichiiiii/casmi26-ttp-baseline` v1 としてバイト一致で写した（[#312 本文](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312)）。
   commit run の submission.csv は作者のものと sha256 一致（[issuecomment-7245439708](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245439708)）。
   確認提出 ref 59069840（2026-11-28 21:07 UTC、[issuecomment-7245800814](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245800814)）は
-  **採点待ち**（11-29 01:10 UTC の `kaggle competitions submissions` で PENDING）。0.501〜0.521 なら「再現できた」と読む（#312 本文の事前の読み方）
+  Public **0.511**（11-29 04:10 UTC に採点、事前の帯 0.501〜0.521 の内 →「再現できた」。[#312 issuecomment-7250497679](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7250497679)）
 - **版 1（#317）**: TC 06 そのもの（作者の A と同じ外し方）で学習する自前 FPNet A′ 1 本と、その出力で学び直した v4b 4 本。
   版 1a は A′ を学習データづくりと推論の両方に使い、版 1b は作者と同じ形（推論は全データの full1′）
   （決定: [#317 issuecomment-7242541537](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7242541537)、記録: [issuecomment-7247436177](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7247436177)）。
@@ -45,17 +45,21 @@
   原因が分かるまで A′ の学習の push へは進まない（[issuecomment-7245714831](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7245714831)）。
   原因の 1 つ（merged ビューの付加イオンの同点がプロセスごとの str のハッシュで決まる）は見つかったが、49,046 個すべてを説明するかは未確認
   （[issuecomment-7248063565](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7248063565)）。
-  rows を残して同点の群を分けて比べる配線 v2 は PR #318 に入り（レビュー PASS・CI pass）、GPU の push はまだ
-  （[issuecomment-7248382722](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7248382722)）
+  rows を残して同点の群を分けて比べる配線 v2（PR #318）は 11-29 02:38 UTC に push、**status=ok**（j1〜j4 すべて真、bank_parity 0.0）。
+  同時に測った fpnet06-speed は T4 で **0.345 it/s**（見込み 1.61 の約 1/4.7。TC 06 は bf16 autocast）で、A′ 40,000 step は 32.2〜34.0 h と見込まれ、
+  A′ の push の関門は **NO-GO**（11 h と GPU の残り 26.95 h を超える。[#317 issuecomment-7250001838](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7250001838)）。
+  次は fp16 autocast での 500 step の速さの測定（[issuecomment-7251491603](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7251491603) の決定、まだ push していない）
 - **版 A の T4 での端から端まで（#308）**: `casmi26-version-a-e2e` v1 は COMPLETE。elapsed 6,417.5 s、比 1.24 で 7,957 s、関門 16,200 s の内
   （[#308 issuecomment-7248614610](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/308#issuecomment-7248614610)）。提出はしていない
-- **自前スコアラーの 5 fold（#314、ローカル MPS）**: fold 0 は best epoch 51・診断 MRR@25 0.6482・20,939 s で終わり、fold 1 が走っている
-  （[#314 issuecomment-7248614796](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7248614796)）
+- **自前スコアラーの 5 fold（#314、ローカル MPS）**: fold 0 は best epoch 51・診断 MRR@25 0.6482・20,939 s で終わり
+  （[#314 issuecomment-7248614796](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7248614796)）、
+  fold 1 は best epoch 63・診断 MRR@25 0.6868・26,435 s で終わった。fold 2 は 11-29 15:45 JST に memguard（空き 12% < 15%）で止まり、
+  ループは停止中（`scratch/scorer_train/logs/run_all.loop`。再起動すると fold 2 を最初からやり直す）
 - **版 2（#315）**: 版 1 を対照にした工夫入りの自前 FPNet（NP をバッチの半分に、ほか）。事前登録 `docs/research/fpnet-v2-prereg.md` が
   PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。学習・提出はまだ
 - 最近マージした PR: #321（版 A の 5 組のバギングの分岐、既定は fold0）、#323（fold のバギングと順位の統合の調査）、
   #325（版 A の誤り分析）、#327（最終 2 本の選び方の規則の下書き）、#328（版 2 の事前登録）、#330（GLACIER の合成スペクトルによる拡張の調査）、#332（この節を TTP 方針に合わせた）、#334（照会 fold で分けたランカー CV の道具）
-- 提出の記録（`kaggle competitions submissions`、11-28 23:3x UTC に確認）: 最良の Public は **0.495**（58594647、0.495 系統の写し、自前の変更なし）。
+- 提出の記録（`kaggle competitions submissions`、11-29 07:1x UTC に確認）: 最良の Public は **0.511**（59069840、#312 TTP baseline の写し、自前の変更なし。それまでの最良は 0.495 の 58594647）。
   自前の部品を入れた診断提出は 0.449（58699228、#82 FPNet の差し替え）・0.435（58411499、#77 Engine 2 の自前表）・0.480（58492462、#127）、
   自前の最小の版は 0.247（59007905、#288）
 - 検証は **アイデンティティ分離（分子が学習と重複しない）hold-out** を使う。
