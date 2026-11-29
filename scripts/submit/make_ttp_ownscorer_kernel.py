@@ -10,7 +10,7 @@ sha256 1ce6058f…）。出力: kernels/casmi26-ttp-ownscorer/{notebook.ipynb, k
   ノート セル 7 の `_swap_to_ours` 20 行目（OURS_BUNDLE の選び方）。`'scorer-train-v80' in str(h)` の 1 行を、
   自前の private Kaggle Model（taichiiiii/casmi26-own-scorer/PyTorch/full/1）のパスを選ぶ行に替え、
   「ちょうど 1 本見つかる」「final_model.pt の sha256 が固定の値」の assert を足す。
-  見つからないとき元のコードは OURS_BUNDLE = 公開 kit の bundle に黙って戻る（例外なし）ので、ここで止める。
+  見つからないとき元のコードは、ほかの bundle か公開 kit の bundle に黙って戻る（例外なし）ので、ここで止める。
   OURS_BUNDLE を読む 3 か所（(a) cell 7 の 0.5·z(public)+0.5·z(ours)、(b) score_outside_candidates、
   (c) cell 23 VT の NEURAL ×0.15）はこの 1 つの変数を通るので、コードは変えずに全部自前になる。
 metadata: id・title・code_file と、kernel_sources の popwenman/casmi26-scorer-train-v80 → model_sources の自前 Model。

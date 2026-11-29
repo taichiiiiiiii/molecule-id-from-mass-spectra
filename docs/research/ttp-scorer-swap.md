@@ -26,12 +26,17 @@ notebook sha256 `1ce6058f…`、`kernels/casmi26-ttp-baseline/notebook.ipynb` �
     - `lgb.Booster(model_str=...).feature_name()` は 88 列で、`features` と同じ並び
       - 列は lib_*、ap_*、fz_*、fp_*、el_*、fr_*、sf_*、formula、gen_*、xs_* など
       - ニューラルスコアラー（neural_*）の列は 0 個
-  - pkl を開くのは凍結パイプラインだけ（復号した内側ノートのセル 26 の 68 行、`V3MOD = ...`）
-    - 凍結パイプラインは cell 7 42 行の `run_public_pipeline()` の中で、`runner.py` が別プロセスで実行する
-      （`MODULES['runner.py']` 13–17 行）
-    - ニューラルスコアラーの点は、そのプロセスが終わってから作られる（cell 7 60 行の `score_final_lists()`）
-    - 凍結パイプラインには `final_model.pt`・`scorer-train`・`neural` の文字列が 1 つも無い（復号した内側ノートを grep した）
-    - 時間の順番からも、ranker_0.pkl はニューラルの点を読めない
+  - 凍結パイプラインでも、pkl は場所の目印にしか使わない（レビュー 1 回目の指摘で直した。最初は「凍結パイプラインが開く」と書いていた）
+    - 内側ノートのセル 26 68 行は `V3MOD = os.path.dirname(find('…/ranker_0.pkl'))` で、ディレクトリを取るだけ
+    - V3MOD を使うのはセル 34 11 行だけで、PubChem チャネルの `pc_runner.py` に渡す。pc_runner はそこから `fpnet_*.pt` を読む
+    - 外側のノートにも内側のノートにも、ranker_0.pkl を開くコードは無い
+      （内側セル 37 24 行の `pickle.load` は別のファイルで、V4MOD の v4b ランカー）
+  - 凍結パイプラインには `final_model.pt`・`scorer-train`・`neural` の文字列が 1 つも無い（復号した内側ノートを grep した）
+    - 1 回目は cell 7 42 行の `run_public_pipeline()` の中で、`runner.py` が別プロセスで実行する
+      （`MODULES['runner.py']` 13–17 行）。neural の点はその後で作る（cell 7 60 行）
+    - cell 17（P5 tail）は、neural の点ができた後に、同じ凍結のセル 2–38 を実行し直す
+      - なので時間の順番だけでは言えない。言えるのは上の grep からで、凍結のコードが neural の点を読まないことによる
+      - Engine 1 の学習済みランカー（v4b）も、neural の点を読まない
 - **build_consensus の重みは固定の定数（確かめた）。**
   - cell 5 166–190 行の `build_consensus()` は `consensus.build_variants` を呼ぶ
     - 重みは `consensus.py` 25–31 行の `PRESETS`（V0〜V4 の w_top・w_mid・rescue の数字）
@@ -66,11 +71,15 @@ popwenman/casmi26-scorer-train-v80 final_model.pt
   - provenance（combiner_all.pkl、cell 9–10）: cell 0 22 行が PROVENANCE = False、cell 10 8 行で止まる
   - rr8（学習済みの異性体リランカー、cell 13）: cell 0 39–42 行が V8 = 'MASS' なので RR8 = False、cell 13 69 行で止まる
   - FR 3–25（fr_model.pt、cell 18）: 入力はスペクトルと候補の断片の特徴。リストへの混ぜ方は key = −rank + W·z の固定の式（15 行）
-  - APRIOR（cell 19 64–94）・NPX（cell 21 64–89）: ノートの中で LightGBM を学習する。入力は候補の構造の特徴だけで、
+  - APRIOR（cell 19 57–102）・NPX（cell 21 64–89）: ノートの中で LightGBM を学習する。入力は候補の構造の特徴だけで、
     ラベルも train の構造表から作る。ニューラルの点は入らない
-  - ranker_0.pkl: §1 のとおり読まれない（凍結パイプラインの中だけで使う）
+  - ranker_0.pkl: §1 のとおり、どこでも開かれない（場所の目印だけ）
+  - cell 14（N-1c）・15（ExtLib）・17（P5 tail）・20（UNIQ）・22（E180X）は、neural で並べ替わった submission.csv の順番を読む
+    - 使うのは、固定の式（例: N-1c は −log rank + λ·z）か、neural ではない入力の学習済みモデル（FPNet、v4b ランカー）
+    - VT・UNIQ の fpnet_*.pt も入力はスペクトルだけ
 ```
 
+- 補足（handle の大文字・小文字）: `model_sources` の `PyTorch` の書き方を push の API が受け付けるかは、Model がまだ無いので確かめていない。上げた後に `kaggle models instances versions files` と commit run の `OWN_SCORER ok` の行で確かめ、必要なら小文字にする（mount のパスとの照合は小文字にしてから行うので、どちらの書き方でも当たる）
 - 補足: #314 の Issue 本文では、combiner_all.pkl と rr8 を下流の交絡に挙げていた。
   - この設定（PROVENANCE=False、V8='MASS'）では、どちらも動かない
   - なので、その交絡は無い。この訂正は #314 に書く
@@ -78,7 +87,14 @@ popwenman/casmi26-scorer-train-v80 final_model.pt
   - (i) physical（cell 6 `_post` 119、166 行）の `neural_cos +.003`・`neural_fp −.012` は、絶対値の閾値。
     自前のモデルの cos・fp の目盛りが v80 と違えば、動く分子の数が変わる
   - (ii) z 化した混ぜ方（(a)・(c)）では、鋭さの違いがそのまま重みの違いになる
-  - どちらも固定の式の上で起きることで、学び直す部品は無い。読み方の交絡として §5 に書く
+  - (iii) (b) の外の候補の点は OURS だけの生の値（cell 7 78・81 行。0.5/0.5 の z の混ぜ方を通らない）
+    - cell 6 `_post` 165 行は、外の候補の生の neural_score を、リストの候補の混ぜた neural_score ＋ .22·neural_sd と比べる
+      （目盛りの違うものどうし）
+    - 166 行も、OURS だけの cos・fp を、平均した cos・fp と比べる
+    - cell 12 の OUTSIDER_FILL も、OURS の生の点で並べる
+    - つまり (b) は 100 % 自前のモデルで、生の目盛りが変われば、入る外の候補の数が変わる
+    - 診断のときは `spectral_parallax_report.json` の tail の変更数を見る
+  - どれも固定の式の上で起きることで、学び直す部品は無い。読み方の交絡として §5 に書く
 
 ## 3. 決定: 単独の差し替え（full 1 本を OURS_BUNDLE の位置に）
 
@@ -110,8 +126,9 @@ popwenman/casmi26-scorer-train-v80 final_model.pt
     - `OWN_SCORER ok <path> <sha>` を print する
   - 置き換えはノートの JSON の生の文字列の上で行う。当たるのが 1 回だけであることを assert する
 - 止める理由: 元のコードは、v80 が見つからないとき例外を出さない
-  - `OURS_BUNDLE` = 公開 kit の bundle に戻る（cell 7 23–25 行）
-  - すると (a) は z(公開) を 2 回足すことになり、「差し替えたつもりで公開のまま」の提出になる
+  - ほかに付いている bundle があれば、そちらに黙って落ちる（cell 7 21–22 行）。無ければ、`OURS_BUNDLE` = 公開 kit の bundle に戻る（23–25 行）
+    - いまの dataset_sources では公開 kit になる（テストの偽の木でも同じ）
+  - 公開 kit に戻ると、(a) は z(公開) を 2 回足すことになり、「差し替えたつもりで公開のまま」の提出になる
   - `_swap_to_ours` は commit run でも必ず呼ばれる（cell 7 40 行）。なので、置き場所や sha が違えば commit run のうちに止まる。
     採点の rerun の枠は使わない
 - 変わらないこと
@@ -176,7 +193,7 @@ popwenman/casmi26-scorer-train-v80 final_model.pt
   - −0.08 ≤ Δ ≤ +0.08: 決めない（部品を入れる・外すの判断をしない）。「end-to-end で動き、時間内に終わり、ひどく壊れてはいない」とだけ読む
   - Δ > +0.08: 記録する。それだけでは採用しない
   - どの帯でも、重み（0.5/0.5、0.15）・epoch・設定を選び直さない。もう一度出すこともしない（ハイパラの禁止）
-- 読み方の交絡（§2 の (i)(ii)）: 下流に学習した部品は無い。ただし、physical の絶対値の閾値と、z の混ぜ方の鋭さは残る
+- 読み方の交絡（§2 の (i)(ii)(iii)）: 下流に学習した部品は無い。ただし、physical の絶対値の閾値、z の混ぜ方の鋭さ、(b) の生の目盛りは残る
   - 診断 1 回では「重みが弱い」と「目盛りの違い」を分けられない
 - v3 で測る場合の条件（この提出の採否には使わない）
   - fold 0 のモデル（`models/fold0/final_model.pt`）だけを使う
