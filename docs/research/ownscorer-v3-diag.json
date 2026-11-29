@@ -1,0 +1,78 @@
+{
+  "v3_c1": {
+    "n_molecules": 200,
+    "label_free": {
+      "spearman_median": 0.511,
+      "scorer_top1_agrees_ctrl": 0.635,
+      "share_seen": 0.656,
+      "z_mean_seen": 0.019,
+      "z_mean_unseen": -0.037
+    },
+    "with_truth": {
+      "n_truth_in_list": 198,
+      "mrr_ctrl": 0.8622,
+      "mrr_scorer_alone": 0.7803,
+      "mrr_mixed": 0.8534,
+      "z_truth_mean": 2.163,
+      "top1_truth_lost": 16,
+      "top1_truth_lost_to_seen": 15
+    }
+  },
+  "v3_c2": {
+    "n_molecules": 200,
+    "label_free": {
+      "spearman_median": 0.444,
+      "scorer_top1_agrees_ctrl": 0.27,
+      "share_seen": 0.659,
+      "z_mean_seen": 0.081,
+      "z_mean_unseen": -0.157
+    },
+    "with_truth": {
+      "n_truth_in_list": 0,
+      "mrr_ctrl": null,
+      "mrr_scorer_alone": null,
+      "mrr_mixed": null,
+      "z_truth_mean": null,
+      "top1_truth_lost": 0,
+      "top1_truth_lost_to_seen": 0
+    }
+  },
+  "v3_c2n": {
+    "n_molecules": 189,
+    "label_free": {
+      "spearman_median": 0.455,
+      "scorer_top1_agrees_ctrl": 0.397,
+      "share_seen": 0.278,
+      "z_mean_seen": -0.225,
+      "z_mean_unseen": 0.087
+    },
+    "with_truth": {
+      "n_truth_in_list": 173,
+      "mrr_ctrl": 0.6967,
+      "mrr_scorer_alone": 0.5455,
+      "mrr_mixed": 0.6636,
+      "z_truth_mean": 1.321,
+      "top1_truth_lost": 23,
+      "top1_truth_lost_to_seen": 7
+    }
+  },
+  "enveda_v1": {
+    "n_molecules": 200,
+    "label_free": {
+      "spearman_median": 0.48,
+      "scorer_top1_agrees_ctrl": 0.6,
+      "share_seen": 0.638,
+      "z_mean_seen": 0.047,
+      "z_mean_unseen": -0.083
+    },
+    "with_truth": {
+      "n_truth_in_list": 197,
+      "mrr_ctrl": 0.8504,
+      "mrr_scorer_alone": 0.724,
+      "mrr_mixed": 0.7878,
+      "z_truth_mean": 2.084,
+      "top1_truth_lost": 30,
+      "top1_truth_lost_to_seen": 27
+    }
+  }
+}
