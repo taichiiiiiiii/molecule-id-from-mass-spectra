@@ -37,11 +37,11 @@
   `taichiiiii/casmi26-ttp-baseline` v1 としてバイト一致で写した（[#312 本文](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312)）。
   commit run の submission.csv は作者のものと sha256 一致（[issuecomment-7245439708](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245439708)）。
   確認提出 ref 59069840（2026-11-28 21:07 UTC、[issuecomment-7245800814](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245800814)）は
-  **採点待ち**（11-28 23:3x UTC の `kaggle competitions submissions` で PENDING）。0.501〜0.521 なら「再現できた」と読む（#312 本文の事前の読み方）
+  **採点待ち**（11-29 01:10 UTC の `kaggle competitions submissions` で PENDING）。0.501〜0.521 なら「再現できた」と読む（#312 本文の事前の読み方）
 - **版 1（#317）**: TC 06 そのもの（作者の A と同じ外し方）で学習する自前 FPNet A′ 1 本と、その出力で学び直した v4b 4 本。
   版 1a は A′ を学習データづくりと推論の両方に使い、版 1b は作者と同じ形（推論は全データの full1′）
   （決定: [#317 issuecomment-7242541537](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7242541537)、記録: [issuecomment-7247436177](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7247436177)）。
-  配線カーネル `casmi26-v4b-retrain-ownfp` v1 は **`wiring_mismatch`**（X の 20 列が試走 1 と合わない。最大の差 12.22）で、
+  配線カーネル `casmi26-v4b-retrain-ownfp` v1 は **`wiring_mismatch`**（X の 49,046 個が試走 1 と許容の外。最大の差 12.22。当初の「20 列」は一覧を `[:20]` で切った数で、実際の列の数ではない）で、
   原因が分かるまで A′ の学習の push へは進まない（[issuecomment-7245714831](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7245714831)）。
   原因の 1 つ（merged ビューの付加イオンの同点がプロセスごとの str のハッシュで決まる）は見つかったが、49,046 個すべてを説明するかは未確認
   （[issuecomment-7248063565](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7248063565)）。
