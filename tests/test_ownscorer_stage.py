@@ -1,4 +1,4 @@
-"""Issue #350: 段 scorer（ownscorer.py の純粋な関数と run.py の段の決まり）の合成データのテスト。torch・rdkit は使わない。"""
+"""Issue #350: 段 scorer（ownscorer.py）の合成データのテスト。torch は使わない（rdkit は mrr25 の to_key だけ）。"""
 import hashlib
 import json
 import sys
@@ -6,12 +6,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import types
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/local_eval"))
 sys.path.insert(0, str(ROOT / "scripts/validate"))
 import ownscorer as OS  # noqa: E402
-import run as R  # noqa: E402
 
 
 # ---------------------------------------------------------------- モデルの拒否
@@ -149,27 +149,117 @@ def test_spectrum_records_uses_every_spectrum_and_kit_filters():
     assert len(rec) == 18                         # 16 本で切らない（kit は全部使う）
 
 
-# ---------------------------------------------------------------- run.py の段の決まり
+# ---------------------------------------------------------------- 判定の規則（#350 の事前登録）
 
-def test_stage_order_only_after_frag():
-    R.check_stages(["score", "prior", "frag", "scorer"])
-    for bad in (["score", "prior", "scorer", "frag"], ["score", "scorer", "prior", "frag"], ["score", "prior", "scorer"],
-                ["score", "prior", "frag", "elem", "scorer"], ["score", "sanpier", "prior", "frag", "scorer"],
-                ["score", "prior", "frag", "scorer", "lib"]):
-        with pytest.raises(AssertionError, match="scorer"):
-            R.check_stages(bad)
-    R.check_stages(["score", "prior", "frag"])    # 既定の段は今までどおり通る
+def _sets(**kw):
+    base = {h: dict(lo=0.0, hi=0.0, n_changed=1) for h in OS.HOLDOUTS}
+    base["v3_c2"] = dict(lo=0.0, hi=0.0, n_changed=0)
+    for h, v in kw.items():
+        base[h] = {**base[h], **v}
+    return base
 
 
-def test_dump_ranks_rejected_with_scorer():
-    with pytest.raises(ValueError, match="scorer"):
-        R.run("v3_c1", ["score", "prior", "frag", "scorer"], dump_ranks="x.csv")
+def test_verdict_adopt():
+    assert OS.verdict(_sets(v3_c1=dict(lo=0.001, hi=0.05), v3_c2n=dict(lo=-0.02, hi=0.03), enveda_v1=dict(lo=-0.01, hi=0.04))) == "adopt"
 
 
-def test_run_mixes_after_frag_in_source():
-    # 段の順番: lists（frag の後の dedup・elem の後）を作った後に scorer_mix を呼ぶ
-    src = (ROOT / "scripts/local_eval/run.py").read_text()
-    i_frag = src.index("rows = frag_rerank(rows")
-    i_list = src.index("lists[mid] = dedup(rows, pool, TOPN)")
-    i_mix = src.index("OS.scorer_mix(lists[mid], sscores[mid])")
-    assert i_frag < i_list < i_mix
+def test_verdict_c2_alone_cannot_adopt_and_c2_change_halts():
+    assert OS.verdict(_sets(v3_c2=dict(lo=0.1, hi=0.2, n_changed=0),
+                            v3_c1=dict(lo=-0.01, hi=0.03), v3_c2n=dict(lo=-0.01, hi=0.03), enveda_v1=dict(lo=-0.01, hi=0.03))) == "wide"
+    assert OS.verdict(_sets(v3_c2=dict(n_changed=1), v3_c1=dict(lo=0.05, hi=0.1))) == "halt"
+
+
+def test_verdict_reject_by_harm_or_small():
+    # どれか 1 つで上限 < 0（ほかが良くても）
+    assert OS.verdict(_sets(v3_c1=dict(lo=0.01, hi=0.05), enveda_v1=dict(lo=-0.06, hi=-0.001))) == "reject"
+    # 3 集合すべてで上限 < +0.02
+    assert OS.verdict(_sets(v3_c1=dict(lo=-0.03, hi=0.019), v3_c2n=dict(lo=-0.03, hi=0.0199), enveda_v1=dict(lo=-0.025, hi=0.01))) == "reject"
+
+
+def test_verdict_wide_and_boundaries():
+    assert OS.verdict(_sets(v3_c1=dict(lo=-0.03, hi=0.05), v3_c2n=dict(lo=-0.01, hi=0.01), enveda_v1=dict(lo=-0.01, hi=0.01))) == "wide"
+    # 下限ちょうど −0.02 は許す、上限ちょうど 0 は「悪くした」と言わない、ちょうど +0.02 は「小さい」に入らない
+    assert OS.verdict(_sets(v3_c1=dict(lo=0.0001, hi=0.04), v3_c2n=dict(lo=-0.02, hi=0.0), enveda_v1=dict(lo=-0.02, hi=0.02))) == "adopt"
+    assert OS.verdict(_sets(v3_c1=dict(lo=-0.021, hi=0.02), v3_c2n=dict(lo=-0.02, hi=0.0), enveda_v1=dict(lo=-0.02, hi=0.0))) == "wide"
+
+
+def test_verdict_requires_all_sets():
+    s = _sets(); del s["enveda_v1"]
+    with pytest.raises(AssertionError):
+        OS.verdict(s)
+
+
+def test_ctrl_sha_pins():
+    assert OS.CTRL_SHA256["v3_c1"].startswith("821c05b5") and OS.CTRL_SHA256["v3_c2"].startswith("1b561bc0")
+    assert OS.CTRL_SHA256["v3_c2n"].startswith("3a02683a") and OS.CTRL_SHA256["enveda_v1"].startswith("bd5cc28c")
+
+
+# ---------------------------------------------------------------- 段: 対照の最終の並びの取り出しと、段の通し（偽の run）
+
+def test_head_of_deep():
+    assert OS.head_of_deep(list(range(100)), 60) == list(range(60))
+    assert OS.head_of_deep([5, 4, 3], 60) == [5, 4, 3]
+
+
+def test_read_deep_checks_rank_order(tmp_path):
+    p = tmp_path / "d.csv"
+    p.write_text("molecule_id,rank,pool_row,key,smiles\na,1,7,K,C\na,2,3,K2,CC\nb,1,9,K3,CCC\n")
+    assert OS.read_deep(p) == {"a": [7, 3], "b": [9]}
+    p.write_text("molecule_id,rank,pool_row,key,smiles\na,2,7,K,C\n")
+    with pytest.raises(AssertionError):
+        OS.read_deep(p)
+
+
+def _fake_env(tmp_path, monkeypatch, nmap_a):
+    """偽の run モジュール: 分子 a の深い順位は pool 行 0..69（対照の最終の並びは先頭 60）、分子 z はロジットに無い。"""
+    import csv
+    smiles = [f"C{'C' * j}O" for j in range(70)]
+    out = tmp_path / "outputs/local_eval/v3_c1"
+    out.mkdir(parents=True)
+    (tmp_path / "truth.csv").write_text("molecule_id,smiles\na,CCCCCCCCCCCCCCCCCCCCO\nz,CCO\n")   # 正解 = 行 19
+
+    def fake_run(h, stages, dump_ranks=None):
+        assert stages == ["score", "prior", "frag"] and dump_ranks is not None
+        with open(dump_ranks, "w", newline="") as f:
+            w = csv.writer(f); w.writerow(["molecule_id", "rank", "pool_row", "key", "smiles"])
+            for r in range(70):
+                w.writerow(["a", r + 1, r, f"K{r}", smiles[r]])
+        with open(out / "submission_score+prior+frag.csv", "w", newline="") as f:
+            w = csv.writer(f); w.writerow(["molecule_id", "smiles"])
+            w.writerow(["a", ";".join(smiles[:25])]); w.writerow(["z", ""])
+        return dict(mrr25=0.05)
+
+    fake = types.SimpleNamespace(run=fake_run, load_pool=lambda: types.SimpleNamespace(smiles=smiles), TOPN=60, K=25,
+                                 truth_path=lambda h: tmp_path / "truth.csv")
+    monkeypatch.setitem(sys.modules, "run", fake)
+    monkeypatch.setattr(OS, "ROOT", tmp_path)
+    per = {"a": (np.arange(70), np.array([nmap_a.get(i, 0.0) for i in range(70)])), "z": (np.zeros(0, int), np.zeros(0))}
+    np.savez(out / OS.NPZ_NAME, **OS.pack64(per))
+    (out / "ownscorer_scores.json").write_text(json.dumps(dict(checkpoint_sha256=OS.FOLD0_SHA256,
+                                                                npz_sha256=OS.sha256_file(out / OS.NPZ_NAME))))
+    return out, smiles
+
+
+def test_stage_mixes_on_control_final_list(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    nmap = {i: 0.0 for i in range(70)}
+    nmap[19] = 50.0    # 正解（対照 20 位）の点が高い
+    nmap[65] = 1e6     # 対照の最終の並び（上位 60）の外。混ぜる窓に入らないので上がらない
+    out, smiles = _fake_env(tmp_path, monkeypatch, nmap)
+    monkeypatch.setitem(OS.CTRL_SHA256, "v3_c1", None)
+    with pytest.raises(AssertionError, match="対照の出力"):
+        OS.cmd_stage(types.SimpleNamespace(holdout="v3_c1"))   # 対照の sha256 が固定の値と違えば止まる
+    monkeypatch.setitem(OS.CTRL_SHA256, "v3_c1", OS.sha256_file(out / "submission_score+prior+frag.csv"))
+    res = OS.cmd_stage(types.SimpleNamespace(holdout="v3_c1"))
+    sub = OS.read_sub(out / "submission_score+prior+frag+scorer.csv")
+    exp = OS.scorer_mix([(0.0, i) for i in range(60)], nmap)[0]
+    assert sub["a"] == [smiles[i] for _, i in exp[:25]] and sub["z"] == []
+    assert smiles[65] not in sub["a"] and sub["a"][0] == smiles[19]
+    assert res["scorer_reasons"] == {"mixed": 1} and res["mrr25"] == 0.5
+
+
+def test_stage_rejects_npz_of_other_model(tmp_path, monkeypatch):
+    out, _ = _fake_env(tmp_path, monkeypatch, {})
+    (out / "ownscorer_scores.json").write_text(json.dumps(dict(checkpoint_sha256="f89dce3e", npz_sha256="x")))
+    with pytest.raises(AssertionError, match="fold 0"):
+        OS.cmd_stage(types.SimpleNamespace(holdout="v3_c1"))
