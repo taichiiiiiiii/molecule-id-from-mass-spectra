@@ -175,7 +175,8 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
     out["n_untied"] = len(untied)
     mr = ref["meta"].set_index("gid")
     mn = new["meta"].set_index("gid")
-    per = dict(meta_bad=[], qidx_bad=[], y_bad=[], keyset_bad=[], order_differs=[], int_bad={}, missing=[])
+    per = dict(meta_bad=[], qidx_bad=[], y_bad=[], keyset_bad=[], order_differs=[], int_bad={}, missing=[],
+               tied_keyset_bad=[], meta_record_diff={c: [] for c in META_RECORD + ("t_query",)})
     rows_ref, rows_new, rows_g, rows_tied = [], [], [], []
     top1 = dict(n=0, agree=0, disagree=[])
     zrec = dict(z_s=0.0, z_m=0.0)
@@ -186,6 +187,9 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
             continue
         is_t = u in tied
         a, b = mr.loc[u], mn.loc[u]
+        for c in META_RECORD + ("t_query",):
+            if c in a and c in b and not _meta_eq(a[c], b[c]):
+                per["meta_record_diff"][c].append([u, float(a[c]), float(b[c])])
         if not is_t:
             bad = [c for c in META_EXACT if c != "gid" and not _meta_eq(a[c], b[c])]
             if bad:
@@ -196,8 +200,7 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
         ra = np.flatnonzero(ref["g"] == u)
         rb = np.flatnonzero(new["g"] == u)
         if set(ka) != set(kb) or len(ka) != len(kb) or len(ra) != len(ka) or len(rb) != len(kb):
-            if not is_t:
-                per["keyset_bad"].append(u)
+            per["tied_keyset_bad" if is_t else "keyset_bad"].append(u)
             continue
         if ka != kb:
             per["order_differs"].append(u)
@@ -212,9 +215,10 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
                     per["int_bad"].setdefault(c, []).append(u)
             jz = jf["fz"]
             xa, xb = ref["X"][ra, jz], new["X"][ib, jz]
-            if np.isfinite(xa).any() and np.isfinite(xb).any():
+            fa, fb = bool(np.isfinite(xa).any()), bool(np.isfinite(xb).any())
+            if fa or fb:
                 top1["n"] += 1
-                if int(np.nanargmax(xa)) == int(np.nanargmax(xb)):
+                if fa and fb and int(np.nanargmax(xa)) == int(np.nanargmax(xb)):
                     top1["agree"] += 1
                 else:
                     top1["disagree"].append(u)
@@ -236,12 +240,14 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
     for name, rows in (("untied", ~tt), ("tied", tt)):
         b = bad[rows]
         frac = b.mean(0) if rows.any() else np.zeros(len(F))
-        res[name] = dict(n_rows=int(rows.sum()), n_cells_out=int(b.sum()),
+        res[name] = dict(n_rows=int(rows.sum()), n_cells_out=int(b.sum()), _frac=frac,
                          frac_by_col={F[j]: round(float(frac[j]), 6) for j in range(len(F)) if frac[j] > 0},
                          bit_identical=bool((Xa[rows] == Xb[rows]).all()) if rows.any() else True)
     judged = [f for f in F if f not in L29_COLS]
     fu = res["untied"]["frac_by_col"]
-    over = [f for f in judged if fu.get(f, 0.0) > MAX_FRAC]
+    fraw = res["untied"].pop("_frac")
+    res["tied"].pop("_frac")
+    over = [f for f in judged if float(fraw[F.index(f)]) > MAX_FRAC]
     res["untied"]["n_cols_judged"] = len(judged)
     res["untied"]["cols_over_judged"] = over
     res["untied"]["l29_frac"] = {f: fu.get(f, 0.0) for f in L29_COLS}
@@ -252,7 +258,7 @@ def compare(ref, new, ref_ctx, new_ctx, tied):
     out["ctx_views_max_abs_diff"] = zrec
     j_i = bool(out["features_equal"] and out["gids_equal"] and not per["missing"] and not per["meta_bad"]
                and not per["qidx_bad"] and not per["y_bad"] and not per["keyset_bad"] and not per["int_bad"])
-    j_ii = bool(j_i and len(judged) == 86 and not over)
+    j_ii = bool(len(judged) == 86 and not over and not per["missing"])
     j_iv = bool(top1["n"] > 0 and top1["agree"] / top1["n"] >= TOP1_MIN)
     out["judge"] = dict(i_exact=j_i, ii_cols=j_ii, iv_top1=j_iv)
     return out
@@ -296,6 +302,22 @@ def timetable(r, start, slow=1.0, stage2_mult=1.0):
                 k2_stage12_end=k2_end.isoformat(timespec="minutes"), k2_fits=bool(k2_end <= dl))
 
 
+def timetable_k2only(r, start, slow=1.0, stage2_mult=1.0):
+    """(iii) が偽のときの代わり: 版 2 を外して ownsc → k2 の 2 シャード → k2 の段 2 → 段 3・CV。"""
+    S = r * K0_SHARD_S * slow
+    items = [("ownsc k0・k1（#352）", OWNSC_H * 3600 * slow), ("版 1 k2 段 1 シャード 4", S), ("版 1 k2 段 1 シャード 5", S),
+             ("段 2 版 1 k2", K0_STAGE2_S * stage2_mult * slow), ("段 3・CV 版 1（#339 の見込み）", S3CV_H * 3600 * slow)]
+    t = start
+    out = []
+    for name, sec in items:
+        e = t + dt.timedelta(seconds=sec)
+        out.append(dict(item=name, start=t.isoformat(timespec="minutes"), end=e.isoformat(timespec="minutes"),
+                        hours=round(sec / 3600, 2)))
+        t = e
+    k2_end = dt.datetime.fromisoformat(out[3]["end"])
+    return dict(items=out, k2_stage12_end=out[3]["end"], k2_fits=bool(k2_end <= dt.datetime.fromisoformat(DEADLINE)))
+
+
 def judge(cmp, secs, fp_peak, start):
     r = secs["seconds"] / K0_FIRST40_S if secs else None
     tt = {}
@@ -303,6 +325,7 @@ def judge(cmp, secs, fp_peak, start):
         for slow in (1.0, 3.0):
             for m in (1.0, 3.0):
                 tt[f"slow{slow:g}_s2x{m:g}"] = timetable(r, start, slow, m)
+                tt[f"k2only_slow{slow:g}_s2x{m:g}"] = timetable_k2only(r, start, slow, m)
     iii = bool(tt) and tt["slow1_s2x1"]["iii"] and tt["slow1_s2x3"]["iii"]
     mem = fp_peak is not None and fp_peak <= FOOTPRINT_MAX
     j = dict(cmp["judge"], iii_time=iii, memory=bool(mem))

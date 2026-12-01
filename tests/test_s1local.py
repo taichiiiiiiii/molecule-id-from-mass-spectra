@@ -206,3 +206,18 @@ def test_local_seconds_and_timetable():
     assert j["r"] == 1.0 and j["ok"] is True
     j = J.judge(dict(judge=dict(i_exact=True, ii_cols=True, iv_top1=True)), s, 21 * 10 ** 9, start)
     assert j["judge"]["memory"] is False and j["ok"] is False
+
+
+def test_top1_one_sided_nonfinite_counts_as_disagree():
+    ref, new, rc, nc = _rows()
+    j = ref["features"].index("fz")
+    new["X"][new["g"] == 2, j] = np.nan
+    c = J.compare(ref, new, rc, nc, {})
+    assert c["top1_fz_untied"]["n"] == 3 and c["top1_fz_untied"]["disagree"] == [2]
+
+
+def test_k2only_timetable():
+    start = dt.datetime(2026, 12, 2, 8, 0, tzinfo=J.JST)
+    t = J.timetable_k2only(20.0, start)
+    assert t["k2_fits"] is True and len(t["items"]) == 5
+    assert J.timetable(20.0, start)["iii"] is False
