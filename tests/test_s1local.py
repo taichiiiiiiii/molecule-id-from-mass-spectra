@@ -218,6 +218,6 @@ def test_top1_one_sided_nonfinite_counts_as_disagree():
 
 def test_k2only_timetable():
     start = dt.datetime(2026, 12, 2, 8, 0, tzinfo=J.JST)
-    t = J.timetable_k2only(20.0, start)
+    t = J.timetable_k2only(10.0, start)
     assert t["k2_fits"] is True and len(t["items"]) == 5
-    assert J.timetable(20.0, start)["iii"] is False
+    assert J.timetable(10.0, start)["iii"] is False
