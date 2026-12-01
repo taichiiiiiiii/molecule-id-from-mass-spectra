@@ -82,7 +82,7 @@ v4b の列は `docs/research/v4b/ranker_v4b.json` の `features`（160 列 = エ
 
 - MS-AGG 族 1（予測した指紋 4 種の Tanimoto）→ **一部ある**: `fz*`（10,226 bit の f·z、単独・merged・平均）、`fp_cos`・`fp_tan`・`fp_ll`、`model_views__fzD_*`・`fzABD_*`（A/B/D の 3 つのモデルの見方。D は DreamsFP、#315 の訂正の記録）。Avalon・Atom-Pair の予測ヘッドは**無い**（作るには新しい学習が要る）
 - MS-AGG 族 2（問い合わせ中心の近傍）→ **ある**: エンジンの類縁体の列。`analogs()` が問い合わせのスペクトルで ±`analog_win` の質量の窓の参照を探し、上位 `n_analog = 100` 構造（engine.py 36 行）を取る。`best_tan` = 100 個との Tanimoto の最大（= nn_max_K100）、`top_tan` = 1 位との Tanimoto、`mean_tan` = sim⁴ の重み付き平均（nn_mean_K100 は重みなし）、`ap`・`ap_np`・`ap_sum`・`n_analog_hi`。`analog_struct__*`（類縁体の構造との部分構造の関係、`ctxlib.py` の docstring の an_sid から、推定）。予測した指紋で引く pn_msn は**無い**
-- MS-AGG 族 4 の `joint_spec_max`（族 2 の 100 本で cosine × Tanimoto の最大）→ **ある（同じ形、類似度の種類は違う）**: `a1` = max(tan × asim)（engine.py 467 行）。MS-AGG は DreaMS の埋め込みの cosine で引いた 100 本のスペクトル、`a1` は TC のスペクトルの照合の類似度で引いた上位 100 構造。`ap` は sim⁴ の重み
+- MS-AGG 族 4 の `joint_spec_max`（族 2 の 100 個で cosine × Tanimoto の最大）→ **ある（同じ形、類似度の種類は違う）**: `a1` = max(tan × asim)（engine.py 467 行）。MS-AGG は DreaMS の埋め込みの cosine で引いた 100 個の別々の参照の分子、`a1` は TC のスペクトルの照合の類似度で引いた上位 100 構造（どちらも 100 構造）。`ap` は sim⁴ の重み
 - **MS-AGG 族 3（候補中心のスペクトルの近傍 `s_anchor_*`）と族 4 の `joint_mol_*`（候補に近い学習の分子の参照の、問い合わせとの類似度）→ 無い**。v4b の `lib_*`（lib_max・lib_mean・lib_top3・lib_nspec・lib_cos・lib_same_adduct ほか）は**候補自身**の参照だけ（engine.py 411〜450 行、`sid2c` は候補の `train_sid`）。参照を持たない候補（生成の候補、参照の無いプールの候補）は 0
 - MS-AGG 族 5（別の注釈モデルの点）→ 一部ある: `xs_*`（クロスエンコーダ）、`fragnet__*`、`fr_*`・`sf_*`（断片）。ICEBERG/GLACIER の予測スペクトルの一致は**無い**（計画の項目 5 の範囲、保留）。自前スコアラーは #352 の `ownsc`（launch-ready、起動前）
 - 2611.28096 の式 (8) の相対化 → **ある**（`*_z`・`*_gap`・`*_rank`・`fz_softmax`・`fz_grp_ent`・`*_grp_gap`）
