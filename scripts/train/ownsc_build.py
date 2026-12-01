@@ -382,7 +382,9 @@ def check(args) -> dict:
     out = Path(args.out)
     acc = {r: dict(agree=0, nq=0, sp=[], z_dec=[], seen_dec=[], truth_seen=[]) for r in ("all",) + O.REGIMES}
     nfiles = 0
-    for fp in sorted((out / "feats" / O.FAMILY).glob("ctx_s*_c*.npz")):
+    import re
+    done_re = re.compile(r"^ctx_s\d+_c\d+\.npz$")      # tmp（ctx_…tmpPID.npz）は数えない
+    for fp in sorted(f for f in (out / "feats" / O.FAMILY).glob("ctx_s*_c*.npz") if done_re.match(f.name)):
         fz = np.load(fp); ax = np.load(out / "aux" / fp.name)
         assert np.array_equal(fz["ug"], ax["ug"]) and np.array_equal(fz["n"], ax["n"])
         names = [str(x) for x in fz["names"]]

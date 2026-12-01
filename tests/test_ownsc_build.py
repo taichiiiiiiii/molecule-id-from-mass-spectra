@@ -178,6 +178,7 @@ def test_check_partial_record(tmp_path):
     X = np.zeros((9, 2), np.float32); X[:, 1] = [3, 1, 2, 0, 5, 1, 0, 1, 0]
     np.savez(tmp_path / "rows_0.npz", X=X, y=y, g=g, features=np.array(["fz", "fz_z"]))
     c = argparse.Namespace(out=a.out, meta=a.meta, rows=[str(tmp_path / "rows_0.npz")])
+    (Path(a.out) / "feats/ownsc/ctx_s0_c000.tmp123.npz").write_bytes(b"partial")   # 途中で止まった tmp は数えない
     res = B.check(c)
     assert res["partial"] is True and res["n_files"] == 2
     assert res["by_set"]["all"]["n_queries_scored"] == 2      # 照会 2 は点無し
