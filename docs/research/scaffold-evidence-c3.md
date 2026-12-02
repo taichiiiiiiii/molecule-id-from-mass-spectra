@@ -104,11 +104,11 @@ oracle と予測の骨格での top-1 正解率（括弧の中は top-10）と�
 
 骨格の一致を c3 の特徴にする案を、TC のランカーにすでに入っているものと突き合わせた。
 
-- `ranker_v4b.json` の `fams` は derivation, frag2, analog_struct, model_views, fragnet の 5 つ。**isomer の族（Murcko 骨格の群の特徴）は入っていない**
+- `ranker_v4b.json` の `fams` は derivation, frag2, analog_struct, model_views, fragnet の 5 つ。**isomer の族は入っていない**（組成式の群 `fg_*`、Tanimoto の近傍 `nb*`、別の骨格の競合 `dsc_*`、`knn_*`、Murcko 骨格の群 `sc_*`・`gs_*` を含む族。既定で出すのは 8 特徴）
 - base の analog 特徴（v1 `engine.py` l.306〜333）: `ap`、`a1`、`best_tan`、`mean_tan`、`ap_sum` など。候補と近傍 100 件の Tanimoto を `an_sim^4` で重みづけしたもので、NAP の Fusion と同じ考え方。v4b の 160 特徴に `best_tan`（gain 11 位）がある。`gen_parent_sim`・`gen_parent_tan`（生成の親との類似）も 160 特徴に入っている（gain の上位 30 には無い）
 - **`analog_struct` の族**（v4b で 13 特徴）
   - 元素のグラフ（元素だけ、結合はすべて単結合、H・電荷・芳香族・立体は無視）の 2-core（環と linker、外向きの原子を除く Murcko 骨格に当たる）を「core」とする
-  - 近傍の上位 15 件との「core の一致」「generic core の一致」「環の系の Jaccard」「部分構造の包含」などを `an_sim^4` で重みづけした特徴
+  - 近傍の上位 15 件との「core の一致」「generic core の一致」「環の系の Jaccard」などを `an_sim^4` で重みづけした特徴。部分構造の包含（`sub_*`・`subf_*`）だけは上位 5 件（KSUB）・重み `an_sim` の最大
   - v4b に入っているのは `st_rank`（構造の合成点の順位、gain 14 位）、`st_ap`、`st_gap`、`st_fgap`、`sc_gen_wsum`（generic core の一致の重みつきの割合）、`rs_jac_wmean`、`sub_ca_max`、`sub_ac_max`、`subf_ca_max`、`subf_ac_max`、`fx_max`、`fd_wmean`、`dr_ring_wabs`。厳密な core の一致（`sc_el_*`）は入っていない
 - **生成の候補では親を除く**（`analog_struct.py` l.453〜456）: `use[i, sid == parent_sid[i]] = False` とエンジンの `use` と同じ仕組みで、生成の候補の特徴から、その候補を生んだ親（donor）を外している。つまり「生成の候補の骨格が自分の親の骨格と同じか」は、今の特徴には**入っていない**。入っているのは、親以外の近傍との骨格の一致と、親との Tanimoto（`gen_parent_tan`）だけ
 - **RDKit の Murcko 骨格のハッシュは書き方に左右される**（`analog_struct.py` l.53〜57 の作者の記録）: 同じ構造の train の SMILES と COCONUT の SMILES（2,576 key から 1,500 組）で、`chemfeat` の Murcko 骨格のハッシュが一致したのは 18.5%（generic 31.7%）だけ。原因は互変異性の書き方（train の `C(O)=N`・`c(O)n` と COCONUT の `C(=O)N`・`c(=O)[nH]`）。元素のグラフの core は 100% 一致した
@@ -211,7 +211,7 @@ oracle と予測の骨格での top-1 正解率（括弧の中は top-10）と�
 
 - **MADGEN の生成（M4）と骨格の検索の学習（M3）は採らない**: G8 の範囲外で、公開の重みには漏れがある。oracle の骨格でも MassSpecGym の top-1 は 10.5% にとどまる（表 2）
 - **MADGEN から得た読み**: 骨格が当たっても、残りの原子のつなぎ方で外す。c3 の「届いても 1 位にならない」を骨格の特徴で直せるかは、正解が負けた相手が同じ core の兄弟か別の core かで決まる
-- **TC のランカー v4b には、近傍との骨格の一致がすでにある**（`analog_struct` の 13 特徴、§3.2）。足せる余地は「生成の候補とその親の core の一致」（M1）だけ
+- **TC のランカー v4b には、近傍との骨格の一致がすでにある**（`analog_struct` の 13 特徴、§3.2）。骨格の特徴として足せる余地は「生成の候補とその親の core の一致」（M1）だけ。同じ core の兄弟の中での区別（§3.2 の (ii)）は骨格の特徴ではなく、M5（位置の証拠）の範囲
 - **次の一手**: §5.1・§5.2 の分解（正解を使う診断、CPU 数分、学習なし）を事前登録してから回す。M1 の特徴を作るか、M5（位置の証拠）に進むかは、その分解の結果で決める
 
 ## 7. 未確認（開いていない・確かめていないもの）
