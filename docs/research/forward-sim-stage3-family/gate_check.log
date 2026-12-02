@@ -1,0 +1,7 @@
+# #361 GLACIER 4 スレッドの実測の関門の点検（CPU のジョブの関門: memory_pressure 空き ≥ 25%、swap used ≤ 3.5 GB、自分の重いジョブ 0）
+2026-12-02 13:43:06 JST
+System-wide memory free percentage: 79%
+vm.swapusage: total = 8192.00M  used = 6732.81M  free = 1459.19M  (encrypted)
+python/MLX ≥ 1 GB RSS:
+ 1196 1806272    05:53:56 /Users/taichi/work/name-that-llm-dev/.venv/bin/python -W ignore scripts/train_mlx.py
+判定: swap used > 3500 MB → 起動しない（未測定）

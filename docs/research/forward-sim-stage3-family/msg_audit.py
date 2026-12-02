@@ -3,7 +3,7 @@
 MassSpecGym（1.0 ∪ 1.5）の train ∪ val に入っているかを数える（GLACIER / ICEBERG の学習側との重なりの監査）。
 
 鍵: 生の InChIKey14 と、正規化キー（split.parquet / pool_meta の key 列）。MSG 側の鍵は、MSG の InChIKey14 が
-split.parquet（train の構造）か pool_meta に現れるとき、その key 列の値にも広げる（スキルの pitfall: 外の鍵も
+split.parquet（train の構造）に現れるとき、その key 列の値にも広げる（pool_meta では広げない）（スキルの pitfall: 外の鍵も
 canonical に広げる）。照会の構造の重なりは「どの照会が学習側の構造か」という構造の素性で、ランカーの結果は見ない。
 
     .venv/bin/python msg_audit.py --out msg_audit.json
