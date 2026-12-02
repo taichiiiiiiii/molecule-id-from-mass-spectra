@@ -1,10 +1,11 @@
 # baseline → ownfp-lgbm の差分
 
-- 外側で変わったセル: [4]（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）
-- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → ea2f6f6031d2b29f9ffc770db9d4903b46b7ad2686608c588c94b06bb0e9857a
-- 版 1a: 差し替えるのはエンジンのバンク（自前 `taichiiiii/casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt`）とランカー（自前 `taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl`）だけ。model views fe_A/B/D は作者のまま
+- 外側で変わったセル: [0, 4]（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ。セル 0 は COMMIT_MODE の 1 行だけ: 'fast' → 'smoke'）
+- FROZEN_SHA256: d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88 → 73309f8a87abe9e0e9b7e08353760d90d30a1a826ad665ff9cad944853e0fd10
+- 版 1a: 差し替えるのはエンジンのバンク（自前 `taichiiiii/casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt`）とランカー（自前 `taichiiiii/casmi26-v1-ranker-local/ranker_v4b.pkl`）だけ。model views fe_A/B/D は作者のまま
+- ランカーの入力元: local-ds（dataset `taichiiiii/casmi26-v1-ranker-local`）
 - fpnet sha256: b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8
-- ranker sha256: PENDING
+- ranker sha256: 9327b58082a5a282834fd6190a51cea46dd37a566f4c154784b71c47f2383722
 - 凍結パイプラインのセル 37 の差分:
 
 ```diff
@@ -45,16 +46,16 @@
 -RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'))
 +def _own_ranker():
 +    import hashlib as _h
-+    if 'PENDING'.startswith('PENDING'):
++    if '9327b58082a5a282834fd6190a51cea46dd37a566f4c154784b71c47f2383722'.startswith('PENDING'):
 +        raise RuntimeError('OWN_RANKER sha256 is PENDING: rebuild the notebook with the real sha256')
-+    p = '/kaggle/input/notebooks/taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl'
++    p = '/kaggle/input/datasets/taichiiiii/casmi26-v1-ranker-local/ranker_v4b.pkl'
 +    route = 'explicit'
 +    if not os.path.exists(p):
-+        hits = glob.glob('/kaggle/input/**/casmi26-v4b-s3full/**/ranker_v4b.pkl', recursive=True)
++        hits = glob.glob('/kaggle/input/**/casmi26-v1-ranker-local/**/ranker_v4b.pkl', recursive=True)
 +        assert len(hits) == 1, ('OWN_RANKER glob', hits)
 +        p, route = hits[0], 'glob'
 +    s = _h.sha256(open(p, 'rb').read()).hexdigest()
-+    assert s == 'PENDING', ('OWN_RANKER sha256 mismatch', p, s)
++    assert s == '9327b58082a5a282834fd6190a51cea46dd37a566f4c154784b71c47f2383722', ('OWN_RANKER sha256 mismatch', p, s)
 +    print('OWN_RANKER path', p, 'route=' + route, flush=True)
 +    print('OWN_RANKER ok', s, flush=True)
 +    return p

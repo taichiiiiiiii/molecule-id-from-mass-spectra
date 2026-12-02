@@ -109,7 +109,11 @@ def _frozen_cell37(nb):
     return "".join(inner["cells"][sw.CELL]["source"])
 
 
-def test_committed_notebook_is_launch_ready_draft():
+V1_RANKER_SHA = "9327b58082a5a282834fd6190a51cea46dd37a566f4c154784b71c47f2383722"   # v1_ranker_full.py の出力（#317 12/02 夜）
+
+
+def test_committed_notebook_is_local_ds_smoke():
+    """commit 済みのノート = local-ds（私的 dataset の全行学習ランカー、sha256 固定）・A′-fp16・commit run は smoke。"""
     nb = json.loads((KDIR / "notebook.ipynb").read_text())
     meta = json.loads((KDIR / "kernel-metadata.json").read_text())
     assert sw.source_bytes(nb) < 1_000_000
@@ -122,14 +126,21 @@ def test_committed_notebook_is_launch_ready_draft():
     compile(src, "<frozen37>", "exec")
     assert src.count(f"assert s == '{APRIME_FP16}'") == 1
     assert "/kaggle/input/notebooks/taichiiiii/casmi26-fpnet06-aprime-fp16/out/fpnet_aprime.pt" in src
-    assert "/kaggle/input/notebooks/taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl" in src
+    assert f"/kaggle/input/datasets/{LOCAL_DS}/ranker_v4b.pkl" in src
+    assert src.count(f"assert s == '{V1_RANKER_SHA}'") == 1 and "PENDING'.startswith" not in src
+    assert "casmi26-v4b-s3full" not in src
     assert "casmi26-fpnet-full1" not in src and "fpnet_full1.pt" not in src and "fpnet_final" not in src
-    assert src.count("'PENDING'.startswith('PENDING')") == 1   # ランカーは s3 の後まで PENDING
     assert meta["id"] == sw.SLUG and meta["is_private"] is True and "id_no" not in meta
-    assert "taichiiiii/casmi26-fpnet06-aprime-fp16" in meta["kernel_sources"]
-    assert "taichiiiii/casmi26-v4b-s3full" in meta["kernel_sources"]
-    assert "taichiiiii/casmi26-fpnet06-aprime" not in meta["kernel_sources"]
-    assert "taichiiiii/casmi26-v4b-retrain-ownfp" not in meta["kernel_sources"]
+    assert meta["kernel_sources"] == ["popwenman/casmi26-scorer-train-v80", "taichiiiii/casmi26-fpnet06-aprime-fp16"]
+    assert meta["dataset_sources"][-1] == LOCAL_DS
+    # commit run は smoke（外側セル 0 の 1 行）。採点の再実行は IS_RERUN で全段（外側セル 1 の RUN_PIPELINE）
+    c0 = "".join(nb["cells"][0]["source"]) if isinstance(nb["cells"][0]["source"], list) else nb["cells"][0]["source"]
+    assert c0.count(sw.COMMIT_MODES["smoke"]) == 1 and c0.count("COMMIT_MODE =") == 1
+    c1 = "".join(nb["cells"][1]["source"]) if isinstance(nb["cells"][1]["source"], list) else nb["cells"][1]["source"]
+    assert "RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'" in c1
+    assert "IS_RERUN = bool(os.getenv('KAGGLE_IS_COMPETITION_RERUN'))" in c1
+    diff = (KDIR / "diff.md").read_text()
+    assert "外側で変わったセル: [0, 4]" in diff and V1_RANKER_SHA in diff
 
 
 def test_build_on_synthetic_base_changes_only_bank_and_ranker(monkeypatch):
@@ -307,3 +318,54 @@ def test_main_asserts_size_limit(tmp_path, monkeypatch):
     with pytest.raises(AssertionError):
         sw.main()
     assert not (tmp_path / "o").exists()
+
+
+# ---- commit run の範囲（--commit-mode、#317 12/02 夜 項目 1）
+SMOKE_C0 = ["A = 1\n", "COMMIT_MODE = 'fast'         # 'smoke': commit run validates 12 visible molecules\n", "B = 2\n"]
+
+
+def _smoke_base(monkeypatch):
+    base, meta = _synthetic_base(monkeypatch)
+    base["cells"][0]["source"] = list(SMOKE_C0)
+    return base, meta
+
+
+def test_commit_mode_default_is_unchanged(monkeypatch):
+    base, meta0 = _smoke_base(monkeypatch)
+    nb0, m0, _ = sw.build(base, meta0, "2" * 64, ranker_source="local-ds")
+    nb1, m1, _ = sw.build(base, meta0, "2" * 64, ranker_source="local-ds", commit_mode="fast")
+    assert sw.DEFAULT_COMMIT_MODE == "fast"
+    assert json.dumps(nb0) == json.dumps(nb1) and m0 == m1
+    assert nb0["cells"][0]["source"] == SMOKE_C0
+
+
+def test_commit_mode_smoke_changes_only_that_line(monkeypatch):
+    base, meta0 = _smoke_base(monkeypatch)
+    nb0, m0, _ = sw.build(base, meta0, "2" * 64, ranker_source="local-ds")
+    nb, meta, _ = sw.build(base, meta0, "2" * 64, ranker_source="local-ds", commit_mode="smoke")
+    assert m0 == meta
+    j = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]  # noqa: E731
+    assert [i for i in range(6) if j(nb0["cells"][i]) != j(nb["cells"][i])] == [0]
+    a, b = j(nb0["cells"][0]).splitlines(), j(nb["cells"][0]).splitlines()
+    d = [(x, y) for x, y in zip(a, b) if x != y]
+    assert len(a) == len(b) and d == [(SMOKE_C0[1].rstrip("\n"),
+                                       "COMMIT_MODE = 'smoke'        # 'smoke': commit run validates 12 visible molecules")]
+    assert j(nb["cells"][4]) == j(nb0["cells"][4])
+
+
+def test_commit_mode_smoke_needs_the_line(monkeypatch):
+    base, meta0 = _synthetic_base(monkeypatch)
+    with pytest.raises(AssertionError, match="COMMIT_MODE"):
+        sw.build(base, meta0, "2" * 64, commit_mode="smoke")
+
+
+def test_main_smoke_writes_diff_note(tmp_path, monkeypatch):
+    base, meta0 = _smoke_base(monkeypatch)
+    (tmp_path / "b.ipynb").write_text(json.dumps(base))
+    (tmp_path / "m.json").write_text(json.dumps(meta0))
+    monkeypatch.setattr(sys, "argv", ["x", "--base", str(tmp_path / "b.ipynb"), "--base-meta", str(tmp_path / "m.json"),
+                                      "--ranker-source", "local-ds", "--ranker-sha256", "3" * 64, "--commit-mode", "smoke",
+                                      "--out", str(tmp_path / "o")])
+    sw.main()
+    diff = (tmp_path / "o/diff.md").read_text()
+    assert "外側で変わったセル: [0, 4]" in diff and "'fast' → 'smoke'" in diff
