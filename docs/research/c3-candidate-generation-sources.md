@@ -9,7 +9,7 @@ Issue #367（親 #3）。計画 `plan_2026-12-02_night.md` 項目 2（F2、日�
 2026-12-03 00:05 JST に `git grep -l -i` を origin/main と開いている PR の全ブランチの `docs/` にかけた（MINE は語の一部〈determine など〉に当たるので、無いことは `-w` で確かめた）。
 
 - BioTransformer、MINE、ModiFinder、V66AG、`ANALOG_MODE`、SMIRKS、RetroRules、"reaction rule": どこにも無い（未読）
-- MS2Query: 既読（`neighbour-reference-features.md`、`ranker-input-features.md`、`neighbour-density-transfer.md`、`cross-instrument-matching.md`、`isomer-evidence-features.md`、`docs/experiments/experiments.csv`）。今回は開いていない。近傍の検索の段で既読の記録を引く
+- MS2Query: 既読（`neighbour-reference-features.md`、`ranker-input-features.md`、`neighbour-density-transfer.md`、`cross-instrument-matching.md`、`isomer-evidence-features.md`、`docs/experiments/experiments.csv`。ここまで main）と、開いている PR #357 のブランチ `research/356-stage3-relative-features` の `stage3-candidate-relative-features.md`。今回は開いていない。近傍の検索の段で既読の記録を引く
 - GEMS / DiffMS: 既読（`gems-isomer-search.md`、#131）。今回は開いていない
 - analog-edit（11 月の自前の編集の生成器の却下）: `headroom.md` などにある。スキルの記録では到達 約 50%、1 位 約 3%（漏れの無い fold 0 の z）で却下
 
@@ -39,7 +39,7 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/` にある TC �
   - 公開版は `ANALOG_MODE = 'dump'`（セル 30 の 17 行目）で、提出の並びは変えない（日報 Q3 の記録どおり）
 - 効く段: 近傍の検索（D）と編集（B）。特に「前駆体の差を編集の質量に限ってから modified cosine」は、TC の ±200 Da の全体の照合と違う探し方
 - ライセンス・再現性: Kaggle で公開されたコードは規則 3.6.b で OSI ライセンスとみなされ、ライセンス表示の無い公開 dataset の中のコードも同じ扱い（host の答え 761272、`rules-and-deps.md` の読み）。V66AG のページのライセンス表示は未確認。**`analog_ranker3.txt` は使えない**: 学習に使ったライブラリの分子が TC の照会の正解を含みうる（漏れ）うえ、FPNet A+B は train 全部を見ている。使うなら生成の規則（`analog_gen.py` の編集の表）を参考に自前で書き、並べ方は自前の fold-safe な点（`z_m` の fz）にする
-- 計算量: 作者の時間の記録はセル 30 に無い（`ANALOG_MAX_HOURS = 6.5` の上限だけ）。近傍の検索は照会あたり Δ の数（`all_deltas()`、編集 46 種類の 1〜2 段の組み合わせで最大 46 + 46·47/2 = 1,173 通り、丸めで重なる分を除く前）× 窓の中のスペクトル数の modified cosine。生成は近傍 8 件 × 一致する経路の数
+- 計算量: 作者の時間の記録はセル 30 に無い（`ANALOG_MAX_HOURS = 6.5` の上限だけ）。近傍の検索は照会あたり Δ の数（`all_deltas()`、編集 46 種類の 1〜2 段の組み合わせで最大 46 + 46·47/2 = 1,127 通り、丸めで重なる分を除く前）× 窓の中のスペクトル数の modified cosine。生成は近傍 8 件 × 一致する経路の数
 
 ### 2.2 mathleteutd の「linked-neighbour analogues」（公開ノートのコード）【開いて読んだ】
 
@@ -48,6 +48,7 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/` にある TC �
 - 著者の数字（未確認）: 「ラベルつきの天然物 234 分子で、結ばれた隣の答えの 1 段の編集が正解に届いたのは 11%、合成のスクリーニング分子では 0%」
 - 効く段: 親の選び方（C）の別の道。親を「ライブラリの近傍」ではなく「確信度の高い**テストの**隣の分子の答え」から取る。c3 の照会では親が隠れたテストの分子なので、TC の照会 fold CV では「同じ fold の別の照会」で模すことになる（下の §4.4）
 - ライセンス・再現性: 2.1 と同じ（3.6.b）。学習した部品は無い（規則だけ）ので漏れは無い。ただし親の答えの確信度（ライブラリ一致 ≥ 0.825）の判定に使うライブラリから、その照会の正解の参照を隠す必要がある
+- 計算量: 編集は 1 段・16 種類だけで、親 1 つにつき RDKit の反応 16 回（軽い）。重いのは分子どうしの結びつけ（modified cosine の総当たり）で、照会数の 2 乗に比例する。テストの約 400 分子なら約 8 万組、TC の c3 照会 3,527 件どうしなら 6,218,101 組（3,527·3,526/2。時間は未測定。同じ fold の中に限ればもっと少ない）
 
 ### 2.3 ModiFinder（修飾の位置の推定）【開いて読んだ】
 
