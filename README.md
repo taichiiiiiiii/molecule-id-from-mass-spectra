@@ -57,7 +57,12 @@
   段 1 の k0（`taichiiiii/casmi26-v4b-s1full-k0` v1）を関門 `gate_317_k0.sh` が 11-30 04:57 JST に push した
   （[issuecomment-7261696642](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7261696642)）。
   k0 は 11-30 09:18 JST に **COMPLETE**（実時間 約 3.5 h、[issuecomment-7265148628](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7265148628)）。
-  k1・k2 は 12/05 の GPU 枠の refresh の後（[issuecomment-7257311669](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7257311669)）。
+  k1（`taichiiiii/casmi26-v4b-s1full-k1` v1、シャード 2・3）は 12-02 05:00 JST に **COMPLETE**（点検 ok、段 1 の wall 10,735.9 s、
+  [issuecomment-7323851605](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7323851605)）。
+  版 1 の段 3 と #352 の判定は k0・k1 の 4 シャードだけで行い、k2 は版 1 には作らない（結果を見る前の変更、
+  [issuecomment-7339911859](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7339911859)）。
+  段 3（v4b LightGBM）のローカルの実測（fold 0、4 シャード 1,140,652 行・160 列、スレッド 4、点は計算していない）: **117.22 s**、peak footprint **3.66 GB**
+  （[issuecomment-7339795528](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7339795528)）。
   版 1a の提出ノートは PR #318（draft）で launch-ready（ランカーの sha256 は PENDING のまま。[issuecomment-7262241126](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7262241126)）。
   段 1 を Kaggle CPU で回す実行時パッチ（PR #354）は、速さが見込み 10.04 h で上限 9.6 h を超えた。T4 との一致も、許容の外の値が 1% を超えた列が 8 つあって外れた。
   そのため版 2 の段 1 は GPU のまま（[issuecomment-7264757682](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7264757682)）
@@ -80,7 +85,10 @@
   （[issuecomment-7264025444](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7264025444)）
 - **自前スコアラーを版 1 の段 3 の族 `ownsc` に（#352）**: 事前登録と、照会 fold を全部外したスコアラー 1 本の学習の準備（draft PR #353）。
   #314 の fold のモデルは照会 fold の構造の約 8 割を学習に持つので使えない
-  （[#314 issuecomment-7262610743](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7262610743)）
+  （[#314 issuecomment-7262610743](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/314#issuecomment-7262610743)）。
+  照会 fold CV（4 シャード、対照 160 列 vs 変種 163 列、ローカル 1,171.92 s）の判定は **不採**: 差と 95% 区間は c1 −0.0000 [−0.0022, +0.0023]・
+  c2 −0.0015 [−0.0035, +0.0005]・c3 +0.0007 [−0.0007, +0.0020] で、下限 > 0 の組が無い。L13 の AUC 0.4362（止める線 0.60 の内側）。
+  rr が変わった照会は 3.7%。版 1 は 160 列のまま、PR #353 は draft のままマージしない（結果: [#352 issuecomment-7350954527](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/352#issuecomment-7350954527)）
 - **版 2（#315）**: 版 1 を対照にした工夫入りの自前 FPNet（NP をバッチの半分に、ほか）。事前登録 `docs/research/fpnet-v2-prereg.md` が
   PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。
   fp16 の速さの測定は **1.3986 it/s**（T_lo 7.964 h・T_hi 8.596 h）。学習 `taichiiiii/casmi26-fpnet06-v2-fp16` は 11-30 00:30:37 JST に push した
