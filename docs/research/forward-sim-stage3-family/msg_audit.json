@@ -1,0 +1,92 @@
+{
+ "n_msg_ik14_train_val": 25931,
+ "n_msg_ik14_all": 28929,
+ "n_queries": 10469,
+ "note": "候補の鍵: pool は pool_meta.key（正規化キー）、生成は key_gen。MSG 側は ik14 ∪ split で広げた key",
+ "queries": {
+  "fold=np": {
+   "n": 835,
+   "share_in_msg_train_val": 0.8862,
+   "share_in_msg_all": 0.9341,
+   "n_struct": 167,
+   "n_struct_in_tv": 148
+  },
+  "fold=nplib": {
+   "n": 6367,
+   "share_in_msg_train_val": 0.4183,
+   "share_in_msg_all": 0.4638,
+   "n_struct": 1999,
+   "n_struct_in_tv": 713
+  },
+  "fold=plusk": {
+   "n": 1273,
+   "share_in_msg_train_val": 0.3504,
+   "share_in_msg_all": 0.4053,
+   "n_struct": 404,
+   "n_struct_in_tv": 106
+  },
+  "fold=syn": {
+   "n": 1994,
+   "share_in_msg_train_val": 0.0,
+   "share_in_msg_all": 0.0,
+   "n_struct": 997,
+   "n_struct_in_tv": 0
+  },
+  "regime=c1": {
+   "n": 2251,
+   "share_in_msg_train_val": 0.5704,
+   "share_in_msg_all": 0.6335,
+   "n_struct": 1127,
+   "n_struct_in_tv": 643
+  },
+  "regime=c2": {
+   "n": 4691,
+   "share_in_msg_train_val": 0.3428,
+   "share_in_msg_all": 0.378,
+   "n_struct": 3567,
+   "n_struct_in_tv": 967
+  },
+  "regime=c3": {
+   "n": 3527,
+   "share_in_msg_train_val": 0.2713,
+   "share_in_msg_all": 0.2977,
+   "n_struct": 3527,
+   "n_struct_in_tv": 957
+  },
+  "all": {
+   "n": 10469,
+   "share_in_msg_train_val": 0.3677,
+   "share_in_msg_all": 0.4059
+  }
+ },
+ "top25_candidates": {
+  "c1": {
+   "n": 51760,
+   "in_tv": 3827,
+   "in_all": 4080,
+   "gen": 20924,
+   "gen_in_tv": 0,
+   "share_in_tv": 0.0739,
+   "share_in_all": 0.0788
+  },
+  "c2": {
+   "n": 103706,
+   "in_tv": 6230,
+   "in_all": 6692,
+   "gen": 22119,
+   "gen_in_tv": 0,
+   "share_in_tv": 0.0601,
+   "share_in_all": 0.0645
+  },
+  "c3": {
+   "n": 78425,
+   "in_tv": 3455,
+   "in_all": 3696,
+   "gen": 17626,
+   "gen_in_tv": 183,
+   "share_in_tv": 0.0441,
+   "share_in_all": 0.0471
+  }
+ },
+ "seconds": 2.7
+}

@@ -1,0 +1,12 @@
+{
+ "gl_h1n1": {
+  "jobs": 456248,
+  "unique_key_category": 214207,
+  "ratio": 0.4695
+ },
+ "ice": {
+  "jobs": 489916,
+  "unique_key_category": 231676,
+  "ratio": 0.4729
+ }
+}
