@@ -369,3 +369,132 @@ def test_main_smoke_writes_diff_note(tmp_path, monkeypatch):
     sw.main()
     diff = (tmp_path / "o/diff.md").read_text()
     assert "外側で変わったセル: [0, 4]" in diff and "'fast' → 'smoke'" in diff
+
+
+# ---- 400 分子の commit run の版（--commit-mode visible400、#317 12/03 朝 項目 1、事前登録 issuecomment-7358013545）
+KDIR400 = ROOT / "kernels" / "casmi26-ttp-ownfp-lgbm-v400"
+V1_FROZEN_SHA = "73309f8a87abe9e0e9b7e08353760d90d30a1a826ad665ff9cad944853e0fd10"   # v1（smoke で push した版）の凍結
+V400_FROZEN_SHA = "ba1ce76d3237e9db8f93a295434222867277a61209f2b259e938466b951be7bd"
+# 事前登録した「変わってよい行」: (セル, 行〈1 始まり〉, 前, 後)
+INNER_ALLOWED = [
+    (30, 6, "SMOKE_N = 12", "SMOKE_N = 12 if IS_RERUN else 400"),
+    (30, 16, "    ICE_BUDGET = 300", "    ICE_BUDGET = 5400"),
+    (41, 150, "N1_BUDGET = 1200.0 if IS_RERUN else 600.0", "N1_BUDGET = 1200.0 if IS_RERUN else 1200.0"),
+]
+
+
+def _src(c):
+    return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+
+
+def _load(kdir):
+    return json.loads((kdir / "notebook.ipynb").read_text())
+
+
+def _cellwise_ndiff(cells_a, cells_b):
+    """セルごとの difflib.ndiff。変わった行を (セル, 行〈1 始まり〉, 前, 後) で返す（行数が変わる差は assert で落とす）。"""
+    import difflib
+    assert len(cells_a) == len(cells_b)
+    out = []
+    for i, (x, y) in enumerate(zip(cells_a, cells_b)):
+        assert x["cell_type"] == y["cell_type"] and x.get("metadata") == y.get("metadata"), i
+        a, b = _src(x).split("\n"), _src(y).split("\n")
+        d = list(difflib.ndiff(a, b))
+        minus = [ln[2:] for ln in d if ln.startswith("- ")]
+        plus = [ln[2:] for ln in d if ln.startswith("+ ")]
+        if not minus and not plus:
+            continue
+        assert len(a) == len(b), ("line count changed", i)
+        pos = [k for k in range(len(a)) if a[k] != b[k]]
+        assert [a[k] for k in pos] == minus and [b[k] for k in pos] == plus, ("ndiff vs positional", i)
+        out += [(i, k + 1, a[k], b[k]) for k in pos]
+    return out
+
+
+def test_v400_outer_cells_differ_only_in_frozen_lines():
+    v1, v4 = _load(KDIR), _load(KDIR400)
+    assert v1["metadata"] == v4["metadata"] and v1["nbformat"] == v4["nbformat"]
+    ch = _cellwise_ndiff(v1["cells"], v4["cells"])
+    assert [(c, ln) for c, ln, _, _ in ch] == [(4, 29), (4, 30)]
+    assert ch[0][2] == f"FROZEN_SHA256 = '{V1_FROZEN_SHA}'" and ch[0][3] == f"FROZEN_SHA256 = '{V400_FROZEN_SHA}'"
+    assert ch[1][2].startswith("FROZEN_B64 = '") and ch[1][3].startswith("FROZEN_B64 = '")
+    # 外側セル 0 は v1 と同じ smoke（COMMIT_MODE の行）
+    assert _src(v4["cells"][0]).count(sw.COMMIT_MODES["visible400"]) == 1 == _src(v4["cells"][0]).count("COMMIT_MODE =")
+    assert sw.COMMIT_MODES["visible400"] == sw.COMMIT_MODES["smoke"]
+    assert json.loads((KDIR400 / "kernel-metadata.json").read_text()) == json.loads((KDIR / "kernel-metadata.json").read_text())
+
+
+def test_v400_inner_cells_differ_only_in_preregistered_lines():
+    i1, i4 = sw.frozen_inner(_load(KDIR)), sw.frozen_inner(_load(KDIR400))
+    assert hashlib.sha256(sw.encode_inner(i1)).hexdigest() == V1_FROZEN_SHA
+    assert hashlib.sha256(sw.encode_inner(i4)).hexdigest() == V400_FROZEN_SHA
+    assert i1["metadata"] == i4["metadata"]
+    assert _cellwise_ndiff(i1["cells"], i4["cells"]) == INNER_ALLOWED
+    # 版 1 の自前の 2 部品（セル 37: A′-fp16・ランカー 160 列 4 本）は v1 と同じバイト
+    assert _src(i1["cells"][sw.CELL]) == _src(i4["cells"][sw.CELL])
+    for i, c in enumerate(i4["cells"]):
+        if c["cell_type"] == "code" and not _src(c).lstrip().startswith(("!", "%")):
+            compile(_src(c), f"<frozen {i}>", "exec")
+
+
+def test_v400_rerun_values_are_unchanged():
+    """採点の再実行（IS_RERUN 真）で使われる値は 3 行とも v1 と同じ。commit（偽）だけが変わる。"""
+    import ast
+    i4 = sw.frozen_inner(_load(KDIR400))
+    for is_rerun, smoke_n, n1 in ((True, 12, 1200.0), (False, 400, 1200.0)):
+        ns = {"IS_RERUN": is_rerun}
+        exec("SMOKE_N = 12 if IS_RERUN else 400\nN1_BUDGET = 1200.0 if IS_RERUN else 1200.0\n", ns)
+        assert ns["SMOKE_N"] == smoke_n and ns["N1_BUDGET"] == n1
+    # v1 の再実行の値も同じ（SMOKE_N 12・N1 1200）
+    ns = {"IS_RERUN": True}
+    exec("SMOKE_N = 12\nN1_BUDGET = 1200.0 if IS_RERUN else 600.0\n", ns)
+    assert ns["SMOKE_N"] == 12 and ns["N1_BUDGET"] == 1200.0
+    # ICE_BUDGET = 5400 の行は `if not IS_RERUN:` の中にだけある（再実行は通らない）。再実行の値はセル 26 の 5400
+    tree = ast.parse(_src(i4["cells"][30]))
+    ifs = [n for n in tree.body if isinstance(n, ast.If)]
+    assert len(ifs) == 1 and ast.unparse(ifs[0].test) == "not IS_RERUN"
+    inside = [ast.unparse(n) for n in ifs[0].body if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "ICE_BUDGET"]
+    assert inside == ["ICE_BUDGET = 5400"]
+    assert not [n for n in tree.body if isinstance(n, ast.Assign) and "ICE_BUDGET" in ast.unparse(n.targets[0])]
+    assert "TOPN, ICE_LAM, ICE_BUDGET, ICE_PC = 60, 1.0, 5400, True" in _src(i4["cells"][26])
+
+
+def test_generator_edits_reproduce_v400_bytes_from_v1():
+    """生成器の置き換え（apply_inner_commit_edits）を v1 の凍結に当てると、commit 済みの v400 のノートとバイト一致。"""
+    v1 = _load(KDIR)
+    inner = sw.apply_inner_commit_edits(sw.frozen_inner(v1), "visible400")
+    raw = sw.encode_inner(inner)
+    assert hashlib.sha256(raw).hexdigest() == V400_FROZEN_SHA
+    c4 = _src(v1["cells"][4])
+    m = re.search(r"FROZEN_B64\s*=\s*'([A-Za-z0-9+/=]+)'", c4)
+    c4n = c4.replace(m.group(1), base64.b64encode(raw).decode()).replace(V1_FROZEN_SHA, V400_FROZEN_SHA)
+    nb = json.loads(json.dumps(v1))
+    nb["cells"][4]["source"] = c4n
+    assert json.dumps(nb, ensure_ascii=False, indent=1) + "\n" == (KDIR400 / "notebook.ipynb").read_text()
+    assert sw.source_bytes(nb) < 1_000_000
+
+
+def test_inner_commit_edits_noop_and_strict():
+    v1 = _load(KDIR)
+    i1 = sw.frozen_inner(v1)
+    for mode in ("fast", "smoke"):
+        assert sw.encode_inner(sw.apply_inner_commit_edits(json.loads(json.dumps(i1)), mode)) == sw.encode_inner(i1)
+    i2 = sw.apply_inner_commit_edits(json.loads(json.dumps(i1)), "visible400")
+    with pytest.raises(AssertionError, match="inner commit edit"):   # 2 回目は当たり 0 → 止まる
+        sw.apply_inner_commit_edits(i2, "visible400")
+    i3 = json.loads(json.dumps(i1))
+    i3["cells"][30]["source"].append("SMOKE_N = 12\n")                # 当たり 2 → 止まる
+    with pytest.raises(AssertionError, match="inner commit edit"):
+        sw.apply_inner_commit_edits(i3, "visible400")
+
+
+def test_v400_send_size_and_compile():
+    nb = _load(KDIR400)
+    assert sw.source_bytes(nb) < 1_000_000
+    for i, c in enumerate(nb["cells"]):
+        if c["cell_type"] == "code" and not _src(c).lstrip().startswith(("!", "%")):
+            compile(_src(c), f"<cell{i}>", "exec")
+    diff = (KDIR400 / "diff.md").read_text()
+    assert "外側で変わったセル: [0, 4]" in diff and V400_FROZEN_SHA in diff and "'fast' → 'smoke'" in diff
+    for c, _, a, b in INNER_ALLOWED:
+        assert f"  - セル {c}: `{a}` → `{b}`" in diff

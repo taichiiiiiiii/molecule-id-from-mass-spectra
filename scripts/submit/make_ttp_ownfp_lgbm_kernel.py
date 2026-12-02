@@ -28,6 +28,10 @@ commit run の範囲は --commit-mode で選ぶ（#317 12/02 夜 項目 1）:
   smoke         外側セル 0 の COMMIT_MODE を作者のもう 1 つの値 'smoke' にする（1 行だけ。commit run が見える test の先頭
                 SMOKE_N = 12 分子で凍結パイプラインの全段を回し assert する）。採点の再実行は IS_RERUN で常に全段・全分子が動き、
                 COMMIT_MODE は RUN_PIPELINE（外側セル 1）を通して commit run の範囲だけを変えるので、提出の中身は変わらない
+  visible400    外側セル 0 は smoke と同じ。加えて凍結の内側の 3 行（セル 30 の SMOKE_N と ICE_BUDGET、セル 41 の N1_BUDGET の
+                commit の値）を替え、commit run が見える test の全 400 分子で凍結パイプラインを回し、IS_RERUN で値が変わる予算を
+                採点の再実行の値にそろえる（#317 12/03 朝 項目 1、B5 の 400 分子の実測。事前登録 issuecomment-7358013545）。
+                採点の再実行で使われる値は 3 行とも変わらない（INNER_COMMIT_EDITS の注を参照）
 local-ds のランカーは scripts/train/v1_ranker_full.py で学習する（照会 fold CV の対照〈ranker_query_fold_cv の load_rows・fit_bag、
 v4b の 5 族・160 列・rounds 500・seeds 0〜3、num_threads 4〉と同じ道で、fold を分けず has_truth の群の全行。#317）。
 sha256 が 'PENDING' で始まるとき（--ranker-sha256 を渡さない・1b の --fpnet-sha256 を渡さない）は、カーネルはファイルを読む前に
@@ -73,8 +77,34 @@ DEFAULT_RANKER_SOURCE = "kaggle-s3"
 INPUT_ROOT = {"kernel": "/kaggle/input/notebooks", "dataset": "/kaggle/input/datasets"}
 CELL = 37
 # commit run の範囲（--commit-mode）。外側セル 0 のこの 1 行だけを替える（列の位置は保つ）
-COMMIT_MODES = {"fast": "COMMIT_MODE = 'fast'         #", "smoke": "COMMIT_MODE = 'smoke'        #"}
+COMMIT_MODES = {"fast": "COMMIT_MODE = 'fast'         #", "smoke": "COMMIT_MODE = 'smoke'        #",
+                "visible400": "COMMIT_MODE = 'smoke'        #"}
 DEFAULT_COMMIT_MODE = "fast"
+# visible400（#317 12/03 朝 項目 1、事前登録 issuecomment-7358013545）: 外側は smoke と同じで、凍結の内側の 3 行だけを替える。
+# commit run が見える test の全 400 分子で凍結パイプラインを回し、IS_RERUN で値が変わる予算（ICE・N1）を採点の再実行の値に
+# そろえる。各行は内側のそのセルの source のリストの 1 要素とちょうど 1 回一致すること（assert）。採点の再実行の値は変えない:
+#   30:6   SMOKE_N: 再実行は 12 のまま（receipt の smoke_n も同じ）、commit だけ 400（= 見える test の全分子）
+#   30:16  `if not IS_RERUN:` の中の ICE_BUDGET 300 → 5400（再実行は 26:13 の 5400 のまま、この行は通らない）
+#   41:150 N1_BUDGET の commit の値 600 → 1200（再実行は 1200 のまま）
+INNER_COMMIT_EDITS = {
+    "visible400": [
+        (30, "SMOKE_N = 12\n", "SMOKE_N = 12 if IS_RERUN else 400\n"),
+        (30, "    ICE_BUDGET = 300\n", "    ICE_BUDGET = 5400\n"),
+        (41, "N1_BUDGET = 1200.0 if IS_RERUN else 600.0\n", "N1_BUDGET = 1200.0 if IS_RERUN else 1200.0\n"),
+    ],
+}
+
+
+def apply_inner_commit_edits(inner, commit_mode):
+    """凍結の内側ノートに commit_mode の行の置き換えを当てる（fast・smoke は何もしない）。当たりの数を assert する。"""
+    for cell, old, new in INNER_COMMIT_EDITS.get(commit_mode, []):
+        src = inner["cells"][cell]["source"]
+        assert isinstance(src, list), ("inner cell source must be a list of lines", cell)
+        hits = [k for k, line in enumerate(src) if line == old]
+        assert len(hits) == 1 and "".join(src).count(old) == 1, ("inner commit edit", commit_mode, cell, old, len(hits))
+        src[hits[0]] = new
+        compile("".join(src), f"<frozen cell {cell}>", "exec")
+    return inner
 
 OLD_BANK = """_FULL = glob.glob('/kaggle/input/**/casmi26-fpnet-full1/**/fpnet_full1.pt', recursive=True)   # v4m
 bank = fpnet.ModelBank([_FULL[0] if _FULL else os.path.join(V4MOD, 'fpnet_0.pt')], device=dev)
@@ -143,6 +173,7 @@ def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIAN
     new_src = src.replace(OLD_BANK, new_bank(fpnet_sha, variant)).replace(OLD_RK, new_rk(ranker_sha, ranker_source))
     compile(new_src, "<frozen cell 37>", "exec")
     inner["cells"][CELL]["source"] = new_src
+    apply_inner_commit_edits(inner, commit_mode)
     new_raw = encode_inner(inner)
     new_sha = hashlib.sha256(new_raw).hexdigest()
     assert c4.count(BASE_FROZEN_SHA) == 1 and c4.count(m.group(2)) == 1
@@ -174,6 +205,15 @@ def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIAN
     return nb, meta, dict(new_frozen_sha256=new_sha, diff=diff)
 
 
+def frozen_inner(nb):
+    """外側セル 4 の FROZEN_B64 を復号した凍結の内側ノート（FROZEN_SHA256 と一致することを assert）。"""
+    c4 = "".join(nb["cells"][4]["source"]) if isinstance(nb["cells"][4]["source"], list) else nb["cells"][4]["source"]
+    m = re.search(r"FROZEN_B64\s*=\s*(['\"])([A-Za-z0-9+/=]+)\1", c4)
+    raw = base64.b64decode(m.group(2))
+    assert c4.count(hashlib.sha256(raw).hexdigest()) == 1, "FROZEN_SHA256 does not match FROZEN_B64"
+    return json.loads(raw)
+
+
 def source_bytes(nb):
     nb2 = json.loads(json.dumps(nb))
     for c in nb2["cells"]:
@@ -194,7 +234,8 @@ def main():
     ap.add_argument("--ranker-source", default=DEFAULT_RANKER_SOURCE, choices=sorted(RANKER_SOURCES),
                     help="ランカーの入力元: kaggle-s3 = 段 3 のカーネルの出力（既定）、local-ds = ローカルで学習した私的 dataset")
     ap.add_argument("--commit-mode", default=DEFAULT_COMMIT_MODE, choices=sorted(COMMIT_MODES),
-                    help="commit run の範囲: fast = 外側セル 0 のまま（既定）、smoke = 見える test の先頭 12 分子で全段")
+                    help="commit run の範囲: fast = 外側セル 0 のまま（既定）、smoke = 見える test の先頭 12 分子で全段、"
+                         "visible400 = 見える test の全 400 分子で全段（予算は採点の再実行の値）")
     ap.add_argument("--out", type=Path, default=KDIR)
     ap.add_argument("--allow-pending", action="store_true",
                     help="sha256 が PENDING のまま作る（launch-ready の下書き。そのノートは push しない）")
@@ -212,6 +253,10 @@ def main():
         if c["cell_type"] == "code":
             s = "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
             compile(s, f"<cell{i}>", "exec") if not s.lstrip().startswith(("!", "%")) else None
+    for i, c in enumerate(frozen_inner(nb)["cells"]):
+        if c["cell_type"] == "code":
+            s = "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+            compile(s, f"<frozen cell {i}>", "exec") if not s.lstrip().startswith(("!", "%")) else None
     changed = [i for i, (x, y) in enumerate(zip(base_nb["cells"], nb["cells"]))
                if "".join(x["source"]) != ("".join(y["source"]) if isinstance(y["source"], list) else y["source"])]
     nbytes = source_bytes(nb)
@@ -222,9 +267,13 @@ def main():
     (a.out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     (a.out / "diff.md").write_text(
         f"# baseline → ownfp-lgbm の差分\n\n- 外側で変わったセル: {changed}（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ"
-        + ("" if a.commit_mode == DEFAULT_COMMIT_MODE else f"。セル 0 は COMMIT_MODE の 1 行だけ: 'fast' → '{a.commit_mode}'")
+        + ("" if a.commit_mode == DEFAULT_COMMIT_MODE else
+           f"。セル 0 は COMMIT_MODE の 1 行だけ: 'fast' → '{COMMIT_MODES[a.commit_mode].split(chr(39))[1]}'")
         + "）\n"
-        f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
+        + ("" if a.commit_mode not in INNER_COMMIT_EDITS else
+           f"- commit run の範囲 {a.commit_mode}: 凍結の内側で変わる行（採点の再実行の値は同じ）:\n"
+           + "".join(f"  - セル {c}: `{o.rstrip()}` → `{n.rstrip()}`\n" for c, o, n in INNER_COMMIT_EDITS[a.commit_mode]))
+        + f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
         f"- 版 {a.variant}: 差し替えるのはエンジンのバンク（自前 `{fp['kernel']}/{fp['subdir']}{fp['file']}`）と"
         f"ランカー（自前 `{rs['ref']}/{rs['subdir']}{rs['file']}`）だけ。model views fe_A/B/D は作者のまま\n"
         + (f"- ランカーの入力元: {a.ranker_source}（{rs['kind']} `{rs['ref']}`）\n" if a.ranker_source != DEFAULT_RANKER_SOURCE else "")
