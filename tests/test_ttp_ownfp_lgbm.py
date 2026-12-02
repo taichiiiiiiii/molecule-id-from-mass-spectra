@@ -177,3 +177,133 @@ def test_rebuild_with_real_ranker_sha_changes_two_inner_lines():
     assert len(diff) == 2
     assert diff[0][1] == f"    if '{real}'.startswith('PENDING'):"
     assert diff[1][1] == f"    assert s == '{real}', ('OWN_RANKER sha256 mismatch', p, s)"
+
+
+# ---- ランカーの入力元（--ranker-source、#317 12/02 夕 項目 5）
+LOCAL_DS = "taichiiiii/casmi26-v1-ranker-local"
+# e313ae7 の生成器の出力（既定の道が変わっていないことの固定）
+E313_RK_PENDING = "b6d5cf00d28939be46542adfb2c84a2c4e0898a2917bfb744e2ae3750085d424"
+E313_RK_ONES = "6ed656ce0434bc5e278d36a200b9f1088e9f2db10a04ab3a7a8bd3b9a8aa56d6"
+E313_BANK = "cc04d16f55789325e34667d7a4841988e3b53d2c32ae05640d84a2bbce89065f"
+
+
+def _h(s):
+    return hashlib.sha256(s.encode()).hexdigest()
+
+
+def test_default_ranker_source_is_byte_identical_to_e313():
+    assert sw.DEFAULT_RANKER_SOURCE == "kaggle-s3"
+    assert _h(sw.new_rk("PENDING")) == E313_RK_PENDING
+    assert _h(sw.new_rk("1" * 64)) == E313_RK_ONES
+    assert _h(sw.new_rk("1" * 64, "kaggle-s3")) == E313_RK_ONES
+    assert _h(sw.new_bank()) == E313_BANK
+
+
+def test_ranker_sources_table():
+    assert sw.RANKER_SOURCES["kaggle-s3"] == dict(kind="kernel", ref=sw.RK_KERNEL, subdir="", file="ranker_v4b.pkl")
+    assert sw.RANKER_SOURCES["local-ds"] == dict(kind="dataset", ref=LOCAL_DS, subdir="", file="ranker_v4b.pkl")
+
+
+def test_local_ds_explicit_path_and_sha(tmp_path):
+    rs = _put(tmp_path / f"datasets/{LOCAL_DS}/ranker_v4b.pkl", b"local-ranker")
+    # 段 3 のカーネルの出力が同時に在っても読まない
+    _put(tmp_path / "notebooks/taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl", b"s3full-ranker")
+    src = sw.new_rk(rs, "local-ds")
+    assert f"p = '/kaggle/input/datasets/{LOCAL_DS}/ranker_v4b.pkl'" in src
+    assert "casmi26-v4b-s3full" not in src and "/kaggle/input/notebooks" not in src
+    g = _exec_own(src, tmp_path, "ranker")
+    assert g() == str(tmp_path / f"datasets/{LOCAL_DS}/ranker_v4b.pkl")
+
+
+def test_local_ds_glob_fallback_and_stops(tmp_path):
+    rs = _put(tmp_path / "x/casmi26-v1-ranker-local/v1/ranker_v4b.pkl", b"r")
+    g = _exec_own(sw.new_rk(rs, "local-ds"), tmp_path, "ranker")
+    assert g() == str(tmp_path / "x/casmi26-v1-ranker-local/v1/ranker_v4b.pkl")
+    _put(tmp_path / "y/casmi26-v1-ranker-local/ranker_v4b.pkl", b"r")
+    with pytest.raises(AssertionError, match="OWN_RANKER glob"):
+        g()
+
+
+def test_local_ds_only_s3full_present_stops(tmp_path):
+    rs = _put(tmp_path / "notebooks/taichiiiii/casmi26-v4b-s3full/ranker_v4b.pkl", b"r")
+    g = _exec_own(sw.new_rk(rs, "local-ds"), tmp_path, "ranker")
+    with pytest.raises(AssertionError, match="OWN_RANKER glob"):
+        g()
+
+
+def test_local_ds_sha_mismatch_and_pending_stop(tmp_path):
+    _put(tmp_path / f"datasets/{LOCAL_DS}/ranker_v4b.pkl", b"other")
+    with pytest.raises(AssertionError, match="sha256 mismatch"):
+        _exec_own(sw.new_rk("0" * 64, "local-ds"), tmp_path, "ranker")()
+    with pytest.raises(RuntimeError, match="PENDING"):
+        _exec_own(sw.new_rk("PENDING", "local-ds"), tmp_path, "ranker")()
+
+
+def _synthetic_base(monkeypatch):
+    inner = {"cells": [{"cell_type": "code", "source": f"x{i} = {i}\n", "metadata": {}, "outputs": []} for i in range(38)],
+             "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    inner["cells"][37]["source"] = ("import os, glob, pickle\n" + sw.OLD_BANK + "L = 1\n" + sw.OLD_RK + "RK_FEATS = 1\n")
+    raw = sw.encode_inner(inner)
+    sha = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setattr(sw, "BASE_FROZEN_SHA", sha)
+    c4 = f"FROZEN_B64 = '{base64.b64encode(raw).decode()}'\nFROZEN_SHA256 = '{sha}'\n"
+    base = {"cells": [{"cell_type": "code", "source": [f"y{i} = 0\n"], "metadata": {}, "outputs": []} for i in range(6)],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    base["cells"][4]["source"] = [c4]
+    meta = {"id": "a/b", "id_no": 1, "dataset_sources": ["sanpier/casmi-spectrum-model-v1"],
+            "kernel_sources": ["popwenman/casmi26-scorer-train-v80"]}
+    return base, meta
+
+
+def test_build_local_ds_metadata_and_cells(monkeypatch):
+    base, meta0 = _synthetic_base(monkeypatch)
+    nb, meta, _ = sw.build(base, meta0, "2" * 64, ranker_source="local-ds")
+    assert [i for i in range(6) if "".join(base["cells"][i]["source"]) != "".join(nb["cells"][i]["source"])] == [4]
+    src = _frozen_cell37(nb)
+    assert f"/kaggle/input/datasets/{LOCAL_DS}/ranker_v4b.pkl" in src and "casmi26-v4b-s3full" not in src
+    assert meta["dataset_sources"] == ["sanpier/casmi-spectrum-model-v1", LOCAL_DS]
+    assert meta["kernel_sources"] == ["popwenman/casmi26-scorer-train-v80", "taichiiiii/casmi26-fpnet06-aprime-fp16"]
+    assert meta0["dataset_sources"] == ["sanpier/casmi-spectrum-model-v1"]   # 元の metadata は書き換えない
+    nb2, meta2, _ = sw.build(base, meta0, "2" * 64)
+    assert "dataset_sources" in meta2 and meta2["dataset_sources"] == meta0["dataset_sources"]
+    assert meta2["kernel_sources"][-1] == "taichiiiii/casmi26-v4b-s3full"
+
+
+@pytest.mark.parametrize("source", ["kaggle-s3", "local-ds"])
+def test_main_end_to_end_on_synthetic_base(tmp_path, monkeypatch, source):
+    base, meta0 = _synthetic_base(monkeypatch)
+    (tmp_path / "b.ipynb").write_text(json.dumps(base))
+    (tmp_path / "m.json").write_text(json.dumps(meta0))
+    argv = ["x", "--base", str(tmp_path / "b.ipynb"), "--base-meta", str(tmp_path / "m.json"),
+            "--ranker-sha256", "3" * 64, "--out", str(tmp_path / "o")]
+    if source != "kaggle-s3":
+        argv += ["--ranker-source", source]
+    monkeypatch.setattr(sys, "argv", argv)
+    sw.main()
+    nb = json.loads((tmp_path / "o/notebook.ipynb").read_text())
+    assert sw.source_bytes(nb) < 1_000_000
+    diff = (tmp_path / "o/diff.md").read_text()
+    assert ("- ランカーの入力元: local-ds" in diff) == (source == "local-ds")
+    src = _frozen_cell37(nb)
+    compile(src, "<frozen37>", "exec")
+    assert src.count(f"assert s == '{'3' * 64}'") == 1
+
+
+def test_main_local_ds_refuses_pending(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["x", "--base", str(tmp_path / "b.ipynb"), "--base-meta", str(tmp_path / "m.json"),
+                                      "--ranker-source", "local-ds", "--out", str(tmp_path / "o")])
+    with pytest.raises(SystemExit):
+        sw.main()
+    assert not (tmp_path / "o").exists()
+
+
+def test_main_asserts_size_limit(tmp_path, monkeypatch):
+    base, meta0 = _synthetic_base(monkeypatch)
+    (tmp_path / "b.ipynb").write_text(json.dumps(base))
+    (tmp_path / "m.json").write_text(json.dumps(meta0))
+    monkeypatch.setattr(sw, "source_bytes", lambda nb: 1_000_000)
+    monkeypatch.setattr(sys, "argv", ["x", "--base", str(tmp_path / "b.ipynb"), "--base-meta", str(tmp_path / "m.json"),
+                                      "--ranker-source", "local-ds", "--ranker-sha256", "3" * 64, "--out", str(tmp_path / "o")])
+    with pytest.raises(AssertionError):
+        sw.main()
+    assert not (tmp_path / "o").exists()

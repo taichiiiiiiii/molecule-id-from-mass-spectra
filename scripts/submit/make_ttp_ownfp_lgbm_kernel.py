@@ -15,6 +15,13 @@
 差し替えるのはこのバンクとランカーの 2 つだけ。model views の fe_A / fe_B / fe_D（セル 37 18 行）は作者のまま。
 P5 tail（外側セル 17）は同じ FROZEN の 2–38 を実行し直すので、同じ差し替えが自動で入る（FROZEN_SHA256 を共有）。
 外側の変更: セル 4 の FROZEN_B64 と FROZEN_SHA256 の 2 か所だけ。metadata は id・title・kernel_sources の 3 か所。
+ランカーの入力元は --ranker-source で選ぶ（#317 12/02 夕 項目 5。オーナー 12/01「学習はローカル、Kaggle は提出のみ」）:
+  kaggle-s3（既定）  上の段 3 の CPU カーネルの出力（kernel_sources）。生成物は e313ae7 の版と byte 一致
+  local-ds           ローカルで学習したランカーを小さな私的 dataset taichiiiii/casmi26-v1-ranker-local から読む
+                     （まだ作っていない。予定の中身: ranker_v4b.pkl〈TC train_v4_ranker.py の出力、LightGBM 4 本・160 特徴〉、
+                     ranker_v4b.json〈同じ実行の sidecar〉、MANIFEST.json〈相対パス・大きさ・sha256〉）。dataset_sources に足し、
+                     s3full の kernel_sources は足さない。明示のパス /kaggle/input/datasets/<owner>/<slug>/ranker_v4b.pkl →
+                     無ければ slug 付きの glob がちょうど 1 本、sha256 照合（kaggle-s3 と同じ関数）
 sha256 が 'PENDING' で始まるとき（--ranker-sha256 を渡さない・1b の --fpnet-sha256 を渡さない）は、カーネルはファイルを読む前に
 Engine 1 の初期化で例外を出す（push しないこと）。main() は --allow-pending を付けない限り PENDING の出力を作らない。
 """
@@ -49,6 +56,13 @@ FP_FILE = INFER_FPNET[DEFAULT_VARIANT]["file"]
 RK_KERNEL = "taichiiiii/casmi26-v4b-s3full"
 RK_SUBDIR = ""
 RK_FILE = "ranker_v4b.pkl"
+# ランカーの入力元（--ranker-source）。kind=kernel は /kaggle/input/notebooks/<ref>/、kind=dataset は /kaggle/input/datasets/<ref>/
+RANKER_SOURCES = {
+    "kaggle-s3": dict(kind="kernel", ref=RK_KERNEL, subdir=RK_SUBDIR, file=RK_FILE),
+    "local-ds": dict(kind="dataset", ref="taichiiiii/casmi26-v1-ranker-local", subdir="", file=RK_FILE),
+}
+DEFAULT_RANKER_SOURCE = "kaggle-s3"
+INPUT_ROOT = {"kernel": "/kaggle/input/notebooks", "dataset": "/kaggle/input/datasets"}
 CELL = 37
 
 OLD_BANK = """_FULL = glob.glob('/kaggle/input/**/casmi26-fpnet-full1/**/fpnet_full1.pt', recursive=True)   # v4m
@@ -61,14 +75,15 @@ OLD_RK = "RK = pickle.load(open(os.path.join(V4MOD, MAN['ranker']['file']), 'rb'
 SHA_RE = re.compile(r"(PENDING[A-Za-z0-9_]*|[0-9a-f]{64})")
 
 
-def _own_file(var, kernel, name, sha, subdir=""):
+def _own_file(var, kernel, name, sha, subdir="", root=INPUT_ROOT["kernel"]):
     assert SHA_RE.fullmatch(sha), ("sha256 must be 64 lowercase hex or PENDING*", var, sha)
+    assert root in INPUT_ROOT.values(), root
     slug = kernel.split("/")[1]
     return (f"def _own_{var}():\n"
             f"    import hashlib as _h\n"
             f"    if '{sha}'.startswith('PENDING'):\n"
             f"        raise RuntimeError('OWN_{var.upper()} sha256 is PENDING: rebuild the notebook with the real sha256')\n"
-            f"    p = '/kaggle/input/notebooks/{kernel}/{subdir}{name}'\n"
+            f"    p = '{root}/{kernel}/{subdir}{name}'\n"
             f"    route = 'explicit'\n"
             f"    if not os.path.exists(p):\n"
             f"        hits = glob.glob('/kaggle/input/**/{slug}/**/{name}', recursive=True)\n"
@@ -90,8 +105,9 @@ def new_bank(fpnet_sha=None, variant=DEFAULT_VARIANT):
               "print('engine FP bank:', _OWNFP, flush=True)\n")
 
 
-def new_rk(ranker_sha):
-    return (_own_file("ranker", RK_KERNEL, RK_FILE, ranker_sha, RK_SUBDIR)
+def new_rk(ranker_sha, source=DEFAULT_RANKER_SOURCE):
+    rs = RANKER_SOURCES[source]
+    return (_own_file("ranker", rs["ref"], rs["file"], ranker_sha, rs["subdir"], INPUT_ROOT[rs["kind"]])
             + "RK = pickle.load(open(_own_ranker(), 'rb'))\n"
               "assert len(RK['features']) == 160 and len(RK['boosters']) == 4, (len(RK['features']), len(RK['boosters']))\n")
 
@@ -100,7 +116,8 @@ def encode_inner(inner):
     return json.dumps(inner, ensure_ascii=True, separators=(",", ":")).encode()
 
 
-def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIANT):
+def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIANT, ranker_source=DEFAULT_RANKER_SOURCE):
+    rs = RANKER_SOURCES[ranker_source]
     cells = base_nb["cells"]
     c4 = "".join(cells[4]["source"])
     m = re.search(r"FROZEN_B64\s*=\s*(['\"])([A-Za-z0-9+/=]+)\1", c4)
@@ -110,7 +127,7 @@ def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIAN
     assert encode_inner(inner) == raw, "re-encoding the inner notebook is not byte-identical"
     src = "".join(inner["cells"][CELL]["source"])
     assert src.count(OLD_BANK) == 1 and src.count(OLD_RK) == 1
-    new_src = src.replace(OLD_BANK, new_bank(fpnet_sha, variant)).replace(OLD_RK, new_rk(ranker_sha))
+    new_src = src.replace(OLD_BANK, new_bank(fpnet_sha, variant)).replace(OLD_RK, new_rk(ranker_sha, ranker_source))
     compile(new_src, "<frozen cell 37>", "exec")
     inner["cells"][CELL]["source"] = new_src
     new_raw = encode_inner(inner)
@@ -124,10 +141,15 @@ def build(base_nb, base_meta, ranker_sha, fpnet_sha=None, variant=DEFAULT_VARIAN
     meta["title"] = "casmi26 ttp ownfp lgbm"
     meta.pop("id_no", None)
     ks = list(meta.get("kernel_sources") or [])
-    for k in (INFER_FPNET[variant]["kernel"], RK_KERNEL):
+    for k in (INFER_FPNET[variant]["kernel"],) + ((rs["ref"],) if rs["kind"] == "kernel" else ()):
         if k not in ks:
             ks.append(k)
     meta["kernel_sources"] = ks
+    if rs["kind"] == "dataset":
+        ds = list(meta.get("dataset_sources") or [])
+        if rs["ref"] not in ds:
+            ds.append(rs["ref"])
+        meta["dataset_sources"] = ds
     meta["is_private"] = True
     diff = "".join(difflib.unified_diff(src.splitlines(True), new_src.splitlines(True),
                                         "frozen/cell37 (baseline)", "frozen/cell37 (ownfp-lgbm)"))
@@ -151,6 +173,8 @@ def main():
     ap.add_argument("--variant", default=DEFAULT_VARIANT, choices=sorted(INFER_FPNET),
                     help="推論の FPNet: 1a = A′（既定）、1b = full1′")
     ap.add_argument("--fpnet-sha256", default=None, help="既定は選んだ版のプレースホルダ")
+    ap.add_argument("--ranker-source", default=DEFAULT_RANKER_SOURCE, choices=sorted(RANKER_SOURCES),
+                    help="ランカーの入力元: kaggle-s3 = 段 3 のカーネルの出力（既定）、local-ds = ローカルで学習した私的 dataset")
     ap.add_argument("--out", type=Path, default=KDIR)
     ap.add_argument("--allow-pending", action="store_true",
                     help="sha256 が PENDING のまま作る（launch-ready の下書き。そのノートは push しない）")
@@ -159,7 +183,9 @@ def main():
     if not a.allow_pending and (a.ranker_sha256.startswith("PENDING") or fsha0.startswith("PENDING")):
         ap.error("sha256 が PENDING（--allow-pending を付けない限り作らない）")
     base_nb = json.loads(a.base.read_text())
-    nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256, a.fpnet_sha256, a.variant)
+    nb, meta, info = build(base_nb, json.loads(a.base_meta.read_text()), a.ranker_sha256, a.fpnet_sha256, a.variant,
+                           a.ranker_source)
+    rs = RANKER_SOURCES[a.ranker_source]
     fp = INFER_FPNET[a.variant]
     fsha = a.fpnet_sha256 or fp["sha256"]
     for i, c in enumerate(nb["cells"]):
@@ -178,8 +204,9 @@ def main():
         f"# baseline → ownfp-lgbm の差分\n\n- 外側で変わったセル: {changed}（セル 4 の FROZEN_B64 と FROZEN_SHA256 だけ）\n"
         f"- FROZEN_SHA256: {BASE_FROZEN_SHA} → {info['new_frozen_sha256']}\n"
         f"- 版 {a.variant}: 差し替えるのはエンジンのバンク（自前 `{fp['kernel']}/{fp['subdir']}{fp['file']}`）と"
-        f"ランカー（自前 `{RK_KERNEL}/{RK_SUBDIR}{RK_FILE}`）だけ。model views fe_A/B/D は作者のまま\n"
-        f"- fpnet sha256: {fsha}\n- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
+        f"ランカー（自前 `{rs['ref']}/{rs['subdir']}{rs['file']}`）だけ。model views fe_A/B/D は作者のまま\n"
+        + (f"- ランカーの入力元: {a.ranker_source}（{rs['kind']} `{rs['ref']}`）\n" if a.ranker_source != DEFAULT_RANKER_SOURCE else "")
+        + f"- fpnet sha256: {fsha}\n- ranker sha256: {a.ranker_sha256}\n- 凍結パイプラインのセル 37 の差分:\n\n```diff\n{info['diff']}```\n")
     print("wrote", a.out, "changed outer cells", changed, "frozen", info["new_frozen_sha256"], "bytes", nbytes)
 
 
