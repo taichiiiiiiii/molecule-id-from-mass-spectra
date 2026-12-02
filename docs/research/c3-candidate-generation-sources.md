@@ -6,10 +6,10 @@ Issue #367（親 #3）。計画 `plan_2026-12-02_night.md` 項目 2（F2、日�
 
 ## 0. 既読の確認（手順 1）
 
-2026-12-03 00:05 JST に `git grep -l -i` を origin/main と開いている PR の全ブランチの `docs/` にかけた。
+2026-12-03 00:05 JST に `git grep -l -i` を origin/main と開いている PR の全ブランチの `docs/` にかけた（MINE は語の一部〈determine など〉に当たるので、無いことは `-w` で確かめた）。
 
 - BioTransformer、MINE、ModiFinder、V66AG、`ANALOG_MODE`、SMIRKS、RetroRules、"reaction rule": どこにも無い（未読）
-- MS2Query: 既読（`neighbour-reference-features.md`、`ranker-input-features.md`、`neighbour-density-transfer.md`、`cross-instrument-matching.md`）。今回は開いていない。近傍の検索の段で既読の記録を引く
+- MS2Query: 既読（`neighbour-reference-features.md`、`ranker-input-features.md`、`neighbour-density-transfer.md`、`cross-instrument-matching.md`、`isomer-evidence-features.md`、`docs/experiments/experiments.csv`）。今回は開いていない。近傍の検索の段で既読の記録を引く
 - GEMS / DiffMS: 既読（`gems-isomer-search.md`、#131）。今回は開いていない
 - analog-edit（11 月の自前の編集の生成器の却下）: `headroom.md` などにある。スキルの記録では到達 約 50%、1 位 約 3%（漏れの無い fold 0 の z）で却下
 
@@ -17,12 +17,13 @@ Issue #367（親 #3）。計画 `plan_2026-12-02_night.md` 項目 2（F2、日�
 
 項目 3 の段の定義（`plan_2026-12-02_night.md` 項目 3 手順 1 のまま）: (E) 生成の候補が 0 件 / (A) 正解が候補に入った / (B)・(B′) 近い構造が生成の親にある＝**編集が足りない** / (C) 近い構造が近傍にあるが親に選ばれていない＝**親の選び方** / (D) 近い構造が近傍にも親にも無い＝**近傍の検索**。
 
-TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/engine_v6/code/casmi/` にある写し（ローカル MPS の段 1 で使ったもの。Kaggle の dataset の版とバイト一致かは確かめていない）で読んだ。`derive.py` sha256 `301d3713…`、`engine.py` sha256 `78554b89…`、`fe_v4/simulate_v1ctx.py` sha256 `11948e11…`。
+TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/` にある TC の写し（ローカル MPS の段 1 で使ったもの。Kaggle の dataset の版とバイト一致かは確かめていない）で読んだ。**ctx を作ったのは v1 エンジン** `v1fe/code/casmi/`（`fe_v4/simulate_v1ctx.py` sha256 `11948e11…` の 1〜20 行目が `v1fe/code` を sys.path の先頭に入れ、`casmi.__file__` がその下にあることを assert する）。読んだのは `v1fe/code/casmi/derive.py` sha256 `7c1e8c3a…`、`engine.py` sha256 `d914bf9d…`、`library.py` sha256 `21ee24de…`。同じ写しにある新しい版 `engine_v6/code/casmi/`（`derive.py` sha256 `301d3713…`）は ctx に使われていない（独立レビューの指摘で直した。レビュー役は s1full_k0 の ctx 46 個・967 照会の `combo_gen` を数え、v6 にだけある変換は 1 回も出ないことを確かめた）。
 
-- 段 1 の設定: `simulate_v1ctx.py` の 2 行目に「moderate generation (EngineCfg(generate=True))」とある。`engine.py` の `GEN_PRESETS['moderate']` は `gen_n_analog=6, gen_min_sim=0.3, gen_max_per_parent=60, gen_max_total=150, gen_pool=False`（l.72）。照会の ctx が実際にこの値で作られたかは、項目 3 が ctx から確かめる（この文書では未確認）
-- 近傍の検索（`Engine.analogs`、l.290〜330）: 代表スペクトルのうち質量が target ± `analog_win`（200 Da、`library.py` l.23）にあるものを、前駆体の差だけずらして照合する（`spmod.search_shift`）。構造ごとの最大値で上位 `n_analog`=100 件（ctx の `an_sid`・`an_sim`・`an_shift`）
-- 親の選び方（`Engine.generate`、l.356〜373）: 近傍のうち sim ≥ 0.3 の**上位 6 件だけ**が親。`gen_pool=True`（heavy）なら、プールの構造で「target との質量の差が既知の変換に当たるもの」を FPNet の点 `fps @ z` の順に 10 件足す（`pool_parents`）。moderate では使わない
-- 編集（`derive.py`）: 反応 SMARTS で書いた変換 71 種類（除去 25〈名前が de で始まるもの。dehydrogenate・dehydrate_OH は除く〉、残り 46 は付加・酸化還元・脱水など。水酸化・メチル化・配糖化・アシル化・プレニル化・水素化など）を、1 段か 2 段の組み合わせで、質量の差が tol（max(0.004 Da, 10 ppm)）以内のものだけ当てる。**打ち切りが多い**: 1 段目は 1 つの変換で 32 個、2 段目は 16 個、各段 24 分子まで、反応の適用は親あたり 800 回、親あたり 60 個（`gen_max_per_parent`）、照会あたり 150 個（`gen_max_total`）。組み合わせは `_TRANSFORMS` の書かれた順に試すので、打ち切りに当たると後ろの変換・後ろの位置の生成物は出ない（l.156〜187）
+- 段 1 の設定: `simulate_v1ctx.py` の 2 行目「moderate generation (EngineCfg(generate=True))」。v1 の `EngineCfg` の既定値（`engine.py` l.43〜47）が `gen_n_analog=6, gen_min_sim=0.3, gen_max_per_parent=60, gen_max_total=150, gen_tol_da=0.004`
+- 近傍の検索（`Engine.analogs`、v1 `engine.py` l.127〜171）: 代表スペクトルのうち質量が target ± `analog_win`（200 Da、v1 `library.py` l.23）にあるものを、前駆体の差だけずらして照合する。構造ごとの最大値で上位 `n_analog`=100 件（ctx の `an_sid`・`an_sim`・`an_shift`）
+- 親の選び方（`Engine.generate`、v1 `engine.py` l.173〜）: 近傍のうち sim ≥ 0.3 の**上位 6 件だけ**が親。v1 にはプールから親を選ぶ道（v6 の `pool_parents`）は無い
+- 編集（v1 `derive.py`）: 反応 SMARTS で書いた変換 46 種類（除去 14〈demethyl_O・dehexose など〉、残り 32 は付加と酸化還元〈hydrogenate_CO・oxidize_CHOH・dehydrogenate を含む〉）を、1 段か 2 段の組み合わせで、質量の差が tol（max(0.004 Da, 10 ppm)）以内のものだけ当てる。delta ≈ 0 のときは「外して付ける」組で同じ質量の位置異性体も作る（`allow_isomerisation=True` が既定、docstring に明記）。**打ち切りが多い**: 1 段目は 1 つの変換で 32 個、2 段目は 16 個、各段 24 分子まで、反応の適用は親あたり 800 回、親あたり 60 個、照会あたり 150 個。組み合わせは `_TRANSFORMS` の書かれた順に試すので、打ち切りに当たると後ろの変換・後ろの位置の生成物は出ない（v1 `derive.py` l.131〜162）
+- v6 の `derive.py` は 71 種類で、v1 に無い 26 種類（keto_CH2・deketo・hydrate_CC・dehydrate_OH・isovaleryl_O・tigloyl_O・glcnac_O・hexose_N・phospho_O・geranyl_c・decaffeoyl ほか）を持つ（v1 にだけあるのは dehexose2）。**TC 自身の新しい版の表は、そのまま「編集の追加」の第一候補になる**（自前のリポジトリの外の写しだが、TC のコードと同じ出どころ。ライセンスは `rules-and-deps.md` の TC の扱いに従う）
 
 つまり、(B) の「編集が足りない」には「変換の種類が無い」と「打ち切りで出なかった」の 2 つが混ざる。項目 3 の分解の後に、(B) の中をこの 2 つに分けると、下の手法のどれが効くかが決まる（提案。項目 3 の定義は変えない）。
 
@@ -33,7 +34,7 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/engine_v6/code/ca
 - 出典: josepedrosolano/casmi26-v66ag（https://www.kaggle.com/code/josepedrosolano/casmi26-v66ag 、`kaggle kernels pull -m` で 12/02 に取得した .ipynb sha256 `e9e35c49…`）のセル 30（sha256 `4298fb40…`）。セル 30 が読む `analog_core.py`・`analog_gen.py`・`analog_ranker3.txt` などは V66AG の `dataset_sources` に名前が無い（metadata の先頭が空文字の `""`）。中身は、写しのノート mizeroluckygall/casmi26-v66ag-analog-channel のセル 45 に「V66AG の Output に公開されたファイル」として base85＋lzma で埋め込まれていて、セルの sha256 照合が通った: `analog_core.py` `ea75f345…`、`analog_gen.py` `32b323a0…`、`analog_ranker3.txt` `83ee5eab…`
 - 中身（コードで確かめた）:
   - 近傍の検索（`analog_core.neighbours`）: 照会のスペクトル（上位 30 ピーク、平方根の強度）を、同じ付加イオンのライブラリのスペクトルのうち「前駆体の差が、編集の 1〜2 段の組み合わせの質量のどれか ± 0.012 Da」のものと、modified cosine（0.02 Da、ずれありとずれなしのピークの両方を貪欲に対応づける）で照らす。点 ≥ 0.5 かつ対応ピーク ≥ 4、構造ごとの最大で上位 8 件。ライブラリから enveda-180 を除く
-  - 編集（`analog_gen.py`）: 付加 20・除去 18・二重結合 4（±H2、±H2O）・特殊 4（カルボニルの還元と酸化、鎖への CH2 の挿入と削除）。2 段まで、1 段 400 個まで。**同じ基の「付けて外す」組（+X/−X）を 2 段で許す**（`MOVABLE`、同じ質量の位置異性体を作る）。TC の `derive.py` は同じ組を `combinations_with_replacement` で作るが、`allow_isomerisation` は delta ≈ 0 のときの扱いだけで、位置を動かす意図の記述は無い（TC が位置異性体を作るかは未確認）
+  - 編集（`analog_gen.py`）: 付加 20・除去 18・二重結合 4（±H2、±H2O）・特殊 4（カルボニルの還元と酸化、鎖への CH2 の挿入と削除）。2 段まで、1 段 400 個まで。同じ基の「付けて外す」組（+X/−X）を 2 段で許す（`MOVABLE`、同じ質量の位置異性体。質量の和が 0 なので delta ≈ 0 のときだけ）。TC v1 も delta ≈ 0 で同じことをする（§1）。カルボニルの還元と酸化も TC v1 にある（hydrogenate_CO・oxidize_CHOH）。**TC v1 に無いとはっきり言えるのは鎖への CH2 の挿入と削除**（表どうしの全比較はしていない）
   - 並べ方: LightGBM（`analog_ranker3.txt`、作者の説明では「保留したライブラリの分子で学習」）。特徴は近傍の点・段数・断片の説明（`frag_rescore`）・FPNet A+B と fold 0 の z
   - 公開版は `ANALOG_MODE = 'dump'`（セル 30 の 17 行目）で、提出の並びは変えない（日報 Q3 の記録どおり）
 - 効く段: 近傍の検索（D）と編集（B）。特に「前駆体の差を編集の質量に限ってから modified cosine」は、TC の ±200 Da の全体の照合と違う探し方
@@ -65,11 +66,11 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/engine_v6/code/ca
 - 出典: Jeffryes JG, Colastani RL, Elbadawi-Sidhu M, Kind T, Niehaus TD, Broadbelt LJ, Hanson AD, Fiehn O, Tyo KEJ, Henry CS. "MINEs: open access databases of computationally predicted enzyme promiscuity products for untargeted metabolomics." *J. Cheminform.* 7:44 (2015). DOI 10.1186/s13321-015-0087-1。本文 PMC4550642（CC BY 4.0）を Europe PMC の全文 XML で読んだ。コード https://github.com/tyo-nu/MINE-Database（pickaxe）
 - 要点（本文から）:
   - EC 分類に沿って手で整えた反応規則（BNICE）を、KEGG・YMDB・EcoCyc の化合物に当てて予測の化合物を作る。KEGG 13,307 → 571,368 化合物（43 倍）、うち PubChem にあるのは 6.99%（Table 1）
-  - MINE の化合物は NP-likeness の平均が 0.98 で、KEGG 0.77、PubChem の無作為 50 万 −0.52 より天然物らしい（Fig. 3）
+  - KEGG MINE の化合物は NP-likeness の平均が 0.98 で、KEGG 0.77、PubChem の無作為 50 万 −0.52 より天然物らしい（Fig. 3。KEGG MINE の値で、MINE 全般の値ではない）
   - MassBank の 667 化合物を前駆体の質量 2 mDa で引くと、KEGG だけで 84.5%、KEGG MINE で +14%（計 98.6%）に構造の候補が出る。候補数の中央値は MINE 46、PubChem 1,715（Table 2 の周りの本文）
   - 規則は反応物の部分構造を書くだけで、起こりやすさは計算しない
 - コードと規則（GitHub で確かめた）: リポジトリは MIT（README のバッジ・GitHub API）。`minedatabase/data/original_rules/EnzymaticReactionRules.tsv` 250 規則（BNICE の元の規則）、`minedatabase/data/metacyc_rules/metacyc_generalized_rules.tsv` 1,224 規則（MetaCyc から作った一般化の規則）。規則は補助の反応物（coreactant、例 `cpd00003`）を含む多分子の SMARTS で、`pickaxe` がその表と一緒に当てる
-- 効く段: 編集（B）の「変換の種類が無い」側。TC の 71 種類・V66AG の 46 種類に無い変換（酸化還元・異性化・環の開閉など、EC の幅）を、前駆体の差に合う規則だけに絞って足せる
+- 効く段: 編集（B）の「変換の種類が無い」側。TC の v1 の 46 種類（v6 は 71 種類）・V66AG の 46 種類に無い変換（酸化還元・異性化・環の開閉など、EC の幅）を、前駆体の差に合う規則だけに絞って足せる
 - ライセンス・再現性: コード（pickaxe）は MIT で 3.6.c に合う。規則の表のうち MetaCyc 由来のもの（1,224）は、MetaCyc 自体の利用条件を引き継ぐかを確かめていない（**未確認**。確かめるまでは BNICE の元の 250 規則だけを候補にする）。MINE の DB（予測された化合物の一覧）は「非商用は制限なし」と本文にあるので、DB をそのまま候補源にするのは規則 2.6 の外部データとしては可の見込み（750330 の host の答え: 非商用のオープンなデータは可。こちらの読み）、ただしサイト http://minedatabase.mcs.anl.gov が今も動くかは未確認
 - 計算量: 規則の数が多い（250〜1,224）。前駆体の差に合う規則（補助の反応物の質量を足し引きした差）だけを当てれば、照会あたりの適用は数個〜数十個に絞れる見込み（推定、未測定）。多分子の SMARTS は RDKit の `RunReactants` で 1 分子＋補助分子として当てる必要があり、TC の `derive.py` の 1 分子の形にはそのまま入らない
 
@@ -88,10 +89,10 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/engine_v6/code/ca
 ## 3. 手法と段の対応（まとめ）
 
 - **編集の追加（項目 3 の B・B′）**
-  - 種類が無い場合: MINE の BNICE 250 規則（MIT、前駆体の差で絞る）＞ V66AG の表にあって TC に無いもの（鎖への CH2 の挿入・削除、カルボニルの還元と酸化、同じ基の付け外しによる位置の移動）＞ BioTransformer の種類（参考だけ）
+  - 種類が無い場合: TC v6 の表にあって v1 に無い 26 種類（同じ出どころで、まず試せる）＞ MINE の BNICE 250 規則（MIT、前駆体の差で絞る）＞ V66AG の表にあって TC に無いもの（鎖への CH2 の挿入・削除）＞ BioTransformer の種類（参考だけ）
   - 打ち切りで出なかった場合: ModiFinder の考え方（ずれたピークで位置を順位づけ）で、打ち切りの前に試す位置の順番を決める。または生成物を fz（`z_m`）で並べてから打ち切る（自前の案。ModiFinder とは別の道）
 - **親の選び方（C）**
-  - いまは近傍の sim の上位 6 件・sim ≥ 0.3。ModiFinder の「ずれたピークが説明できるか」を親の点に足す案、mathleteutd の「確信度の高い隣の照会の答えを親にする」案、TC 自身の `pool_parents`（heavy、FPNet の点でプールから選ぶ）を照会 fold CV で試す案
+  - いまは近傍の sim の上位 6 件・sim ≥ 0.3。ModiFinder の「ずれたピークが説明できるか」を親の点に足す案、mathleteutd の「確信度の高い隣の照会の答えを親にする」案、TC v6 の `pool_parents`（FPNet の点でプールから親を選ぶ。v1 には無い）を足す案
 - **近傍の検索（D）**
   - V66AG の「前駆体の差を編集の質量に限ってから modified cosine、対応ピーク ≥ 4」。MS2Query（既読、`neighbour-reference-features.md`）の「近傍の構造の参照の平均」は並べ方の特徴で、検索そのものではない
   - MINE の DB を「ライブラリに無い構造の候補源」として前駆体の質量で引く道は、近傍を経ない別の候補源（KEGG 由来なので、照会の正解との重なりを先に数える。スキルの pitfall「プールとの重なりを先に数える」と同じ）
@@ -129,5 +130,5 @@ TC の段 1 の生成器は、`pollers/s1local/a/work/analysis/engine_v6/code/ca
 - MINE の Additional file 1（規則ごとの NP-likeness）、MetaCyc 由来の規則の利用条件、MINE のサイトが今も動くか
 - V66AG のページのライセンス表示、作者の analog チャネルの手元の評価の数字（ノートの中に見つからない）
 - GNPS の整列（modified cosine）の元の論文（Watrous ほか 2012）、Simile（複数の修飾の整列）
-- TC の Kaggle の dataset の `derive.py`・`engine.py` が、読んだ写しとバイト一致か
+- TC の Kaggle の dataset の `derive.py`・`engine.py` が、読んだ写し（v1fe・engine_v6）とバイト一致か
 - mathleteutd の「234 分子で 11%」は著者の主張
