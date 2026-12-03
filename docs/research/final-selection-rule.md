@@ -52,8 +52,8 @@ T・V1 の依存の内訳。
   - **危険（説明だけ）**: 11a〜c（Engine 2 の候補バンク）、19（外部参照スペクトル）
   - **未確認**: S1（hengck23 の DreaMS の埋め）
   - **可（条件つき）**
-    - T: 1・2・3B・4・5・10
-    - V1: 3B（FPNet B）・4（fe_D）・5（fe_v4 の表）・10。model views の fe_A・fe_B・fe_D は作者のまま（#317 本文 §3）
+    - T: 1・2・3B・4・5・10（10 は 12/03 に §1.1 で見直し）
+    - V1: 3B（FPNet B）・4（fe_D）・5（fe_v4 の表）・10（10 は 12/03 に §1.1 で見直し）。model views の fe_A・fe_B・fe_D は作者のまま（#317 本文 §3）
 - **TTP で足された後段**（#312 本文の段の表と「学習コードが公開されているか」の表から）
   - **危険（不可）**
     - taeyangg4/casmi26-extlib-gnps-full
@@ -107,27 +107,29 @@ T・V1 の依存の内訳。
 
 **S の実行経路（12/03 に確かめたこと。計算はしていない）**
 
-- 提出 58119572 は `taichiiiii/casmi26-ranker-submit` の **版 4** の出力
+- 提出 58119572 は `taichiiiii/casmi26-ranker-submit` の **版 4** の出力（scriptVersionId と版番号の対応は API で直接は見ていない。下の時刻と中身からの推定で、強い推定）
   - 提出の記録の URL が `scriptVersionId=366819110`。このカーネルの提出は 2 件で、58111373（02:01:52 UTC）と 58119572（07:41:39 UTC）
   - 版 3 の出力 `submission.csv` の時刻は 01:57、版 4 は 07:39。版 2・3 のコードは同じで `--emit` が無い（ランカーの提出）。版 4 だけが `--emit score_prior` を持つ
   - 版 4 の 3 セルのコードは、c86647d の `kernels/casmi26_ranker/notebook.ipynb` の 3 セルと一致（連結した文字列の sha256 が両方 `8fdd4958…c370e`）。dataset_sources 6 件は c86647d・origin/main の `kernel-metadata.json` と同じ集合
-  - コードのデータセット `taichiiiii/casmi26-ranker-code` は版 3（2026-11-08 05:09 UTC、メモ「emit score_prior (#37)」）が最新で、版 4 の実行（約 05:10〜07:39 UTC）に載ったのはこの版。中のスクリプト 8 本は c86647d の同じパスと sha256 が一致。リポジトリに無い 7 ファイル（`data/holdouts/v3_c1/*`、`outputs/holdouts/v3_c1/truth.csv`、`outputs/ranker/model_c2p.txt`、`data/ext/frag/frag_rescore.py`）は、S の経路では並びに効かない（下の表）
+  - コードのデータセット `taichiiiii/casmi26-ranker-code` は版 3（2026-11-08 05:09 UTC、メモ「emit score_prior (#37)」）が最新。版 4 の実行（約 05:10〜07:39 UTC）に載ったのはこの版と推定する（作成から実行の開始まで約 1 分しか無いので時刻だけでは決めきれない。ログの報告に `"emit": "score_prior"` が出ていて、`--emit` を持つコードは版 3 だけ）。中のスクリプト 8 本は c86647d の同じパスと sha256 が一致。リポジトリに無い 7 ファイル（`data/holdouts/v3_c1/*`、`outputs/holdouts/v3_c1/truth.csv`、`outputs/ranker/model_c2p.txt`、`data/ext/frag/frag_rescore.py`）は、S の経路では並びに効かない（下の表）
   - 入力の版（11/08 05:10 UTC の時点の版。どれもその後の版は無い）: attributed-v4g 版 9（10-28）、pubchem-popularity-prior 版 13（10-27）、pubchem-tier 版 1（09-23）、fold-safe-fpnet 版 5（10-21）、metric/rdkit-2026-3-3-wheel 版 1（09-08）
-  - 版 4 のログで `OWN_`・`FAILED`・`Traceback`・`error` は 0 行（読んだもの: `casmi26-ranker-submit.log`）。`counts` は ranker 0・fallback_score_prior 400・fallback_cco 0
+  - 版 4 のログで `OWN_`・`FAILED`・`Traceback` は 0 行、`error` は nbformat の警告（「…will become a hard error…」）の 1 行だけで、失敗ではない（読んだもの: `casmi26-ranker-submit.log`）。`counts` は ranker 0・fallback_score_prior 400・fallback_cco 0
 - S の並びは、手順 1（ロジット）と手順 3（`run.py --stages score,prior`）だけで決まる。手順 2（score,prior,lib,pubchem）と手順 4（特徴量・ランカー）は回るが、並びには効かない。行番号は c86647d のもの
 
 | 手順（`ranker_submission.py`） | 開くファイル | データセット | 出どころ | 並びに効くか（根拠の行） |
 |---|---|---|---|---|
 | ノートのセル 1 | `rdkit-2026.3.3-cp312-…whl` | **v4g** の `rdkit-2026-3-3-wheel/`（ログの JSON 17・18 行。glob の並びで metric のものより先に当たる） | RDKit（BSD-3）の配布 wheel。metric のものと同じファイル名。sha256 は比べていない | 環境として効く（指紋の計算） |
 | 1 `local_fold0_logits.py` | `fpnet_fold0.pt` | fold-safe-fpnet（行 17） | dmitriigluzdov のキット（`train_fivefold.py` ほか） | 効く（60・66・82 行 → z） |
-| 1 | `casmi/chem.py`・`fpnet.py`・`spectra.py` | **v4g** の `casmi26-v3-models/code/`（22〜24 行） | TC のコード。TC の同じパスと sha256 が 3 本とも一致（`99474f23…69f1`、`0ea6e372…7608`、`e2481761…ae74`。v4g はローカルの写しで照合、版 9 と同じかは時刻〈10-28 06:10〉からの推定） | 効く |
+| 1 | `casmi/chem.py`・`fpnet.py`・`spectra.py` | **v4g** の `casmi26-v3-models/code/`（22〜24 行） | TC のコード。TC の同じパスと sha256 が 3 本とも一致（`99474f23…69f1`、`0ea6e372…7608`、`e2481761…ae74`。v4g はローカルの写しで照合、版 9 と同じかは時刻〈ローカル 10-28 06:10、Kaggle の一覧 06:09〉からの推定） | 効く |
 | 1 | `test.parquet` | コンペのデータ | — | 効く |
 | 2 `run.py --stages score,prior,lib,pubchem` | `pc_mass.npy`・`pc_off.npy`・`pc_smiles.npy` | **pubchem-tier**（行 15。セル 1 の `find("pc_smiles.npy")` が先に当てるもの。popularity-prior の中にも写し `casmi26-pubchem-tier/` がある、ログの JSON 11 行） | TC `scripts/02c_build_pubchem.py`（sha256 `f5ff88cd…e0c1`、docstring「PubChem CID-SMILES + CID-Mass -> … pc_{mass,off,smiles,cid}.npy」と 91〜92 行の `np.save` を読んだ）。入力の PubChem の版は記録が無い | **効かない**。手順 3 は手順 2 の出力を読まない（`run.py` 188 行で `need_lib` は偽、238 行の pubchem の枝に入らない。読むのは 172・60〜62・175・176・186〜187 行だけ）。`ranker_submission.py` 146 行で `--emit score_prior` のときランカーの並びは空、144 行の予備は手順 3 の出力。**ただし実行には要る**: 81 行 `check=True` で手順 2 が落ちると手順 3 が回らず、ノートの予備は sample_submission になる |
 | 2 | `train.parquet`（参照スペクトル） | コンペのデータ | — | 効かない（同上。`library.py` 44 行） |
 | 3 `run.py --stages score,prior` | `casmi26-v2-pool/pool_meta.parquet`・`fp_bits.npy` | **v4g**（v2 プールの写し。行 6・7） | TC `01`・`02`・`05_build_pool.py`（行 6）、`04_make_split.py`（行 7） | 効く（60・175・195〜203・219 行） |
+| 3 | `casmi/chem.py`（`raw_fingerprint`） | **v4g** の `casmi26-v3-models/code/`（31・74・79 行） | TC と sha256 一致（手順 1 の行と同じファイル） | 効く（候補の指紋） |
+| 3 | `hide_rule.json`・`drop_keys.txt`・ダミーの `truth.csv` | `prepare`（61〜76 行）が作るもの。手順 2 の出力ではない | 自前 | 効かない（何も隠さない規則・空の一覧。186〜187 行） |
 | 3 | `pool_popularity.csv` | pubchem-popularity-prior（行 16） | データセットの `scripts/` | 効く（62〜64・100 行） |
 | 3 | `pc_logits.npz` | 手順 1 の出力 | 自前 | 効く（172・198 行） |
-| 4 `ranker_features.py`、`build_lists` | 手順 2 のキャッシュ、`frag_rescore.py`、`model_c2p.txt` | コードのデータセット（自前、`frag_rescore.py` は行 12 の写し） | 自前 ＋ 行 12 | 効かない（146 行で使わない。結果は 151 行の `diagnostics` だけ。ログの `top1_pubchem 0.705` は使われなかったランカーの並びの値で、S の提出の値ではない）。143 行で落ちてもノートの予備は手順 3 の出力を使うので並びは同じ |
+| 4 `ranker_features.py`、`build_lists` | 手順 2 のキャッシュ、`frag_rescore.py`、`model_c2p.txt` | コードのデータセット（自前、`frag_rescore.py` は行 12 の写し） | 自前 ＋ 行 12 | 効かない（146 行で使わない。結果は 151 行の `diagnostics` だけ。ログの `top1_pubchem 0.705` は使われなかったランカーの並びの値で、S の提出の値ではない）。142 行（手順 4、`check=True`）か 143 行で落ちても、ノートの予備は手順 3 の出力を使うので並びは同じ |
 
 - 名指しの 6 件と S
   - 直接載せて、ファイルを開くもの: **attributed-v4g**（v2 プール・`fp_bits.npy`・TC と同じ `casmi` のコード・RDKit の wheel。並びに効く）、**pubchem-tier**（実行に要るが並びには効かない）
@@ -155,7 +157,7 @@ T・V1 の依存の内訳。
 - 12/02 夕の「読み」の「いまある候補のうち、再現性で『危険』が 1 つも無いのは S だけ」は**訂正する**: S も名指しの 2 件（attributed-v4g、pubchem-tier）を載せて開く。正しくは「`rules-and-deps.md` §2.1 の判定で『危険』の行を持たないのは S だけ。ただし S も 764288 が名指しした 2 データセットを読み、並びに効くのは v4g の写しの v2 プール・`fp_bits.npy`・TC と同じ `casmi` のコード。これらには TC の生成コードがある」
 - 12/02 夕の S の行の「提出したノートのコードがどの commit か未確認」は、上のとおり**突き合わせ済み**（c86647d と一致）。入力の版も上に書いた
 - 主催者の答えによる分かれ（推奨は §8 で聞く。ここでは決めない）
-  - 「生成コードがあれば可」なら、S は残る（並びに効く部品はどれも TC・キット・popularity-prior の生成コードがある）。T・版 1 は行 8・9 でもともと危険
+  - 「生成コードがあれば可」なら、S は残る（並びに効く部品はどれも TC・キット・popularity-prior の生成コードがある）。ただし行 6（v2 プール）の「入力の版か取得日の記録が要る」（3545025、COCONUT の版）の条件は S にも残る。T・版 1 は行 8・9 でもともと危険
   - 「名指しのデータセットとその写しの束（v4g）は、生成コードの有無にかかわらず不可」なら、S も今の経路のままでは危険になる。その場合の S の代わりは、上の「pubchem の段と v4g を外した S」（新しい提出が要る）
 
 ## 2. 候補になれる条件（どの枠でも同じ。Public の高さは入らない）
