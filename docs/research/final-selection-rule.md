@@ -320,15 +320,55 @@ T・V1 の依存の内訳。
 - **Q0（必須）**: §3・§4 の規則で出した最終 2 本（1 本目・2 本目）でよいか。8.1 の (a)〜(f) を含めて確かめる
   - 材料として、V1 系統の Public と T の 0.511 を並べて添える（参考。選択には使わない）
   - **12/03 追記**: 764288（12/02 20:02Z、6 データセットを名指し）への主催者の答えを添える。答えが無いままなら「回答なし」と書き、§1.1 の分かれ（生成コードがあれば可／名指しは不可）のどちらでも推奨が成り立つかを並べる。T・版 1 は名指しの 2 件を直接、4 件を v4g の写しで読む。S は 2 件（v4g・pubchem-tier）を読む
+  - **12/03 夕 追記**: 764475（12/03 05:13Z、公開の重み・第三者の事前学習済みモデル・ライセンスの無い資産・MIST）への主催者の答えも添える。どの部品が当たるかは §8.3。答えが無いままなら「回答なし」と書き、§8.3 の分かれのどちらでも推奨が成り立つかを並べる
 - **Q2（2 本目、S を推奨）**: S（再現性の保険、§4）でよいか。それとも、失格の危険を承知で T を置くか
   - 材料: T を置くと、2 本とも同じ理由（F の 8・9、TTP の extlib・FR 3-25）で失格になりうる
   - S の Public は T より低い（参考、選択には使わない）
   - **12/03 追記**: 764288 で S も影響を受けうる（attributed-v4g の v2 プール・`fp_bits.npy`・`casmi` のコードが並びに効き、pubchem-tier は実行に要る）。答えが「名指しは不可」なら、S の代わりに「pubchem の段と v4g を外した S」（§1.1、コードの読みでは作れる、新しい提出が要る）を作って出すかも併せて聞く
+  - **12/03 夕 追記**: 764475 の問い 1（他の参加者が train で学習して公開した重み）は S にも当たる。S の並びに効く学習済みの重みは fold-safe FPNet（行 17、dmitriigluzdov、学習コードはキットにある）だけ。問い 3（ライセンス表示の無い資産）も S の第三者のデータセット 4 件（と v4g の中の v2 プールの写し）に当たりうる（§8.3）。答えが「他の参加者の重みは不可」なら、S は今の経路のままでは危険になり、T・版 1 はさらに多くの部品で当たる。その場合の S の代わり（例: キットの学習コードで fold-safe FPNet を自前で学習し直したもの）は**未検討**で、作るか・出すかはオーナーの判断
 - **Q3（返事が無いまま締切に近づいたとき）**: 12/12 の質問に、「12/14 12:00 JST までに返事が無ければ、推奨どおりの 2 本を Kaggle の画面で選んでよいか」を併せて聞く
   - 12/13 18:00 JST までに返事が無ければ、もう一度だけ聞く
   - 事前の許可も確定も無いまま、こちらから最終を選ぶことはしない
   - 選ばないまま締切になると、規則 3.18.c により Kaggle が自動で選ぶ。その基準は規則に書かれていない。Public の上位が選ばれる可能性がある（未確認）。その場合、S ではなく T・V1 系統が 2 本とも選ばれ、2 本とも同じ理由で失格になりうる
 - 聞かないこと: 規則の中の数（−0.02・−0.08・bootstrap の設定・区切りの日時）と分岐。この文書で決め、結果を見た後で変えない
+
+### 8.3 764475 の問いと当たる部品（12/03 夕、#365）
+
+参加者の質問 764475（Atsushi Iwai、2026-12-03 05:13:19 UTC、「Clarification on pretrained models and external asset eligibility」）。主催者の回答は 12/03 18:1x JST の時点で 0 件（コメント 0）。764288 も同じ時点でコメント 0（どちらも `kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id>` で読んだ）。参加者の質問で、規則ではない。
+
+問いの要約（4 つ）
+
+1. 他の参加者が train で学習して公開した重みは、賞の対象の提出に使えるか
+2. 許可された第三者の事前学習済みモデルは、出どころ・checkpoint の版・ライセンス・推論コードを出せば足りるか。元の学習を再現するコードも要るか
+3. はっきりしたライセンスの無い公開資産を使えるか
+4. Coley Group の MIST 4M-aug（MIT。MassSpecGym の実測と GLACIER の合成スペクトルで学習）は賞の対象の提出に使えるか
+
+これまでの答えとの関係（`rules-and-deps.md` §1 (a)・(c) の引用から。どれも一般の答えで、764475 への答えではない）
+
+- 問い 1: 745841 id 3533343「any model trained on it is fine, redistributed artifacts are fine」、750330 id 3558024「You may use a publicly shared checkpoint, but you remain responsible for ensuring that the training code and permitted data are available …」。これまでは「学習コードと許可データがあれば可」の向き
+- 問い 2: 748882 id 3538202「existing third-party weights may be used if the original training code and permitted training data needed to reproduce them are provided」。DreaMS の `ssl_model.ckpt`（760397 id 3557921）と ICEBERG・GLACIER の MassSpecGym 版（761105 id 3558579）は名指しで可
+- 問い 3: 761272 id 3558585 はコードについての答え（公開 dataset の中のコードは 3.6.b の規定に入る）。データ・重みでライセンス表示の無いものについての答えは、`rules-and-deps.md` の取得の範囲には無い
+- 問い 4: MIST は 757307 id 3553101 で名指しで可。4M-aug の版についての答えは無い
+
+当たる部品（行の番号は `lineage-reproducibility.md` §2・`rules-and-deps.md` §2.2。T・版 1・S が載せるデータセットは、12/03 夕に取り直したカーネルの metadata で確かめた: T と S は `kaggle kernels pull taichiiiii/casmi26-ttp-baseline`・`taichiiiii/casmi26-ranker-submit -m`、版 1 は PR #318 head 5ec8c6f の `kernels/casmi26-ttp-ownfp-lgbm{,-v400}/kernel-metadata.json`。ライセンスの欄は同じ時刻に `kaggle datasets metadata` で取った）
+
+| 問い | T | 版 1 | S |
+|---|---|---|---|
+| 1 他の参加者の公開重み | 行 1 `ranker_v4b`、2 `fpnet_full1`、3A・3B FPNet A/B、4 `fe_D`（作者が DreaMS を train で微調整）、5 fe_v4 の fragnet、10 prvsiyan の FP モデル、17 fold-safe FPNet、18 sanpier v1、20 v80（kernel_sources の popwenman/casmi26-scorer-train-v80 の出力）。TTP の後段の bgunshui/casmi26-scorer-v2-model・ishankarnick/casmi-scorer-x1full・casmi26-vt0・casmi26-vtlp（#312 の表。中身が重みかは名前からの推定で未確認）、rr8 のノート埋め込みの重みと VT の `ranker_0.pkl`（どちらも出どころ未確認） | T から行 1・2 を除いたもの（自前の A′-fp16 とランカー 4 本に替えた）。3A・3B・4 は model views に作者のまま残る | **行 17 だけ**（`fpnet_fold0.pt`、§1.1 の手順 1。学習コード〈`train_fivefold.py` ほか〉と学習ログはデータセットにある）。ほかに並びに効く学習済みの重みは無い（§1.1 の表） |
+| 2 第三者の事前学習済みモデル | 行 4 の土台の DreaMS `ssl_model.ckpt`、行 13・14 の ICEBERG・GLACIER の MassSpecGym 版（どれも名指しで可）。S1 hengck23 の DreaMS の埋めは未確認 | T と同じ | なし |
+| 3 ライセンス表示の無い資産（Kaggle の licenses 欄） | `unknown`: bgunshui/casmi26-scorer-v2-model、sanpier/catalogue-experiment-saner、metric/rdkit-2026-3-3-wheel。`other`: ahmedberatozer/casmi26-pubchem-tier（T は直接は載せない、写しを読む）、dmitriigluzdov の fold-safe-fpnet・natural-product-knowledge-table・natural-product-panel-benchmark・pubchem-popularity-prior。v4g（CC-BY-NC-SA-4.0）の中の写しの上流（casmi26-v2-pool・casmi26-v4b-models・casmi26-training-code はどれも `other`）。v80 のカーネルの metadata にはライセンスの項目が無い | T と同じ。ほかに自前の taichiiiii/casmi26-v1-ranker-local（`other`）と自前のカーネル casmi26-fpnet06-aprime-fp16（ライセンスの項目なし） | `other`: pubchem-tier、fold-safe-fpnet、pubchem-popularity-prior。`unknown`: metric/rdkit-2026-3-3-wheel（RDKit 自体は BSD-3）。v4g の中の v2 プールの写し（上流 `other`）。自前の taichiiiii/casmi26-ranker-code も `other` |
+| 4 MIST 4M-aug | 使わない | 使わない | 使わない |
+
+- 問い 4 の確かめ方: F の 59 セル（`kernels/lb495` の `FROZEN_B64` を復号、sha256 `d1e757c2…`）、T の Kaggle の版の見えるセル、S の 3 セル、c86647d の `scripts/`・`kernels/casmi26_ranker`、PR #318 head 5ec8c6f の `kernels/`・`scripts/` で `mist` を単語として探した。当たりは PR #318 の `scripts/research/msg_overlap.py` のコメント 2 行だけ（提出の経路ではない）
+- `other` は Kaggle の欄で名前の付いたライセンスを選んでいないという意味で、カードの文でライセンスを書いているものがある（例: fold-safe-fpnet は「チェックポイントは競技データの条件、スクリプトは Apache-2.0」、行 17）。問い 3 の「explicit license が無い」に `other` が入るかは、主催者の答え次第（こちらの読み）
+- 自前のデータセット（casmi26-ranker-code・casmi26-v1-ranker-local）の欄も `other` のまま。リポジトリは MIT なので、欄を直すかは別の作業（未実施。この回は Kaggle への書き込みをしない）
+
+主催者の答えによる分かれ（推奨は Q0・Q2 で聞く。ここでは決めない）
+
+- 問い 1 が「学習コードと許可データがあれば可」（これまでの答えの向き）なら、推奨は変わらない。S の行 17 は §2.2 で「可」。T・版 1 は、もともと行 8・9 で危険（不可）
+- 問い 1 が「他の参加者の公開重みは、学習コードがあっても不可」なら、S も行 17 で危険になり、T・版 1 は上の表の多くの行で当たる。2 本とも当たるので、S の代わり（例: キットの学習コードで fold-safe FPNet を自前で学習し直したもの）が要る。これは**未検討**（Q2）
+- 問い 3 が「ライセンス表示の無い資産は不可」なら、S も T・版 1 も当たる。`other` が入るかで範囲が変わる
+- 問い 4 はどの候補にも当たらない
 
 ## 9. 結果を見る前に固定したこと・未確認の点
 
@@ -343,6 +383,7 @@ T・V1 の依存の内訳。
 - 未確認（12/11 23:59 JST までに埋める）
   - S の提出ノートと commit の突き合わせ（§1）→ **12/03 済み**（§1.1）。v2 プールの配布元と v4g の写しが同じバイトかは未確認
   - 764288 への主催者の答え（毎回の段 1 で読む）
+  - 764475 への主催者の答え（同じく毎回の段 1 で読む。§8.3）
   - TTP の後段の scorer-v2・x1full・vt0・vtlp・combiner・rr8 の重みの再現性の判定（#312 の表は「見つからない」までで、A6 の点検は未実施）
   - NPX・E180X が読む knowledge table・panel-benchmark、VT の `ranker_0.pkl`、F の S1（hengck23）の判定
   - 段 3 の包みをリポジトリに入れること（§1。§2 の 4 の条件。V1・V1+ の提出の前に済ませる）
