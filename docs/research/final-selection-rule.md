@@ -375,7 +375,7 @@ T・V1 の依存の内訳。
 
 ### 8.4 主催者の回答と回答待ちの題（12/04 夜、#365）
 
-取得: 2026-12-04 01:23〜01:31 JST。`kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id>` を表の形と `--format json` で読んだ（表の形は返信を約 200 文字で切るので、返信の原文は JSON で読んだ）。新しい動きは `topics list -s recent` の 1〜2 ページで探した。下で「主催者」と書くのは Marie Killian（762314 が主催者として名指ししている人。この取得の範囲で、返信している主催者はこの人だけ）。どれも主催者の個々の返信で、規則の本文ではない。
+取得: 2026-12-04 01:23〜01:31 JST。`kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id>` を表の形と `--format json` で読んだ（表の形は返信を約 200 文字で切るので、返信の原文は JSON で読んだ）。新しい動きは `topics list -s recent` の 1〜2 ページ（40 題）で探した。題名から関係なしとして開かずに外した題（実行エラー・チーム募集・研究の紹介・LLM の利用・前駆体の質量など。例: 756912、760105、760387、762746、762554、762115、763139、762842、762779、764547、2 ページ目の 11/28 より前の題）は、この節に載せていない。下で「主催者」と書くのは Marie Killian（762314 が主催者として名指ししている人。この節で開いた題の範囲では、返信している主催者はこの人だけ）。どれも主催者の個々の返信で、規則の本文ではない。
 
 **761460**（Avineesh Arora、2026-11-24 05:57 UTC、「Are mounted input files that a solution never uses, only hashes for a receipt, acceptable?」）
 
@@ -427,7 +427,7 @@ T・V1 の依存の内訳。
     5. `make_e1.py`
     - e1 = 0.5·(g1 + mean(m1, m3, m4))（logit）。[−30, 30] に切って float16 で保存する
   - 学習済みのモデル（`model_g1.txt`、`mlp_m{1,3,4}.pt`）、元の走りのログ（2026-11-10）、学習の行の鍵 `lprior_split_keys.npz` を同梱している
-  - 入力は 5 つ
+  - 入力は 5 つ（README の Inputs の表。ほかに、train.parquet はプールを通して入り、hold-out の一覧 `specbench_keys.parquet`〈dmitriigluzdov の fold-safe split の fold 0 から作ったもの〉は同梱、と作者）
     - ahmedberatozer/casmi26-v2-pool（`pool_meta.parquet`・`train_structs.parquet`）
     - casmi26-v4b-models の `derive.py`（46 の変換のうち 45 を使う）
     - dmitriigluzdov の pubchem-popularity-prior（`pc_ik14.npy`・`pc_cid.npy`）
@@ -455,7 +455,7 @@ T・V1 の依存の内訳。
   - A6 の判定（可・条件つき・危険）はしていない。762314 の Q6 と 764183（「reasonable delta」の幅）の答えが出るまで決めない
   - T・版 1 の判定は、もともと行 8・9 で危険（不可）なので変わらない
 - x1full
-  - README の最後には「bgunshui の公開の学習ノート `bgunshui/casmi26-scorer-train-public` で、train.parquet だけから学習した。設定は config_used.json」とある
+  - README の「The scorer」の節には「bgunshui の公開の学習ノート `bgunshui/casmi26-scorer-train-public` で、train.parquet だけから学習した。設定は config_used.json」とある
   - 12/04 01:26 JST に `kaggle kernels pull bgunshui/casmi26-scorer-train-public -m` を試したが、取れなかった（権限のエラーの文面）。762314 の「作者の実行ノートは 403」と合う。判定は未確認のまま
 - 未確認のまま
   - scorer-v2（763617 も回答 0 件）
@@ -471,6 +471,10 @@ T・V1 の依存の内訳。
 - 762928（Shyam Shetty、11/29。競技データで学習した重みのライセンスについて）
   - 主催者 12/01 17:53 UTC の原文: "Yes, models trained on the competition data may be used in a winning solution and may be open sourced under MIT. That extends to models trained on a combination of the competition data and permissible external data (provided you comply with competition rules and licensing requirements)."
   - 自前で学習した重み（A′-fp16、版 1 のランカー、foldq）を MIT で出してよい向きの答え。764475 の問い 1（他の参加者の重み）への答えではない
+- 761952（Michael Hernandez、2026-11-26 04:23 UTC、「Class 3: does an offline-enumerated derivative table count as de novo generation?」）
+  - 問い: 許された構造プールに 1 段の変換を全構造へオフラインでかけて表に保存し、推論時に前駆体の質量で引く作りは、de novo の生成に当たるか
+  - 主催者 2026-11-28 22:35 UTC（comment id 3560893）の原文（抜粋）: "Using the method you described to build up your retrieval database is allowed (with enumeration happening either offline or at inference time)." 同じ返信で "The class classifications are used for analysis purposes only and do not affect the scoring" とも書く
+  - こちらの読み: vt0 の作り方（`derive.py` の 45 変換をプールに 1 回かけた表）は、方式としては許される向きの答え。再現性（A6）の判定とは別の軸で、判定は変えない
 - 764460（0.520 のノートの投稿）のコメント 3 件は、どれも参加者のもの（主催者の返信は無い）
 
 **回答待ちの題**（2026-12-04 01:23〜01:31 JST の commentCount。主催者の返事がまだ無いもの。L46: 毎回の段 1 でこの一覧の commentCount を読み直し、増えていたら開いてこの節に足す）
