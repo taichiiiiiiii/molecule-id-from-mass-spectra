@@ -64,12 +64,14 @@ T・V1 の依存の内訳。
     - bgunshui/casmi26-scorer-v2-model
     - ishankarnick/casmi-scorer-x1full
     - ishankarnick/casmi26-vt0、ishankarnick/casmi26-vtlp
+      - **12/04 夜 更新**: 12/01 に生成・学習のコード `ishankarnick/casmi26-vt-training-code`（MIT）が公開されていた。作者が書いた再現の穴がある。判定は未確認のまま（§8.4）
   - **可（条件つき）**: 20 popwenman scorer-train-v80（版の記録が要る、3545025）
   - **可**: 17 fold-safe FPNet、18 sanpier v1、16 文献 prior
   - **未確認**: sanpier catalogue-experiment-saner の combiner。#312 は「learned.py / ranking.py が同梱」と書くが、学習の入力は確かめていない
   - 後段の rr8・APRIOR・NPX は、ノートに埋め込みか、ノートの中で学習する（#312）。rr8 の埋め込みの重みの学習コードは未確認
   - **未確認**: NPX・E180X が読む dmitriigluzdov の natural-product-knowledge-table（外部参照スペクトルの部分は 19 で「説明だけ」。それ以外の表の部分）と natural-product-panel-benchmark
   - **未確認**: VT の段（セル 23）が読む `ranker_0.pkl` の出どころ
+    - **12/04 夜 追記**: glob は `casmi26-v3-models/**/ranker_0.pkl`（§8.4）。どの写しが当たるかは未追跡
 - **V1 で自前になる部品**（規則の上は「自前の公開コード＋許可データ」で作り直したもの。745072 id 3545813）
   - A′-fp16
     - 学習は TC `06_train_fpnet.py` のまま。精度だけ fp16 ＋ GradScaler に替えた（#317 issuecomment-7253114965）
@@ -321,6 +323,7 @@ T・V1 の依存の内訳。
   - 材料として、V1 系統の Public と T の 0.511 を並べて添える（参考。選択には使わない）
   - **12/03 追記**: 764288（12/02 20:02Z、6 データセットを名指し）への主催者の答えを添える。答えが無いままなら「回答なし」と書き、§1.1 の分かれ（生成コードがあれば可／名指しは不可）のどちらでも推奨が成り立つかを並べる。T・版 1 は名指しの 2 件を直接、4 件を v4g の写しで読む。S は 2 件（v4g・pubchem-tier）を読む
   - **12/03 夕 追記**: 764475（12/03 05:13Z、公開の重み・第三者の事前学習済みモデル・ライセンスの無い資産・MIST）への主催者の答えも添える。どの部品が当たるかは §8.3。答えが無いままなら「回答なし」と書き、§8.3 の分かれのどちらでも推奨が成り立つかを並べる
+  - **12/04 夜 追記**: 761460 の回答（使わないファイルは再現しなくてよい）、762314 への主催者の答え（12/04 01:3x JST の時点で 0 件）、§8.4 の回答待ちの題の、その時点の状態も添える
 - **Q2（2 本目、S を推奨）**: S（再現性の保険、§4）でよいか。それとも、失格の危険を承知で T を置くか
   - 材料: T を置くと、2 本とも同じ理由（F の 8・9、TTP の extlib・FR 3-25）で失格になりうる
   - S の Public は T より低い（参考、選択には使わない）
@@ -370,6 +373,118 @@ T・V1 の依存の内訳。
 - 問い 3 が「ライセンス表示の無い資産は不可」なら、S も T・版 1 も当たる。`other` が入るかで範囲が変わる
 - 問い 4 はどの候補にも当たらない
 
+### 8.4 主催者の回答と回答待ちの題（12/04 夜、#365）
+
+取得: 2026-12-04 01:23〜01:31 JST。`kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id>` を表の形と `--format json` で読んだ（表の形は返信を約 200 文字で切るので、返信の原文は JSON で読んだ）。新しい動きは `topics list -s recent` の 1〜2 ページで探した。下で「主催者」と書くのは Marie Killian（762314 が主催者として名指ししている人。この取得の範囲で、返信している主催者はこの人だけ）。どれも主催者の個々の返信で、規則の本文ではない。
+
+**761460**（Avineesh Arora、2026-11-24 05:57 UTC、「Are mounted input files that a solution never uses, only hashes for a receipt, acceptable?」）
+
+- 問い: 公開データセットの束の中に、再現できないファイルがあるとする。解法はそれを読まず、sha256 の受け取りを計算するだけ。この場合も提出は規則に合うか。合わないなら、ハッシュをやめれば足りるか。それとも、データセットを外して、要るフォルダだけを載せ直す必要があるか
+- 回答（主催者、2026-11-28 22:09 UTC、comment id 3560886、原文）: "You do not need to reproduce files you do not use. You will be responsible for the code and permissible data needed to reproduce your solution and any datasets or intermediates you use in your solution."
+- 読み（こちらの読み。ハッシュの扱いと外し方には、主催者は直接答えていない）
+  - 載せただけで使わないファイルは、再現しなくてよい。再現の責任は、使うデータセットと中間物にある
+  - S: v4g を載せるが、開くのは v2 プール・`fp_bits.npy`・`casmi` のコード・RDKit の wheel だけ（§1.1）。v4g の中の行 8・9・10 の写しを S は使わない。したがって 761460 の答えの範囲では、それらは S の再現の対象にならない。ただし 764288 は v4g そのものを名指ししていて、回答はまだ 0 件。§1.1 の分かれ（名指しは不可）は残る
+  - T・版 1: 行 8・9 は Engine 2 が読む（使う）。そのため 761460 は T・版 1 の判定（危険〈不可〉）を変えない
+  - §1 と `rules-and-deps.md` §2.1 の判定は変えない
+
+**762314**（CHERRYPASHKA、2026-11-27 14:36 UTC、「Per-file eligibility of the public 0.509 notebook inputs now that training code is public ("reasonable delta", 11-22)」）
+
+- 問い（Q1〜Q8 の要約）
+  - Q1: Özer の Engine 1 の部品（fpnet-full1、v3-models の FPNet A/B、v4b-models の fe_A/B/D と ranker_v4b）。学習コードは公開されているが、作者が書いた穴（seed・コマンドの記録なし、fe_D の作り直しは対話的、実行後のスクリプトの編集）がある。それでも、「reasonable delta」の範囲としてそのまま使えるか
+  - Q2: prvsiyan の fp-models-v2 をそのまま使えるか
+  - Q3: ranker-features の `rank_train.npz` について、公開の builder が reasonable delta の範囲で作り直せるなら、ファイルをそのまま使ってよいか
+  - Q4: x1full と scorer-v2 は「公開キット＋同梱の config_used.json＋競技データ」でそのまま使えるか（作者の実行ノートは 403 と質問者）
+  - Q5: builder が残っていない候補バンク（ChEBI/LIPID MAPS、COCONUT、PubChemLite）は、自前の公開コードで同等に作り直せば足りるか
+  - Q6: 生成コードの無い表（megayak の `sim_rank_rows_nofp.npz`、ishankarnick の vt0・vtlp）は、756893 のとおり「自前の公開コードで作り直さない限り不可」でよいか
+  - Q7: 読まないファイル（761460 と同じ問い）
+  - Q8: 適合の確認は、賞だけでなくメダル・private の順位にも及ぶか
+- 回答: **主催者の回答は 0 件**。コメントは 2 件（commentCount 2）。削除済みの 1 件（11/30 11:41 UTC）と、参加者 Edwin Hauwert の 1 件（12/03 10:43 UTC、764288 への誘導）
+- 当たる部品
+  - T・版 1
+    - Q1 → 行 1・2・3A・3B・4（版 1 では 3A・3B・4 が残る）
+    - Q2 → 行 10、Q3 → 行 8、Q5 → 行 11a〜c
+    - Q6 → 行 9 と vt0・vtlp
+    - Q4 → 後段の x1full・scorer-v2
+  - S: 並びに使う部品（§1.1 の表）は、762314 の列挙に無い。S が開く v3-models はコードだけ。Q7 は 761460 の答えで済んでいる、と読む
+- Q6 の前提「vt0・vtlp に生成コードが無い」は、762314 の投稿（11/27）の後に古くなった。12/01 に生成コードが公開された（下）
+
+**vt0・vtlp の生成コード**（`ishankarnick/casmi26-vt-training-code`）
+
+- 確かめ方: 12/04 01:25 JST に `kaggle datasets metadata`・`kaggle datasets files --page-size 100`・`kaggle datasets download -f README.md`・`-f LICENSE` を実行した
+  - ライセンスの欄は MIT。LICENSE は「MIT License / Copyright (c) 2026 Ishan Karnick」
+  - ファイルは 31 件で、作成はすべて 2026-12-01 14:20 UTC
+- 中身（README の主張。走らせて確かめてはいない）
+  - vt0（47,702,392 行）は 4 段で作る
+    1. `pool_cid.py`
+    2. `build_tier.py --procs 10`（作者の機械で 37 分）
+    3. `merge_tier.py`（47,954,533 構造）
+    4. `tier_pc.py`・`export_tier.py`（プールの構造を除いて 47,702,392 行）
+  - vtlp `vt_lp_e1.npy` は 5 段で作る
+    1. `tf_logodds.py`
+    2. `lp_feat.py pool`・`lp_feat.py full`（94 分、12 コア）
+    3. `lprior.py prep` → `gbm --tag g1`（13 分）
+    4. `lprior.py mlp --tag m1/m3/m4`（各約 4 分）
+    5. `make_e1.py`
+    - e1 = 0.5·(g1 + mean(m1, m3, m4))（logit）。[−30, 30] に切って float16 で保存する
+  - 学習済みのモデル（`model_g1.txt`、`mlp_m{1,3,4}.pt`）、元の走りのログ（2026-11-10）、学習の行の鍵 `lprior_split_keys.npz` を同梱している
+  - 入力は 5 つ
+    - ahmedberatozer/casmi26-v2-pool（`pool_meta.parquet`・`train_structs.parquet`）
+    - casmi26-v4b-models の `derive.py`（46 の変換のうち 45 を使う）
+    - dmitriigluzdov の pubchem-popularity-prior（`pc_ik14.npy`・`pc_cid.npy`）
+    - dmitriigluzdov の panel-benchmark（`panel.parquet`）
+    - RDKit Contrib の NP_Score
+  - 最初の 2 つは v4g の写しから読んだ、と作者は書く。写しと元で `pool_meta.parquet`・`derive.py` の sha256 は同じ、とも書く。スペクトルは読まず、NIST は関わらない（作者）
+  - 作者が確かめたこと（12/01）
+    - `make_e1.py` が、保存したスコアから e1・g1 をバイト一致で作る
+    - g1 を同じ機械で学び直すと、バイト一致になる
+    - `lprior.py` は学習の前から変わっていない
+  - 作者が書いた穴
+    - 手順 1〜7 と MLP は、11/10 以降やり直していない
+    - MLP は MPS で学習していて、ビット単位では再現しない
+    - `merge_tier.py` の順序が固定されていない。約 1.1% の行で親が変わりうる。同じ質量の行の順も変わりうる
+    - 特徴を作った後に `lp_feat.py` を編集した（出力先を足しただけで、特徴は変えていないと作者）
+    - `vt_core.py` は 11/10 のものより新しい
+    - `tf_logodds.py`・`make_e1.py`・`export_pid.py` は、12/01 にコマンドの履歴から書き起こした
+- T が読むもの（`nb_base_312` で確かめた）
+  - dataset_sources に `ishankarnick/casmi26-vt0`・`ishankarnick/casmi26-vtlp` がある（vtpid は無い）
+  - セル 23 の `VT_CFG` は `'LP': 'vt_lp_e1.npy'`、`'W_LP': 0.25`。層は `vt_tfmask.npy` のあるフォルダ（vt0）
+  - 版 1 も T の 15 件を載せる（§1.1）
+- 判定への影響（こちらの読み。判定は変えない）
+  - vt0・vtlp の状態を、「生成コードが見つからない」から次に更新する: 生成・学習のコードが公開されている（MIT、12/01）。作者が書いた再現の穴がある。入力のうち 2 つは、764288 が名指しした v4g の写しから読んでいる（作者は元と sha256 が一致と書く）
+  - データの vt0・vtlp 自体は CC-BY-NC-SA-4.0（`isomer-evidence-features.md` §2）
+  - A6 の判定（可・条件つき・危険）はしていない。762314 の Q6 と 764183（「reasonable delta」の幅）の答えが出るまで決めない
+  - T・版 1 の判定は、もともと行 8・9 で危険（不可）なので変わらない
+- x1full
+  - README の最後には「bgunshui の公開の学習ノート `bgunshui/casmi26-scorer-train-public` で、train.parquet だけから学習した。設定は config_used.json」とある
+  - 12/04 01:26 JST に `kaggle kernels pull bgunshui/casmi26-scorer-train-public -m` を試したが、取れなかった（権限のエラーの文面）。762314 の「作者の実行ノートは 403」と合う。判定は未確認のまま
+- 未確認のまま
+  - scorer-v2（763617 も回答 0 件）
+  - combiner
+  - rr8
+  - `ranker_0.pkl`: `nb_base_312` のセル 20 とセル 23 が `casmi26-v3-models/**/ranker_0.pkl` を glob で探す。セル 23 はそのフォルダを VT の runner に渡す。どのデータセットの写しが当たるか、セル 20 と runner がそれをどう使うかは追っていない
+
+**この取得で見つけた、ほかの主催者の回答**（origin/main と PR #366 の docs で、番号の `git grep` が 0 件だったもの）
+
+- 763616（yuya、12/01 01:28 UTC。extlib-gnps-full のうち GNPS-NIST14-MATCHES 由来の約 117 行について）
+  - 主催者 12/01 17:56 UTC の原文: "As clarified in discussion 745832, GNPS-NIST14-MATCHES is allowed for library matching and training because it has been in GNPS for many years. You are not required to remove it."
+  - `rules-and-deps.md` の 11/21 の記録（117 行は可）と同じ向き。extlib-gnps-full が「危険（不可）」なのは生成コードが見つからないからで（`rules-and-deps.md` §2.3）、この答えは判定を変えない
+- 762928（Shyam Shetty、11/29。競技データで学習した重みのライセンスについて）
+  - 主催者 12/01 17:53 UTC の原文: "Yes, models trained on the competition data may be used in a winning solution and may be open sourced under MIT. That extends to models trained on a combination of the competition data and permissible external data (provided you comply with competition rules and licensing requirements)."
+  - 自前で学習した重み（A′-fp16、版 1 のランカー、foldq）を MIT で出してよい向きの答え。764475 の問い 1（他の参加者の重み）への答えではない
+- 764460（0.520 のノートの投稿）のコメント 3 件は、どれも参加者のもの（主催者の返信は無い）
+
+**回答待ちの題**（2026-12-04 01:23〜01:31 JST の commentCount。主催者の返事がまだ無いもの。L46: 毎回の段 1 でこの一覧の commentCount を読み直し、増えていたら開いてこの節に足す）
+
+- 764288: commentCount 0。名指しの 6 データセット（§1.1）。当たる候補: T・版 1・S
+- 764475: commentCount 0。公開の重み・事前学習済みのモデル・ライセンスの無い資産・MIST（§8.3）。当たる候補: T・版 1・S
+- 762314: commentCount 2（削除 1、参加者 1）。0.509 の入力のファイルごとの可否 Q1〜Q8（上）。当たる候補: T・版 1。S には直接は当たらない
+- 763617: commentCount 0。scorer-v2（Kaggle のライセンス欄が unknown）。当たる候補: T・版 1
+- 764183: commentCount 0。賞の確認で、作り直して得た private のスコアで採点するのか失格にするのか。「reasonable delta」の幅。確認がメダルにも及ぶか。当たる候補: すべて
+- 763883: commentCount 0。PubChem の構造だけの候補表（CID–SMILES の書き出しから自前で作る場合）。当たる部品: 行 15 の pubchem-tier の代わり（S の実行に要る部品、§1.1）
+- 750330 の 12/02 20:08 UTC の追いの問い（dead_signals_lab）: commentCount 7。fp-models-v2 を公開のスクリプトで学び直し、reasonable delta の範囲で合えば証拠になるか。主催者の最後の返信は 11/22 02:58 UTC。当たる部品: 行 10（T・版 1）
+- 761272 の 12/02 20:08 UTC の追いの問い（dead_signals_lab）: commentCount 2。公開ノートから改変したコードも 3.6.b に入るか。主催者の返信は 11/23 17:39 UTC の 1 件だけ。当たる部品は数えていない
+- 一覧から外したもの: 762228（commentCount 0、MIST の checkpoint）。どの候補も MIST を使わない（§8.3 の問い 4）
+
 ## 9. 結果を見る前に固定したこと・未確認の点
 
 - 固定したこと（この文書の commit の時点で、照会 fold CV の点は 1 つも計算されていない。#317 issuecomment-7339911859）
@@ -384,7 +499,9 @@ T・V1 の依存の内訳。
   - S の提出ノートと commit の突き合わせ（§1）→ **12/03 済み**（§1.1）。v2 プールの配布元と v4g の写しが同じバイトかは未確認
   - 764288 への主催者の答え（毎回の段 1 で読む）
   - 764475 への主催者の答え（同じく毎回の段 1 で読む。§8.3）
+  - 762314・763617・764183・763883 と、750330・761272 の 12/02 の追いの問いへの主催者の答え（§8.4 の回答待ちの一覧。毎回の段 1 で commentCount を読み直す）
   - TTP の後段の scorer-v2・x1full・vt0・vtlp・combiner・rr8 の重みの再現性の判定（#312 の表は「見つからない」までで、A6 の点検は未実施）
+    - **12/04 夜 更新**（§8.4）: vt0・vtlp は生成・学習のコードが公開された（MIT、12/01、作者が書いた穴あり）。判定は未確認のまま。x1full の学習ノートは取れなかった。scorer-v2・combiner・rr8 は未確認のまま
   - NPX・E180X が読む knowledge table・panel-benchmark、VT の `ranker_0.pkl`、F の S1（hengck23）の判定
   - 段 3 の包みをリポジトリに入れること（§1。§2 の 4 の条件。V1・V1+ の提出の前に済ませる）
   - V1 の提出の時間の実測（B5）
