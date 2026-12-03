@@ -42,7 +42,7 @@
 | **V1: 版 1** | T の Engine 1 の推論バンクを自前の A′-fp16 に、ランカー `ranker_v4b.pkl` を A′ の出力で学び直した自前の 4 本に替えたもの。版 1a、4 シャード（#317 issuecomment-7339911859） | 未提出。ノートは PR #318（draft、ランカーの sha256 は PENDING） | **危険（不可）**。T から 1・2 を除いただけ。内訳は下 |
 | **V1+: 版 1 ＋族 ownsc** | V1 の段 3 に族 `ownsc` の 3 列を足したもの（163 列、#352） | 未提出 | V1 と同じ。それに ownsc の部品の条件が足される（下） |
 | **V2: 版 2**（参考） | 工夫した自前 FPNet（#315、`fpnet-v2-prereg.md`）。12/7 の打ち切りまでに照会 fold CV で採用になったときだけ候補になる | 未提出 | V1 と同じ形 |
-| **S: score+prior**（自前の縮小版、#37） | fold-safe FPNet ＋ v2 プール ＋ 文献 prior。学習した並べ替えは持たない | 58119572、COMPLETE | **可**（`schedule.md` §4.2: 17・6・7・16）。ただし、提出したノートのコードがリポジトリのどの commit か（`--emit score_prior`、c86647d）は未確認。12/11 23:59 JST までに突き合わせる |
+| **S: score+prior**（自前の縮小版、#37） | fold-safe FPNet ＋ v2 プール ＋ 文献 prior。学習した並べ替えは持たない | 58119572、COMPLETE | **可**（`schedule.md` §4.2: 17・6・7・16）。ただし、提出したノートのコードがリポジトリのどの commit か（`--emit score_prior`、c86647d）は未確認。12/11 23:59 JST までに突き合わせる。**12/03 追記**: 突き合わせ済み（版 4 ＝ c86647d）。S も 764288 が名指ししたデータセット 2 件を読む（§1.1） |
 
 T・V1 の依存の内訳。
 
@@ -88,9 +88,75 @@ T・V1 の依存の内訳。
 
 **読み**
 
-- いまある候補のうち、再現性で「危険」が 1 つも無いのは S だけ
+- いまある候補のうち、再現性で「危険」が 1 つも無いのは S だけ（**12/03 訂正**: `rules-and-deps.md` §2.1 の判定で「危険」の行を持たないのは S だけ、が正しい。S も 764288 が名指しした attributed-v4g・pubchem-tier を読む。§1.1）
 - T・V1・V1+・V2 は、F の 8・9 と、TTP の extlib-gnps-full・FR 3-25 を共通に持つ。V1 にしても、この危険は減らない（替えるのは Engine 1 の 1・2 だけ）
 - そのため、T と V1 系統は**同じ理由で同時に失格になりうる**
+
+### 1.1 12/03 昼の見直し（主催者への質問 764288 と S の実行経路、#365）
+
+上の表と「読み」は 12/02 夕に書いたもの。12/02 20:02Z に参加者の質問 764288（Edwin Hauwert、「Provenance & Reproducibility of Widely-Used Third-Party Datasets」）が出て、次の 6 データセットを名指しした（主催者の回答は 12/03 12:15 JST の時点で 0 件。`kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/764288`）。
+
+- prvsiyan/casmi26-ranker-features（`rules-and-deps.md` §2.2 の行 8）
+- prvsiyan/casmi26-fp-models-v2（行 10）
+- megayak/casmi26-simulated-ranker-rows（行 9）
+- ahmedberatozer/casmi26-pubchem-tier（行 15）
+- dmitriigluzdov/casmi26-natural-product-knowledge-table（行 19 と表のほかの部分）
+- dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets（v4g。上流の写しを束ねたもの。764288 は「downstream aggregated bundles」として名指し）
+
+質問は 3 つ: (1) 生成コードと出どころの確かめが無いこの 4 系統に頼る最終提出は、順位・賞の対象か (2) NIST などの禁止は、出どころを示せない中間の表・候補表・学習済みの重みにも及ぶか (3) 締切の前に裁定を出すか。
+
+**S の実行経路（12/03 に確かめたこと。計算はしていない）**
+
+- 提出 58119572 は `taichiiiii/casmi26-ranker-submit` の **版 4** の出力
+  - 提出の記録の URL が `scriptVersionId=366819110`。このカーネルの提出は 2 件で、58111373（02:01:52 UTC）と 58119572（07:41:39 UTC）
+  - 版 3 の出力 `submission.csv` の時刻は 01:57、版 4 は 07:39。版 2・3 のコードは同じで `--emit` が無い（ランカーの提出）。版 4 だけが `--emit score_prior` を持つ
+  - 版 4 の 3 セルのコードは、c86647d の `kernels/casmi26_ranker/notebook.ipynb` の 3 セルと一致（連結した文字列の sha256 が両方 `8fdd4958…c370e`）。dataset_sources 6 件は c86647d・origin/main の `kernel-metadata.json` と同じ集合
+  - コードのデータセット `taichiiiii/casmi26-ranker-code` は版 3（2026-11-08 05:09 UTC、メモ「emit score_prior (#37)」）が最新で、版 4 の実行（約 05:10〜07:39 UTC）に載ったのはこの版。中のスクリプト 8 本は c86647d の同じパスと sha256 が一致。リポジトリに無い 7 ファイル（`data/holdouts/v3_c1/*`、`outputs/holdouts/v3_c1/truth.csv`、`outputs/ranker/model_c2p.txt`、`data/ext/frag/frag_rescore.py`）は、S の経路では並びに効かない（下の表）
+  - 入力の版（11/08 05:10 UTC の時点の版。どれもその後の版は無い）: attributed-v4g 版 9（10-28）、pubchem-popularity-prior 版 13（10-27）、pubchem-tier 版 1（09-23）、fold-safe-fpnet 版 5（10-21）、metric/rdkit-2026-3-3-wheel 版 1（09-08）
+  - 版 4 のログで `OWN_`・`FAILED`・`Traceback`・`error` は 0 行（読んだもの: `casmi26-ranker-submit.log`）。`counts` は ranker 0・fallback_score_prior 400・fallback_cco 0
+- S の並びは、手順 1（ロジット）と手順 3（`run.py --stages score,prior`）だけで決まる。手順 2（score,prior,lib,pubchem）と手順 4（特徴量・ランカー）は回るが、並びには効かない。行番号は c86647d のもの
+
+| 手順（`ranker_submission.py`） | 開くファイル | データセット | 出どころ | 並びに効くか（根拠の行） |
+|---|---|---|---|---|
+| ノートのセル 1 | `rdkit-2026.3.3-cp312-…whl` | **v4g** の `rdkit-2026-3-3-wheel/`（ログの JSON 17・18 行。glob の並びで metric のものより先に当たる） | RDKit（BSD-3）の配布 wheel。metric のものと同じファイル名。sha256 は比べていない | 環境として効く（指紋の計算） |
+| 1 `local_fold0_logits.py` | `fpnet_fold0.pt` | fold-safe-fpnet（行 17） | dmitriigluzdov のキット（`train_fivefold.py` ほか） | 効く（60・66・82 行 → z） |
+| 1 | `casmi/chem.py`・`fpnet.py`・`spectra.py` | **v4g** の `casmi26-v3-models/code/`（22〜24 行） | TC のコード。TC の同じパスと sha256 が 3 本とも一致（`99474f23…69f1`、`0ea6e372…7608`、`e2481761…ae74`。v4g はローカルの写しで照合、版 9 と同じかは時刻〈10-28 06:10〉からの推定） | 効く |
+| 1 | `test.parquet` | コンペのデータ | — | 効く |
+| 2 `run.py --stages score,prior,lib,pubchem` | `pc_mass.npy`・`pc_off.npy`・`pc_smiles.npy` | **pubchem-tier**（行 15。セル 1 の `find("pc_smiles.npy")` が先に当てるもの。popularity-prior の中にも写し `casmi26-pubchem-tier/` がある、ログの JSON 11 行） | TC `scripts/02c_build_pubchem.py`（sha256 `f5ff88cd…e0c1`、docstring「PubChem CID-SMILES + CID-Mass -> … pc_{mass,off,smiles,cid}.npy」と 91〜92 行の `np.save` を読んだ）。入力の PubChem の版は記録が無い | **効かない**。手順 3 は手順 2 の出力を読まない（`run.py` 188 行で `need_lib` は偽、238 行の pubchem の枝に入らない。読むのは 172・60〜62・175・176・186〜187 行だけ）。`ranker_submission.py` 146 行で `--emit score_prior` のときランカーの並びは空、144 行の予備は手順 3 の出力。**ただし実行には要る**: 81 行 `check=True` で手順 2 が落ちると手順 3 が回らず、ノートの予備は sample_submission になる |
+| 2 | `train.parquet`（参照スペクトル） | コンペのデータ | — | 効かない（同上。`library.py` 44 行） |
+| 3 `run.py --stages score,prior` | `casmi26-v2-pool/pool_meta.parquet`・`fp_bits.npy` | **v4g**（v2 プールの写し。行 6・7） | TC `01`・`02`・`05_build_pool.py`（行 6）、`04_make_split.py`（行 7） | 効く（60・175・195〜203・219 行） |
+| 3 | `pool_popularity.csv` | pubchem-popularity-prior（行 16） | データセットの `scripts/` | 効く（62〜64・100 行） |
+| 3 | `pc_logits.npz` | 手順 1 の出力 | 自前 | 効く（172・198 行） |
+| 4 `ranker_features.py`、`build_lists` | 手順 2 のキャッシュ、`frag_rescore.py`、`model_c2p.txt` | コードのデータセット（自前、`frag_rescore.py` は行 12 の写し） | 自前 ＋ 行 12 | 効かない（146 行で使わない。結果は 151 行の `diagnostics` だけ。ログの `top1_pubchem 0.705` は使われなかったランカーの並びの値で、S の提出の値ではない）。143 行で落ちてもノートの予備は手順 3 の出力を使うので並びは同じ |
+
+- 名指しの 6 件と S
+  - 直接載せて、ファイルを開くもの: **attributed-v4g**（v2 プール・`fp_bits.npy`・TC と同じ `casmi` のコード・RDKit の wheel。並びに効く）、**pubchem-tier**（実行に要るが並びには効かない）
+  - 開かないもの: ranker-features・fp-models-v2・simulated-ranker-rows（v4g の中に写しのフォルダがあるが、S のコードが開く v4g のパスは `casmi26-v2-pool/`・`casmi26-v3-models/code/`・`rdkit-2026-3-3-wheel/` だけ）、knowledge-table（載せていない）
+- pubchem の段を外した S を作れるか（コードの読みだけ。作っていない）: **作れる**
+  - `--emit score_prior` のとき手順 2・4 と 143・151 行を飛ばす（手順 3 は手順 2 の出力を読まないので、並びは変わらないはず。走らせて確かめてはいない）。セル 1 の `data/ext/pubchem_tier` のリンクと dataset_sources の pubchem-tier も外す（popularity-prior の中の写しが当たらないように、リンクそのものを消す）
+  - v4g も外すなら、v2 プールを配布元 `ahmedberatozer/casmi26-v2-pool` から、`casmi` のコードを TC から、wheel を metric から読む。配布元の v2 プールと v4g の写しが同じバイトかは**未確認**
+  - どちらも新しい提出になる（S の 58119572 はいまの経路の出力）。作るか・出すかはオーナーの判断（§8 Q2）
+
+**版 1・T と名指しの 6 件**（dataset_sources は `nb_base_312/kernel-metadata.json`〈T。Kaggle の `taichiiiii/casmi26-ttp-baseline` を 12/03 に pull して同じ集合〉と PR #318 head 5ec8c6f の `kernels/casmi26-ttp-ownfp-lgbm{,-v400}/kernel-metadata.json`〈版 1。T の 15 件 ＋ `taichiiiii/casmi26-v1-ranker-local`、kernel_sources に A′-fp16〉）
+
+| 名指し | T | 版 1 | 読む部品（`lineage-reproducibility.md` §2 の「使われる場所」。このカードでは F のコードを追い直していない） |
+|---|---|---|---|
+| prvsiyan/casmi26-ranker-features | 直接は載せない。v4g の写し `casmi26-ranker-features/` | T と同じ | 行 8 `rank_train.npz` → F セル 32 の HGB（Engine 2、並びに効く） |
+| prvsiyan/casmi26-fp-models-v2 | v4g の写し `casmi26-fp-models-v2/` | T と同じ | 行 10 → F セル 32 `pv_fp.load_fp_models`（Engine 2 の特徴） |
+| megayak/casmi26-simulated-ranker-rows | v4g の写し `casmi26-simulated-ranker-rows/` | T と同じ | 行 9 → F セル 32 `fit_rankers` |
+| ahmedberatozer/casmi26-pubchem-tier | 直接は載せない。v4g の `pubchem_tier__pc_*.npy` と popularity-prior の中の `casmi26-pubchem-tier/` に写し（どちらを開くかは未追跡） | T と同じ | 行 15 → F セル 34・43（PubChem の差し込み） |
+| dmitriigluzdov/casmi26-natural-product-knowledge-table | **直接載せる** | **直接載せる** | 行 19 → F セル 36（外部参照スペクトル）。TTP の後段 NPX・E180X も読む（未確認の部分は §1 の上のとおり） |
+| dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets | **直接載せる** | **直接載せる** | 行 1〜3・5〜11・13・14 ほかの写し（版 1 は 1・2 を自前に替える） |
+
+**§1 の判定の見直し（変えた理由: 764288 が、こちらが「可」「可（条件つき）」とした部品の配布元を名指しし、主催者の回答がまだ無いため。規則の読み方〈`rules-and-deps.md` §2.1〉は変えていない）**
+
+- 行 10（prvsiyan の FP モデル）: 「可（条件つき）」→ **「可（条件つき）。ただし 764288 で名指し、回答待ち」**。T・版 1 が v4g の写しで読む。行 8・9 と同じ Engine 2 にあり、T・版 1 の判定（危険〈不可〉）はもともと行 8・9 で決まっているので、最終 2 本の推奨は変わらない
+- 行 15（PubChem 層）: 「可」→ **「可（条件つき）。764288 で名指し、回答待ち」**。生成コード（TC `02c_build_pubchem.py`）はあり、764288 の「No public build/replicator script」とは食い違う（764288 は TC を見ていない可能性。こちらの読み）。入力の PubChem の版の記録は無い（3545025 の条件を満たしていない）。S はこれを実行に要するが、並びには効かない
+- 12/02 夕の「読み」の「いまある候補のうち、再現性で『危険』が 1 つも無いのは S だけ」は**訂正する**: S も名指しの 2 件（attributed-v4g、pubchem-tier）を載せて開く。正しくは「`rules-and-deps.md` §2.1 の判定で『危険』の行を持たないのは S だけ。ただし S も 764288 が名指しした 2 データセットを読み、並びに効くのは v4g の写しの v2 プール・`fp_bits.npy`・TC と同じ `casmi` のコード。これらには TC の生成コードがある」
+- 12/02 夕の S の行の「提出したノートのコードがどの commit か未確認」は、上のとおり**突き合わせ済み**（c86647d と一致）。入力の版も上に書いた
+- 主催者の答えによる分かれ（推奨は §8 で聞く。ここでは決めない）
+  - 「生成コードがあれば可」なら、S は残る（並びに効く部品はどれも TC・キット・popularity-prior の生成コードがある）。T・版 1 は行 8・9 でもともと危険
+  - 「名指しのデータセットとその写しの束（v4g）は、生成コードの有無にかかわらず不可」なら、S も今の経路のままでは危険になる。その場合の S の代わりは、上の「pubchem の段と v4g を外した S」（新しい提出が要る）
 
 ## 2. 候補になれる条件（どの枠でも同じ。Public の高さは入らない）
 
@@ -166,6 +232,7 @@ T・V1 の依存の内訳。
 
 - **2 本目 = S（score+prior、58119572）**
   - 「危険」が 1 つも無く（§1）、隠れテストで COMPLETE の提出があるのは、いま S だけ
+  - **12/03 追記**: S も 764288 の名指しの 2 件（attributed-v4g、pubchem-tier）を読む。主催者の答えが「名指しのものは生成コードがあっても不可」なら、S もいまの経路では危険になる（§1.1）
   - 12/11 23:59 JST までに §2 の 4（提出したノートのコードと commit の突き合わせ、入力の版の記録）を満たすことが条件
 - **選んだ理由**: 次の 3 つで、Public は使っていない
   - オーナー 11/22 の決定 1 の「再現できる枠」
@@ -250,9 +317,11 @@ T・V1 の依存の内訳。
 ### 8.2 質問
 - **Q0（必須）**: §3・§4 の規則で出した最終 2 本（1 本目・2 本目）でよいか。8.1 の (a)〜(f) を含めて確かめる
   - 材料として、V1 系統の Public と T の 0.511 を並べて添える（参考。選択には使わない）
+  - **12/03 追記**: 764288（12/02 20:02Z、6 データセットを名指し）への主催者の答えを添える。答えが無いままなら「回答なし」と書き、§1.1 の分かれ（生成コードがあれば可／名指しは不可）のどちらでも推奨が成り立つかを並べる。T・版 1 は名指しの 2 件を直接、4 件を v4g の写しで読む。S は 2 件（v4g・pubchem-tier）を読む
 - **Q2（2 本目、S を推奨）**: S（再現性の保険、§4）でよいか。それとも、失格の危険を承知で T を置くか
   - 材料: T を置くと、2 本とも同じ理由（F の 8・9、TTP の extlib・FR 3-25）で失格になりうる
   - S の Public は T より低い（参考、選択には使わない）
+  - **12/03 追記**: 764288 で S も影響を受けうる（attributed-v4g の v2 プール・`fp_bits.npy`・`casmi` のコードが並びに効き、pubchem-tier は実行に要る）。答えが「名指しは不可」なら、S の代わりに「pubchem の段と v4g を外した S」（§1.1、コードの読みでは作れる、新しい提出が要る）を作って出すかも併せて聞く
 - **Q3（返事が無いまま締切に近づいたとき）**: 12/12 の質問に、「12/14 12:00 JST までに返事が無ければ、推奨どおりの 2 本を Kaggle の画面で選んでよいか」を併せて聞く
   - 12/13 18:00 JST までに返事が無ければ、もう一度だけ聞く
   - 事前の許可も確定も無いまま、こちらから最終を選ぶことはしない
@@ -270,7 +339,8 @@ T・V1 の依存の内訳。
   - 凍結 12/12
   - オーナーに聞く日 12/12
 - 未確認（12/11 23:59 JST までに埋める）
-  - S の提出ノートと commit の突き合わせ（§1）
+  - S の提出ノートと commit の突き合わせ（§1）→ **12/03 済み**（§1.1）。v2 プールの配布元と v4g の写しが同じバイトかは未確認
+  - 764288 への主催者の答え（毎回の段 1 で読む）
   - TTP の後段の scorer-v2・x1full・vt0・vtlp・combiner・rr8 の重みの再現性の判定（#312 の表は「見つからない」までで、A6 の点検は未実施）
   - NPX・E180X が読む knowledge table・panel-benchmark、VT の `ranker_0.pkl`、F の S1（hengck23）の判定
   - 段 3 の包みをリポジトリに入れること（§1。§2 の 4 の条件。V1・V1+ の提出の前に済ませる）
