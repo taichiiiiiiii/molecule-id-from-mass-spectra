@@ -1,0 +1,18 @@
+Py3.13 compat install OK (4 pure wheels + 1 rdkit wheel)
+GLACIER ENV READY | pkg=/kaggle/input/datasets/ahmedberatozer/casmi26-glacier | rdkit=2026.03.3 | stubbed=['pygmtools']
+Loaded pretrained GLACIER: 15,108,154 params | []
+GLACIER-valid structures: 271,711 / 277,566 in 157.2s
+All-lib positive GLACIER-eligible spectra (capped 12/mol): 1,089,497 across 248,585 mols
+DATA READY in 285.3s | {'val_fold': 0, 'train_spectra': 860174, 'train_np_spectra': 53966, 'train_molecules': 198693, 'val_np_isomer_groups': 500, 'overlap': 0, 'nist_rows_removed': 0}
+EPOCH 0 (PRETRAINED GLACIER) in 91.5s: {'n_groups': 500, 'val_isomer_mrr': 0.75871, 'val_isomer_r1': 0.624, 'val_pairwise_acc': 0.82303, 'val_true_entropy_sim': 0.3746}
+Trainable params: graph=4,006,428, inten=6,835,738, frozen_bp=4,265,988
+EPOCH 01 VAL: {'epoch': 1, 'train_spec_loss': 0.53884, 'train_rank_loss': 0.43033, 'n_groups': 500, 'val_isomer_mrr': 0.77185, 'val_isomer_r1': 0.64, 'val_pairwise_acc': 0.84059, 'val_true_entropy_sim': 0.4092, 'elapsed_s': 1256.6}
+EPOCH 02 VAL: {'epoch': 2, 'train_spec_loss': 0.51377, 'train_rank_loss': 0.41053, 'n_groups': 500, 'val_isomer_mrr': 0.77126, 'val_isomer_r1': 0.636, 'val_pairwise_acc': 0.84199, 'val_true_entropy_sim': 0.41466, 'elapsed_s': 2100.0}
+EPOCH 03 VAL: {'epoch': 3, 'train_spec_loss': 0.50767, 'train_rank_loss': 0.39842, 'n_groups': 500, 'val_isomer_mrr': 0.77032, 'val_isomer_r1': 0.636, 'val_pairwise_acc': 0.83989, 'val_true_entropy_sim': 0.41433, 'elapsed_s': 2968.9}
+EPOCH 04 VAL: {'epoch': 4, 'train_spec_loss': 0.50474, 'train_rank_loss': 0.39836, 'n_groups': 500, 'val_isomer_mrr': 0.78014, 'val_isomer_r1': 0.652, 'val_pairwise_acc': 0.84586, 'val_true_entropy_sim': 0.41643, 'elapsed_s': 3889.4}
+EPOCH 05 VAL: {'epoch': 5, 'train_spec_loss': 0.50028, 'train_rank_loss': 0.37807, 'n_groups': 500, 'val_isomer_mrr': 0.7828, 'val_isomer_r1': 0.658, 'val_pairwise_acc': 0.84515, 'val_true_entropy_sim': 0.41756, 'elapsed_s': 4736.1}
+EPOCH 06 VAL: {'epoch': 6, 'train_spec_loss': 0.5039, 'train_rank_loss': 0.38805, 'n_groups': 500, 'val_isomer_mrr': 0.77085, 'val_isomer_r1': 0.636, 'val_pairwise_acc': 0.84199, 'val_true_entropy_sim': 0.41804, 'elapsed_s': 5575.3}
+EPOCH 07 VAL: {'epoch': 7, 'train_spec_loss': 0.48866, 'train_rank_loss': 0.3742, 'n_groups': 500, 'val_isomer_mrr': 0.7737, 'val_isomer_r1': 0.64, 'val_pairwise_acc': 0.84129, 'val_true_entropy_sim': 0.41742, 'elapsed_s': 6402.4}
+EPOCH 08 VAL: {'epoch': 8, 'train_spec_loss': 0.49216, 'train_rank_loss': 0.37565, 'n_groups': 500, 'val_isomer_mrr': 0.77355, 'val_isomer_r1': 0.64, 'val_pairwise_acc': 0.84059, 'val_true_entropy_sim': 0.41917, 'elapsed_s': 7225.0}
+EPOCH 09 VAL: {'epoch': 9, 'train_spec_loss': 0.4969, 'train_rank_loss': 0.37893, 'n_groups': 500, 'val_isomer_mrr': 0.76611, 'val_isomer_r1': 0.628, 'val_pairwise_acc': 0.83603, 'val_true_entropy_sim': 0.41779, 'elapsed_s': 8055.6}
+EPOCH 10 VAL: {'epoch': 10, 'train_spec_loss': 0.48837, 'train_rank_loss': 0.3736, 'n_groups': 500, 'val_isomer_mrr': 0.77244, 'val_isomer_r1': 0.64, 'val_pairwise_acc': 0.84199, 'val_true_entropy_sim': 0.41748, 'elapsed_s': 8882.8}

@@ -1,0 +1,109 @@
+{
+ "rdkit_local": "2026.09.1",
+ "n_structures_rows": 277566,
+ "n_mol_info": 271711,
+ "canon_fail": 404,
+ "heavy_out": 3772,
+ "train_parquet_rows": 2539608,
+ "rows_mask": 1538146,
+ "rows_head12": 1089497,
+ "rows_dropped": 15000,
+ "train_spectra": 860174,
+ "train_structures": 198693,
+ "val_fold0_structures_with_spectra": 49543,
+ "train_spectra_by_family": {
+  "other": 8496,
+  "timsTOF": 487848,
+  "TOF": 58213,
+  "Orbitrap/FT": 297815,
+  "QQQ": 5124,
+  "IT": 2678
+ },
+ "train_spectra_by_lib": {
+  "drug_plus": 1794,
+  "enveda-180": 487820,
+  "gnps": 102353,
+  "masaryk": 119,
+  "massbank": 14508,
+  "mona": 13791,
+  "msdial": 3848,
+  "pluskal_ms2": 209166,
+  "riken": 14121,
+  "spectraverse": 12626,
+  "enveda-np-examples": 28
+ },
+ "per_query_fold": {
+  "np": {
+   "n_struct": 250,
+   "in_train_raw": 190,
+   "in_train_canon": 190,
+   "share_canon": 0.76,
+   "fold_identity_counts": {
+    "0": 55,
+    "2": 52,
+    "1": 51,
+    "3": 47,
+    "4": 45
+   }
+  },
+  "nplib": {
+   "n_struct": 3000,
+   "in_train_raw": 1954,
+   "in_train_canon": 1958,
+   "share_canon": 0.6527,
+   "fold_identity_counts": {
+    "2": 620,
+    "1": 606,
+    "4": 599,
+    "3": 592,
+    "0": 583
+   }
+  },
+  "plusk": {
+   "n_struct": 600,
+   "in_train_raw": 446,
+   "in_train_canon": 446,
+   "share_canon": 0.7433,
+   "fold_identity_counts": {
+    "4": 132,
+    "3": 125,
+    "2": 118,
+    "1": 118,
+    "0": 107
+   }
+  },
+  "syn": {
+   "n_struct": 1500,
+   "in_train_raw": 1105,
+   "in_train_canon": 1105,
+   "share_canon": 0.7367,
+   "fold_identity_counts": {
+    "1": 314,
+    "2": 303,
+    "3": 296,
+    "0": 294,
+    "4": 293
+   }
+  },
+  "twin": {
+   "n_struct": 156,
+   "in_train_raw": 99,
+   "in_train_canon": 103,
+   "share_canon": 0.6603,
+   "fold_identity_counts": {
+    "0": 41,
+    "2": 35,
+    "4": 27,
+    "1": 27,
+    "3": 26
+   }
+  },
+  "all": {
+   "n_struct": 5506,
+   "in_train_raw": 3794,
+   "in_train_canon": 3802,
+   "share_canon": 0.6905
+  }
+ },
+ "seconds": 83.0
+}
