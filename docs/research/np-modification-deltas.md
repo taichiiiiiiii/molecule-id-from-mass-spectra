@@ -7,16 +7,16 @@
 - 結論（選ぶ半分の 82 照会だけ。記述として読み、検定はしていない）
   1. np の c3 照会は、すでに 40%（33/82）が今の生成器で届いている（段 A）。nplib は 16.7%（165/986）、syn は 2.7%、plusk は 3.2%
   2. 届いていない 49 照会のうち、近い構造（同じ Murcko 骨格かつ Tanimoto ≥ 0.85）が親にあり、1 段の編集で届きうるものは 7（B 6、E2 1）。そのうち ±CH2 は 3。np は照会の数そのものも少ない（c3 3,527 のうち 167、4.7%）。この 3 点が「np 2/111」の説明として数と合う（原因として確かめたのではなく、数が合うという読み）
-  3. np で届いていない照会の多くは、近傍 100 件に近い構造が無い（D 12、E2 のうち近傍にも無い 22。計 34、41%）。これは編集では届かず、近傍の検索（類縁体の探し方）の問題である
+  3. np で届いていない照会の多くは、近傍 100 件に近い構造が無い（D 12、E2 のうち近傍にも無い 22。計 34 で、np 82 照会の 41%、届いていない 49 の 69%）。これは編集では届かず、近傍の検索（類縁体の探し方）の問題である
   4. 文献で天然物に多い修飾は、配糖体化（COCONUT の 12% が糖を持つ）と、分子ネットワークの質量差（±H2・±C2H4・±CH2・±H2O・±O）。正解と最も近い親の式の差に糖が出たのは、選ぶ半分の B∪E2 全体で 1 件だけ（np の E2、親との Tanimoto 0.35）。今の親の選び方では「糖の付け外し」の候補源の上限は小さい
 
 ## 2. 出典（印: ◎ 本文を開いて読んだ／○ abstract・要約だけ／△ 未確認）
 1. ◎ Bittremieux W, et al. "Open access repository-scale propagated nearest neighbor suspect spectral library for untargeted metabolomics". *Nat Commun* 14, 8488 (2023). doi:10.1038/s41467-023-44035-y、PMC10733301。PMC の HTML で Results（suspect library の作り方、質量差の節）と Methods（suspect library の作成）を読んだ。Fig. 2c、Supplementary Data 2・3（質量差の全一覧）は開いていない。CC BY 4.0（確認）
    - 要点: 公開データ 1,335 プロジェクト（MS/MS 5.21 億スペクトル）の分子ネットワークで、注釈つきスペクトルとつながった非ゼロの質量差を持つスペクトルを「suspect」として集めた（87,916 件）。10 回未満の質量差は除いた。頻出の質量差は 1,350 個で、多い順に ±2.016（H2）、±28.031（C2H4、ジメチル化・エチル化）、±14.016（CH2、メチル化）、±18.011（H2O）、±15.995（O、酸化・水酸化）。1,350 のうち 852 は説明がついていない。例として、ペントースとヘキソースの差 CH2O（−30.010）、アセチル −42.010 が挙がっている
-2. ◎ Hartmann AC, Petras D, Quinn RA, et al. "Meta-mass shift chemical profiling of metabolomes from coral reefs". *PNAS* 114(44): 11685〜（終わりのページは確かめていない）(2017). doi:10.1073/pnas.1710248114、PMC5676912。Europe PMC の全文 XML で Results と Discussion の冒頭を読んだ。Table 1 と Table S1（質量差ごとの割合）は画像なので、数値は読んでいない。ライセンスは「PNAS license」の open access（CC ではない）
+2. ◎ Hartmann AC, Petras D, Quinn RA, et al. "Meta-mass shift chemical profiling of metabolomes from coral reefs". *PNAS* 114(44): 11685–11690 (2017). doi:10.1073/pnas.1710248114、PMC5676912。Europe PMC の全文 XML で Results と Discussion の冒頭を読んだ。Table 1 と Table S1（質量差ごとの割合）は画像なので、数値は読んでいない。ライセンスは「PNAS license」の open access（CC ではない）
    - 要点: サンゴ礁の生物 7 種の分子ネットワーク（cosine > 0.6）で、5 組以上が m/z 0.001 以内に重なる質量差を数えた。62 個のうち 10 個は付加体・アーティファクトで、注釈がついたのは 13 個。多い 10 個のうち 7 個に注釈がつき、ネットワークの組のほぼ 50% を占める: m/z 2.016（H2）、14.016（CH2）、28.032（C2H4）、56.064（C4H8）、26.016（C2H2）、18.010（H2O）、12.000（C）。質量差 0 の組（異性体）も多かったが、統合・分割の恐れがあるとして除いている
 3. ◎ Schaub J, Zielesny A, Steinbeck C, Sorokina M. "Description and Analysis of Glycosidic Residues in the Largest Open Natural Products Database". *Biomolecules* 11(4) (2021). doi:10.3390/biom11040486、PMC8063959。Europe PMC の全文 XML で Methods 2.1 と Results 3.1.1 を読んだ。3.1.2 以降（細菌の糖、ZINC との比較）は読んでいない。CC BY（確認）。コード https://github.com/JonasSchaub/GlycosylationStatistics は MIT（GitHub API で確認）。Sugar Removal Utility（CDK ベース）本体のリポジトリ名は確かめていない
-   - 要点: COCONUT（2020-10 版、401,624 構造）では、11.98%（48,118）が糖を 1 つ以上持つ。そのうち 49.42% は糖が 1 つだけで、74.86% は末端の環状糖だけを持つ。糖の部分 99,943 のうち 78.80% は O-グリコシド結合の末端環状糖で、環状糖の 95.89% はピラノース。データベースは歴史的に「アグリコンで構造決定する」偏りがあり、配糖体は少なめに見えているかもしれない、と著者は述べている
+   - 要点: COCONUT（2020-10 版、401,624 構造）では、11.98%（48,118）が糖を 1 つ以上持つ。そのうち 49.42% は糖が 1 つだけ。環状糖を持つ分子（46,979）の 74.86% は末端の環状糖だけを持つ。糖の部分 99,943 のうち 78.80% は O-グリコシド結合の末端環状糖で、環状糖の 95.89% はピラノース。データベースは歴史的に「アグリコンで構造決定する」偏りがあり、配糖体は少なめに見えているかもしれない、と著者は述べている
 4. ○ "Structure-centric searching enables global mapping of the public metabolome"（*Nat Biotechnol* 2026、doi:10.1038/s41587-026-03082-8）。検索結果の要約だけ。修飾を指定する検索（水酸化・メチル化・グルクロン酸化など）の例として、+15.99・−14.02・+43.99（カルボキシ化）・+148.04（ペントース）が挙がっている。本文は読んでいない
 - 既読の確認: 上の 4 本の DOI・PMC・著者名・キーワード（MeMSChem、Sugar Removal、suspect spectral）を `git grep` した。対象は origin/main と open の research PR 8 本（#362・#368・#370・#371・#373・#375・#377・#379）の docs で、どれにも無かった。「Bittremieux」は `diagnostic-reporters.md`（MESSAR の著者の一人）にだけあり、別の論文である。MINE・BioTransformer・ModiFinder は #368 で既読なので、読み直していない
 
@@ -28,7 +28,7 @@
 ## 3. 照会の分け方（数える前に #369 に記録: issuecomment-7391463808、2026-12-04 05:35 JST）
 - TC の c3 照会 3,527（`c3_decompose_per_query.csv`、PR #370。正解の sid はすべて別）を、`sha256(str(sid))` の偶奇で分けた。偶数が **選ぶ半分**、奇数が **確かめる半分**
 - 照会の数（選ぶ／確かめる）: np 82/85、nplib 986/976、syn 480/517、plusk 218/183、合計 1,766/1,761
-- 確かめる半分は、照会の数と、半分をまたぐ canonical key の数（1 個。正解の別名が 2 つの半分に分かれている）のほかは計算していない。スクリプトは ctx・式を読む前に選ぶ半分へ絞っている
+- 確かめる半分は、照会の数と、半分をまたぐ canonical key の数（1 個。正解の別名が 2 つの半分に分かれている）のほかは計算していない。スクリプトは確かめる半分の行も読み込む（PR #370 の per_query.csv と ctx の pickle の全体）が、親・Tanimoto・式の計算は選ぶ半分についてだけ行う
 - 開示
   - B 段の式の差の全体の集計（±CH2 102・同じ式 37・±C2H4 49 など、PR #370・日報 Q5）は、両方の半分を合わせて既に見ている。B 段については、確かめる半分も完全に未見とは言えない。E2 段の式の差は、この項目で初めて、選ぶ半分についてだけ数えた
   - 下の 5 節の推奨の順は、選ぶ半分の分解を見た後に決めた
