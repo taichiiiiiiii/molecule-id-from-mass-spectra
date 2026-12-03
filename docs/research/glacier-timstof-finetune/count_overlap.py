@@ -9,7 +9,7 @@ TC の照会 fold（np・nplib・syn・plusk・twin）の重なりを、正解�
   かつ ik14 ∈ mol_info。ファイル順に ik14 ごと先頭 12 行（groupby.head(12)）
 - 各行: precursor 有限かつ > 50、NH4 / H2O の付け替え（ピークの切り）、clean_target_peaks（≥3 ピーク）
 - fold_identity != 0 の行が学習の記録。学習の構造 = その ik14 の集合
-近似: RDKit はローカルの版（ノートは 2025.03 か 2026.03）。gl_runner.canon は ds/gl_runner.py の写しの規則を再実装。
+近似: RDKit はローカルの版（ノートのログでは 2026.03.3）。gl_runner.canon は ds/gl_runner.py の写しの規則を再実装。
 """
 import collections, json, sys, time
 import numpy as np, pandas as pd, pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq

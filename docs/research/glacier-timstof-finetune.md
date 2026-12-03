@@ -10,8 +10,8 @@
 
 - 先例は **timsTOF だけの微調整ではない**（確認）。ノートの題とセル 0 は「Enveda-180 timsTOF spectra」と書くが、コードは装置を絞らず、NIST を除く全ライブラリの正イオンのスペクトルで学習する。こちらでコードの規則を再現すると、学習のスペクトル 860,174 本のうち timsTOF は 487,848 本（56.7%）、Orbitrap/FT が 297,815 本（34.6%）。この数と学習の構造の数 198,693 は作者のログの値と一致した（下の §3）。12/03 夜の日報 Q5 の「Enveda-180 timsTOF（`fold_identity != 0`）で微調整」は不正確だったので、ここで訂正する
 - **先例の重みは照会 fold の CV にも v3 にも使えない**（確認）。学習に入る構造は、TC の照会 fold の構造 5,506 のうち **3,802（69.1%、canonical）**。fold ごとでは np 76.0%・nplib 65.3%・plusk 74.3%・syn 73.7%・twin 66.0%。照会 fold は `fold_identity` 0〜4 にほぼ均等に散っていて（np: 55 / 51 / 52 / 47 / 45）、`fold_identity != 0` で学習すると各照会 fold の約 8 割を見る。スキルの記録（#314 の fold モデルは各照会 fold の約 80% を見ている）と同じ形。元の GLACIER の重みの MassSpecGym の漏れ（照会の 36.8%、#361 §7）に、この漏れが加わる
-- 先例の効き（作者の値、途中）: 自分で作った fold 0 の天然物の異性体の 500 群（正解＋同じ式の候補 最大 9）で、微調整前 MRR 0.7587 → 10 エポックまでの最良 0.7828（エポック 5、+0.024）。最良のエポックをこの評価の集合で選んでいるので楽観側。500 群の MDE は sd(Δrr) = 0.3 と置くと約 0.038（sd ≤ 1 の上界なら 0.125）で、**+0.024 は MDE より小さい**
-- 照会 fold で安全な自前の微調整は**設計できる**（§5）: TC の照会 fold の構造 5,506（raw・canonical・別名）と v3 の正解を学習から外した 1 本（#352 の A′ と同じ外し方）。ms-pred（MIT）の関数を直接呼ぶ自前のコードで書く。止め方は内部の検証 2% の事前登録の収束の規則
+- 先例の効き（作者の値、途中）: 自分で作った fold 0 の天然物の異性体の 500 群（正解＋同じ式の候補 最大 9）で、微調整前 MRR 0.7587 → 10 エポックまでの最良 0.7828（エポック 5、+0.024）。最良のエポックをこの評価の集合で選んでいるので楽観側。500 群の MDE は、sd(Δrr) を 0.3 と**仮定**すると約 0.038（根拠の無い仮の値。rr ∈ [0,1] から来る sd ≤ 1 の上界なら 0.125）で、**+0.024 は MDE より小さい**
+- 照会 fold で安全な自前の微調整は**設計できる**（§5）: TC の照会 fold の構造 5,506（raw・canonical・別名）と v3 の正解を学習から外した 1 本（#352 の A′ と同じ外し方。v3 の正解を外すのはこの案で足す分で、A′ はしていない）。ms-pred（MIT）の関数を直接呼ぶ自前のコードで書く。止め方は内部の検証 2% の事前登録の収束の規則
 - 足りないもの: (1) ローカルの学習の速さが未測定（MPS は他プロジェクトの MLX が使っていて競合、CPU の学習の秒は測っていない。推論の実測からの推定で 8 スレッド 5〜6 h、§6）、(2) 族 `fwgl` そのものがまだ測られていない（#361 §9 の手順 2〜4 が先）、(3) 推論の包み（gl_runner.py）のライセンスが未確認（#361 §5 の未了 2、同じ）
 - **推奨（★）: 今週は微調整を実行しない**。先に #361 の族 `fwgl`（公開の GLACIER の重み）を照会 fold CV で 1 回判定し、採用になった場合だけ、この微調整を「次の版」として別の事前登録で行う。理由は §8
 
@@ -20,8 +20,8 @@
 | 出典 | 状態 |
 |---|---|
 | `hukumjailer/casmi26-timstof-glacier-fold0-np`（https://www.kaggle.com/code/hukumjailer/casmi26-timstof-glacier-fold0-np）。`kaggle kernels pull -m` で 12/03 23:54 JST に取得。.ipynb sha256 `9edfd61b…ff94`、35,442 B、セル 3（markdown 1・code 2）。セル 1 の文字列（学習スクリプト全文、32,953 字）は省かれていない（`main()` まで読めた） | **開いて確かめた**（全セル） |
-| 同 `kernel-metadata.json`: GPU T4 x2、インターネット無し、dataset_sources = identity-disjoint-validation-folds・natural-product-knowledge-table・ahmedberatozer/casmi26-glacier・casmi26-iceberg・rdkit-2026-3-3-wheel | **確認** |
-| 同 実行のログ（`kaggle kernels logs -f` の途中の出力、12/04 00:00 JST、90 s で切った。経過 9,404 s の時点、状態 RUNNING）。行は `glacier-timstof-finetune/author_log_lines.txt` | **確認**（作者の値として読む）。`Traceback`・`Error`・`FAILED` は未検出（読んだのは取得した 14,131 B 全部。`warning` は torch の nested tensor の UserWarning とデバッガの注意だけ） |
+| 同 `kernel-metadata.json`: `enable_gpu: true`・`machine_shape: NvidiaTeslaT4`、インターネット無し、dataset_sources = identity-disjoint-validation-folds・natural-product-knowledge-table・ahmedberatozer/casmi26-glacier・casmi26-iceberg・rdkit-2026-3-3-wheel | **確認** |
+| 同 実行のログ（`kaggle kernels logs -f` の途中の出力、12/04 00:00 JST、90 s で切った。状態 RUNNING は 23:54 JST の `kaggle kernels status`、経過「Running for 9404.7s」と「GPU T4 x2」は 12/03 23:59 頃にノートのページ〈web_extract〉で読んだ値。metadata にあるのは `machine_shape: NvidiaTeslaT4`）。行は `glacier-timstof-finetune/author_log_lines.txt` | **確認**（作者の値として読む）。`Traceback`・`Error`・`FAILED` は未検出（読んだのは取得した 14,131 B 全部。`warning` は torch の nested tensor の UserWarning とデバッガの注意だけ） |
 | 出力のファイル（`glacier_timstof.pt` ほか） | **未確認**（RUNNING のため出力は未生成） |
 | `ahmedberatozer/casmi26-glacier` の `gl_runner.py`（sha256 `5c4f7431…`、#361 が使ったものと同じ）・`LICENSE-NOTICE.txt`・`README.md`・`src/ms_pred/LICENSE`・`src/ms_pred/common/chem_utils.py`・`shim/dgl/__init__.py`、ファイル一覧（`kaggle datasets files`） | **確認**（個別にダウンロードして読んだ） |
 | coleygroup/ms-pred（MIT、commit 708148c2）・主催者の回答 744338・745841・748882 | 既存の文書 `glacier-iceberg-provenance.md`（#86）の確認を引用。この文書のために開き直していない |
@@ -33,7 +33,7 @@
 |---|---|
 | 土台 | `ckpt/glacier.pt`（ahmedberatozer の保存し直し、MassSpecGym で学習された公開の重み。15,108,154 パラメータ = 作者の値） |
 | 構造の集合 | identity-disjoint の `structures.parquet` をファイル順に読み、`gl_runner.canon`（VALID_ELEMENTS 18 元素・RemoveHs・原子 ≤ 100）を通り、canon の重原子 6〜60 のもの（重複 ik14 は後の行が上書き）。271,711 / 277,566 行（作者の値、こちらの再現も同じ） |
-| スペクトルの行 | train.parquet の `ionization_mode` が正、adduct ∈ {[M+H]+, [M+Na]+, [M+NH4]+, [M-H2O+H]+, [M+H-H2O]+}、構造が上の集合に入る行。**ライブラリ・装置では絞らない**（NIST の行が 0 であることを assert するだけ。train に NIST は無い）。構造ごとにファイル順の先頭 12 行。[M+NH4]+ と H2O の脱離は [M+H]+ に付け替え（前駆体の近くのピークを切る、gl_runner の推論と同じ H1N1 の代理）。前駆体 > 50、ピークは相対強度 ≥ 0.002・m/z ≤ 前駆体 + 2・上位 128・3 本以上 |
+| スペクトルの行 | train.parquet の `ionization_mode` が正、adduct ∈ {[M+H]+, [M+Na]+, [M+NH4]+, [M-H2O+H]+, [M+H-H2O]+}、構造が上の集合に入る行。**ライブラリ・装置では絞らない**（NIST の行が 0 であることを assert するだけ。train に NIST は無い）。構造ごとにファイル順の先頭 12 行。[M+NH4]+ と H2O の脱離は**条件なしで** [M+H]+ に付け替え（前駆体の近くのピークを切る。切りの式は exp355・#361 の族 `fwgl` の入力 H1N1 の代理と同じ）。H1N1 は「本物の [M+H]+ だけを使い、[M+H]+ の無い分子に限って NH4・H2O を代理にする」で [M+Na]+ を含まない（#361 §2、確認）。gl_runner.py の既定の被覆は `COV = ('[M+H]+', '[M+Na]+')`（52 行）で代理は無い（確認）。つまり先例の行の規則は、gl_runner の既定とも H1N1 とも違う。前駆体 > 50、ピークは相対強度 ≥ 0.002・m/z ≤ 前駆体 + 2・上位 128・3 本以上 |
 | fold | `fold_identity != 0` の構造が学習、`fold_identity == 0` かつ天然物の表（natural_products.parquet の ik14）に入る構造が評価 |
 | 装置の印 | `gl_runner.instr_token`: Orbitrap 系だけ `Orbitrap`、**timsTOF を含むそれ以外は `QTOF`**。timsTOF 専用の印は無い |
 | CE | `gl_runner.ce_bucket(spectrum_ce)`（5 eV 刻み、5 未満は 5）。不明なら 30.0 |
@@ -78,8 +78,8 @@
 学習のスペクトルの内訳（確認）: 装置 timsTOF 487,848・Orbitrap/FT 297,815・TOF 58,213・その他 8,496・QQQ 5,124・IT 2,678。ライブラリ enveda-180 487,820・pluskal_ms2 209,166・gnps 102,353・massbank 14,508・riken 14,121・mona 13,791・spectraverse 12,626・msdial 3,848・drug_plus 1,794・masaryk 119・enveda-np-examples 28。
 
 読み:
-- 学習側でない照会の構造（約 31%）の大半は `fold_identity == 0` の構造。残りは、対応の付加イオンの正イオンのスペクトルが無い構造など
-- この重みで照会 fold の族を作ると、照会の 7 割で「正解の構造のスペクトルを微調整で覚えた」予測になり、#361 §7 の「学習側の構造ほど予測が合う」近道が MSG の分（36.8%）より強く出る。CV の採否には使えない
+- 学習側でない照会の構造 1,704 のうち 1,080（63%）は `fold_identity == 0` の構造（数えた値）。残りの 624 は、対応の付加イオンの正イオンのスペクトルが無い・ピークの掃除で落ちた構造と**推定**（理由ごとには数えていない）
+- この重みで照会 fold の族を作ると、照会の 7 割で「正解の構造のスペクトルを微調整で覚えた」予測になり、#361 §7 の「学習側の構造ほど予測が合う」近道が MSG の分より強く出る見込み（MSG は k0・k1 の照会の 36.8%、ここは照会 fold の構造の 69.1% で、単位が違うので直接は比べない）。CV の採否には使えない
 - 元の重みの MSG の漏れはこの数に含めていない（両方の和集合は数えていない）
 - v3_c1・v3_c2 の正解との重なりは数えていない（この項目の範囲外。§7 の実装の最初に数える）
 
@@ -97,7 +97,7 @@
   1. TC の照会 fold の 5,506 構造（raw の InChIKey14、`split.key`、`structures.scorer_key`、その canonical キーを共有するすべての raw キー＝別名）。A′ の `--holdout` の集合と同じであることを実装で assert
   2. v3_c1・v3_c2 の正解（同じく raw と canonical と別名）。v3 の C1・C2 をこの微調整について漏れの無い形で読むため（元の重みの MSG の漏れは残るので、C1・C2 は害の点検として読む）
   3. 内部の検証: 残りの構造の 2% を canonical キーのハッシュで固定して取り分ける（収束の判定だけに使う）
-- 行の規則: 先例と同じ（§2 の行の条件・H1N1 の付け替え・12 行の上限・ピークの掃除・装置の印・CE の桶）。これは族の推論（gl_runner の照会の作り方）と同じ入力にそろえるためで、調整した定数ではない
+- 行の規則: **族 `fwgl` の推論の入力（H1N1、#361 §6）にそろえる** — 本物の [M+H]+ の正イオンのスペクトルを使い、[M+H]+ の無い構造に限って [M+NH4]+・[M-H2O+H]+ を代理に付け替える（切りの式は先例・H1N1 と同じ）。[M+Na]+ は使わない。先例の行の規則（[M+Na]+ を含み、付け替えは条件なし）は使わない。理由は学習と推論の入力をそろえるためで、2 つの規則を測って選ぶことはしない。12 行の上限・ピークの掃除・装置の印（gl_runner の `instr_token`）・CE の桶は先例と同じ（推論の gl_runner と同じ関数）
 - 損失: ms-pred の `entropy_loss_sparse`＋`cos_loss_sparse` と、同じ式の異性体の対照。**自前の点**は対照の負例の取り方で、族 `fwgl` が並べるものに合わせて、学習の構造の質量の窓（v2 プールの ±10 ppm、同じ組成式、TC・v3 の鍵を除く）から取る（先例は学習の構造の同じ式の集合から無作為に取る）。重みづけの定数（0.25・0.35・0.10）と学習率・凍結の範囲は先例の値を既定として使い、既定からの写しと記録する。変えて試さない
 - 止め方（事前登録する収束の規則、スキルの決まり）: 内部の検証の照会の損失を N 更新ごとに測り、相対の改善が x% 未満の評価が K 回続いたら止める。学習率の低下（ReduceLROnPlateau）と止めの判定は同じ改善の定義で数え、学習率が下限に達してから止める。最良の内部の検証の重みを残し、学習曲線を保存し、再開できる形。N・x・K・上限の更新数は事前登録で 1 回だけ決める。**fold 0・TC の照会 fold・v3 の値では選ばない**（先例の「評価の集合で最良のエポックを選ぶ」はしない）
 - 出力: `{state_dict, hyper_parameters}`（gl_runner の `--ckpt` と同じ形）。sha256 と学習の構造の一覧の sha256 を記録
@@ -142,6 +142,6 @@
 
 ## ファイル
 
-- `glacier-timstof-finetune/count_overlap.py`（sha256 `0e2958a9…7415`）: §3 の数え。`.venv/bin/python count_overlap.py overlap.json`（memguard MIN_FREE_PCT=15、84 s、最大 RSS 1.07 GB）
+- `glacier-timstof-finetune/count_overlap.py`（sha256 `f98e41da…6f59`。実行したのは docstring の 1 行を直す前の版 `0e2958a9…7415` で、コードの違いはその 1 行だけ）: §3 の数え。`.venv/bin/python count_overlap.py overlap.json`（memguard MIN_FREE_PCT=15、84 s、最大 RSS 1.07 GB）
 - `glacier-timstof-finetune/overlap.json`（sha256 `03f0edd2…057e`）
 - `glacier-timstof-finetune/author_log_lines.txt`: 作者のログの途中（12/04 00:00 JST に取得した 14,131 B のうち、データ・エポックの行を重複を除いて 18 行。取得した全体の sha256 `8f85f1ee…1f46`）
