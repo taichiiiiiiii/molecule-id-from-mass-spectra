@@ -1,0 +1,455 @@
+{
+ "issue": 369,
+ "rdkit": "2026.09.1",
+ "numpy": "2.5.4",
+ "pandas": "3.1.0",
+ "definition": {
+  "near": "same Murcko scaffold (GetScaffoldForMol canonical SMILES, acyclic=\"\") AND Tanimoto >= 0.85 on train_fp_sel[:10226]",
+  "parents": "first 6 an_sid with an_sim >= 0.3",
+  "order": [
+   "E",
+   "A",
+   "B",
+   "Bp",
+   "C",
+   "D"
+  ],
+  "truth_match": "canonical key (train_structs.key), aliases = same key"
+ },
+ "smoke": false,
+ "n_c3": 3527,
+ "counts": {
+  "E": 1955,
+  "A": 437,
+  "B": 301,
+  "Bp": 0,
+  "C": 84,
+  "D": 750
+ },
+ "fractions": {
+  "E": 0.5543,
+  "A": 0.1239,
+  "B": 0.0853,
+  "Bp": 0.0,
+  "C": 0.0238,
+  "D": 0.2126
+ },
+ "edit_BplusBp": {
+  "n": 301,
+  "frac": 0.0853
+ },
+ "A_vs_report": {
+  "report": 0.124,
+  "here": 0.1239,
+  "per_query_csv": 0.1239
+ },
+ "e_sub": {
+  "E2": 1911,
+  "E1": 42,
+  "E0": 2
+ },
+ "e_sub_near_an": {
+  "E0": 0,
+  "E1": 14,
+  "E2": 239
+ },
+ "nonA_near_in_an": {
+  "n": 638,
+  "of": 3090
+ },
+ "leak": {
+  "queries_truth_or_alias_in_an": 78,
+  "queries_truth_or_alias_in_parents": 75,
+  "queries_with_alias": 100,
+  "examples": [
+   {
+    "shard": 0,
+    "gid": 69,
+    "sid": 722,
+    "stage": "A",
+    "leak_an": 2,
+    "leak_par": 2
+   },
+   {
+    "shard": 0,
+    "gid": 149,
+    "sid": 1688,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 841,
+    "sid": 187168,
+    "stage": "B",
+    "leak_an": 2,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 1401,
+    "sid": 205546,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2223,
+    "sid": 233030,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2275,
+    "sid": 234165,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2290,
+    "sid": 234616,
+    "stage": "D",
+    "leak_an": 2,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2326,
+    "sid": 235628,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2474,
+    "sid": 264057,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   },
+   {
+    "shard": 0,
+    "gid": 2504,
+    "sid": 266604,
+    "stage": "A",
+    "leak_an": 1,
+    "leak_par": 1
+   }
+  ]
+ },
+ "leak_by_stage": {
+  "E": 4,
+  "A": 49,
+  "B": 5,
+  "Bp": 0,
+  "C": 2,
+  "D": 15
+ },
+ "A_truth_parent_is_alias": 43,
+ "A_excluding_alias_parent": {
+  "n": 394,
+  "frac": 0.1117
+ },
+ "per_fold": {
+  "np": {
+   "E": 49,
+   "A": 67,
+   "B": 11,
+   "Bp": 0,
+   "C": 12,
+   "D": 28
+  },
+  "nplib": {
+   "E": 974,
+   "A": 332,
+   "B": 255,
+   "Bp": 0,
+   "C": 55,
+   "D": 346
+  },
+  "plusk": {
+   "E": 280,
+   "A": 13,
+   "B": 3,
+   "Bp": 0,
+   "C": 4,
+   "D": 101
+  },
+  "syn": {
+   "E": 652,
+   "A": 25,
+   "B": 32,
+   "Bp": 0,
+   "C": 13,
+   "D": 275
+  }
+ },
+ "top10_diff": {
+  "B": [
+   {
+    "fdiff": "+CH2",
+    "n": 52,
+    "mdiff_median": 14.016
+   },
+   {
+    "fdiff": "-CH2",
+    "n": 50,
+    "mdiff_median": -14.016
+   },
+   {
+    "fdiff": "0",
+    "n": 37,
+    "mdiff_median": 0.0
+   },
+   {
+    "fdiff": "-C2H4",
+    "n": 26,
+    "mdiff_median": -28.031
+   },
+   {
+    "fdiff": "+C2H4",
+    "n": 23,
+    "mdiff_median": 28.031
+   },
+   {
+    "fdiff": "-H2",
+    "n": 12,
+    "mdiff_median": -2.016
+   },
+   {
+    "fdiff": "+C2H2",
+    "n": 10,
+    "mdiff_median": 26.016
+   },
+   {
+    "fdiff": "-O",
+    "n": 7,
+    "mdiff_median": -15.995
+   },
+   {
+    "fdiff": "+C",
+    "n": 4,
+    "mdiff_median": 12.0
+   },
+   {
+    "fdiff": "+C6H12",
+    "n": 4,
+    "mdiff_median": 84.094
+   }
+  ],
+  "Bp": [],
+  "C": [
+   {
+    "fdiff": "-CH2",
+    "n": 14,
+    "mdiff_median": -14.016
+   },
+   {
+    "fdiff": "-O",
+    "n": 14,
+    "mdiff_median": -15.995
+   },
+   {
+    "fdiff": "+CH2",
+    "n": 9,
+    "mdiff_median": 14.016
+   },
+   {
+    "fdiff": "+O",
+    "n": 9,
+    "mdiff_median": 15.995
+   },
+   {
+    "fdiff": "0",
+    "n": 6,
+    "mdiff_median": 0.0
+   },
+   {
+    "fdiff": "+C2H4",
+    "n": 4,
+    "mdiff_median": 28.031
+   },
+   {
+    "fdiff": "+H-Cl",
+    "n": 2,
+    "mdiff_median": -33.961
+   },
+   {
+    "fdiff": "+H2",
+    "n": 2,
+    "mdiff_median": 2.016
+   },
+   {
+    "fdiff": "+O-H2",
+    "n": 2,
+    "mdiff_median": 13.979
+   },
+   {
+    "fdiff": "-C2H4",
+    "n": 2,
+    "mdiff_median": -28.031
+   }
+  ]
+ },
+ "top10_diff_edit_BplusBp": [
+  {
+   "fdiff": "+CH2",
+   "n": 52,
+   "mdiff_median": 14.016
+  },
+  {
+   "fdiff": "-CH2",
+   "n": 50,
+   "mdiff_median": -14.016
+  },
+  {
+   "fdiff": "0",
+   "n": 37,
+   "mdiff_median": 0.0
+  },
+  {
+   "fdiff": "-C2H4",
+   "n": 26,
+   "mdiff_median": -28.031
+  },
+  {
+   "fdiff": "+C2H4",
+   "n": 23,
+   "mdiff_median": 28.031
+  },
+  {
+   "fdiff": "-H2",
+   "n": 12,
+   "mdiff_median": -2.016
+  },
+  {
+   "fdiff": "+C2H2",
+   "n": 10,
+   "mdiff_median": 26.016
+  },
+  {
+   "fdiff": "-O",
+   "n": 7,
+   "mdiff_median": -15.995
+  },
+  {
+   "fdiff": "+C",
+   "n": 4,
+   "mdiff_median": 12.0
+  },
+  {
+   "fdiff": "+C6H12",
+   "n": 4,
+   "mdiff_median": 84.094
+  }
+ ],
+ "inputs_sha256": {
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c000.pkl": "f546a1e34733943d34a94ac48f091e1fcb49925d9018bea84cc9e70496350435",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c001.pkl": "6dbf48293856b5bd3393ed46aed6b41903bf46a474487120c2db46e55cbb4f6f",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c002.pkl": "5ef844ca4057a7dea9bd44d7133723deccf6ce60b5e82d3f02ecf599f34f8b7c",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c003.pkl": "44af7358b2fd9104abc38e94bca1fee1b6bcfb13b19e7cff03913aefd5fe2231",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c004.pkl": "635ff4595e542799bb365573e4c179cd47cd2d952039010c0ca94584dbfd5772",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c005.pkl": "173260fb4210522cec34103a36f0eb6f7ea1527e9b22e01e42f3ff1bccfcb423",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c006.pkl": "826b78c30bb75da6140634f202dc4c0d18d2982a0bd18fba3bfd9d86bbee0cf8",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c007.pkl": "ec3479bb064f1b12b5af0992457fdce06b546d43dc5840ef5eaed58b74025230",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c008.pkl": "bff23a4da1048cbe6618ef2e54d053af60f4f2f998658dd849825fede48ab8b9",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c009.pkl": "9e7aa699dae7816f6e34d9a871fe49a5084679f0d0251e22fc3820daf831873c",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c010.pkl": "3cafbc4142b59870fa634e7f03a49009bab010b67a6df628535e0d2a3136c91e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c011.pkl": "9bd235678f23b4ee24e3bc2ee7ec2998d604ccd349c3124dfb21eada2a11424e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c012.pkl": "2ec968d6cc79b8814e3bb491ce86b9f1e735bbba747aba6571ecc31500ef1099",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c013.pkl": "deee5c2493c9b0c88098956379ad6a46b93f9dcdf00ed79ad63a738586c75f22",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c014.pkl": "e95b63b4d0ab1b1fcd7c1914858586ab5b82c95239570c1ab3f82a68c2fbf7f2",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c015.pkl": "f842d50ab76340e30daa6759c7b01fecb17e0a2a0f38a6abf080cf447641989b",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c016.pkl": "ee667660d274f1c52c79088f65a1fc4ed42416f86cbdf8433621b3005a1f82c8",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c017.pkl": "9af76039261829815f227cfcad74c74802795ed1242777605cf134c62c1299cd",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c018.pkl": "f22ccc9211c57d6aa13d523d62df83a2705fe34488f567c811ba759b4b9a589a",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c019.pkl": "c79efda8c2f984a968d5fa68b7554cdd0ebb076cf3683a091d0bd674354f7bf9",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c020.pkl": "a133e0d4b22fac5d87897f4cc092421357f13dc9dc4c254ab7ce50e97e2fef3d",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c021.pkl": "60322022f92cfb60ae0963739f8971aea76d2fe2e4d574a0d4073585f77245f8",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s0_c022.pkl": "24e55f53a597ac13400595d4193aba6372d051da67d7195051e2f9b175ed6fdd",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c000.pkl": "df287190df437e599fe176a31c2d07c4dfa927e7d2b497c1942f7b7c093b8a3a",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c001.pkl": "df81b383fbf16c9d4b271e638422c947191c8f168c63bcc817952ee400cab336",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c002.pkl": "06f75c51e2a2d4c6b7083c810373bbfd63a664e69a20d7017efb8c55551d23f3",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c003.pkl": "1cc224f8e7fcbb4760b577a9ccbf3a92c8aadd388cb91f187a65e3f6bb5197c4",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c004.pkl": "58a0049bd967465233166a55ecebabc3f531c11b36024bf8e35195e502ed0440",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c005.pkl": "e41f1beb239243a287fb4ea5d7b1636c88793077540d6ab1d1ab86665689b914",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c006.pkl": "2e6b0cda15ee072da9e43b2f87045ea58aba753b1e4f213362572bdbc2db7931",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c007.pkl": "095424f1d6d48d6c4f9ea87d26e360977508567551a8bc9bb16ff61b3d1425fd",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c008.pkl": "22c68f7706a664ceb65b9ded318fb08ed81c332dc028fb5307b8709941b36e55",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c009.pkl": "eeb72e787ec478a57faec015b81fc30d18c972d1ed59f4ee184c8eb7c5138654",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c010.pkl": "00f9efa142dc0221bbfee144956057da0fab030c37aeeca91bea0af26499d7b3",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c011.pkl": "aea23cb952373f69c5b982dde188a927a3cba6d66825925e1eb007a31f5adfcf",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c012.pkl": "e2af2bd58c0cac887b41bf1e30af1f661ada22937ac7524fe77d0a04de759bfc",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c013.pkl": "4b0d1ba60c308cc7c28aa86c1c599891842d7ca0b3e739f0977b09474cbbaafb",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c014.pkl": "e234b1701c9af4c1a57e5f2cb7be6a25c431db2bb46593a8c84df976fba560e7",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c015.pkl": "ba9205877225a1ec6bf2c25036a09e7939db42fd0f495185659b7d752f2c972d",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c016.pkl": "2981ef41960d9a4273c8b9e492cd630c1d4793ebd4c814d7d0f28bf2c3e69e87",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c017.pkl": "026243c75d90248e95299cf7eb10c0a394f5e765be7904284bead282e0f27dbf",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c018.pkl": "073c8b3968bd5cfcee257eefdc8b77404d74aaf250534b57856287d120adca96",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c019.pkl": "926d80255fa42156141950e3c8ba31b2002acaccb06c1515e7e1069131ef4310",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c020.pkl": "2aa5f847e593c666b1c892439dc5e5fe5f38dd03cc3a6356c99c03987eb4159e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c021.pkl": "573c65e949222cf0c181736e191424a5556558b011d3b4020e61ad6b4d3ca876",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/ctx/out/sim1x/ctx/ctx_s1_c022.pkl": "287b8c80025f1e64cd8797ef2d10d51d8c6288fab88bc9f071aba4fd39d34e43",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_0_meta.parquet": "92ee6ab2777ccf92871b24fce6081ae19a07813fc90e281eb76e12a040b10e6c",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_1_meta.parquet": "dff35a470f5776fa0659c25c9be2b33a39f031e73a5de19bac7343d219b791a5",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c000.pkl": "43e22f37d7593a462a2ef24102f4078f8b9e6560fb3eb267f5e383e0bc19f5ae",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c001.pkl": "311602b3dc1748584305e662583ec2592b53d34b636b4630216c2cdc282c3a16",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c002.pkl": "f8064684db2b5679985de18f9bdabc91498936d1877cb4b9f9082e04f00a7cba",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c003.pkl": "119f189437fa81fa930fb669a54f0f3d327e278f2b8b9725e1d2d0738d5fb820",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c004.pkl": "67f5fbea83aa787781e8474688dd705abd731ef0d2c9c2ee2e8c563d9c3d75f8",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c005.pkl": "837c13e0992c0764ddda480ffcc40530866b2e0e20b583d4de80dd0e831f5297",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c006.pkl": "0713c0ffbe36a12cd7f14dbe0c7de51a5937605d17f2a53e59caf3fb121c48c3",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c007.pkl": "ad302a293412032209a7813b589d1dcb3d6a3a8ec6ebfb36eeac88c2dab66fe7",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c008.pkl": "0de752f2842debb167a7e2febffb4295a6ba0a1a35bf52dafe2455d5f4c1df91",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c009.pkl": "2b304e48240ca5795d7ee9e2a9300ddfb257f38f59b353de2ef89ae5fe70bb81",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c010.pkl": "4e21ad23233c61498fe16e23e6f57739529b25e919c57b5da64c061b60c52fd9",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c011.pkl": "060306a45dc0f329f76e2a968664c7eda146085fc1796a31263726de0615d8f7",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c012.pkl": "cc03c59f9ed894aa8ab8b61590015adba5a28759dd1d9a172bc35b5d383cc1da",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c013.pkl": "1e5c3c7b6e8776e68fb748155ddb2a9020b517e59948240000fc641242f0b296",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c014.pkl": "181ea520c49e11fe73136fc2eb1b61d7da4fb3de111a29a167cbfd3321dd824e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c015.pkl": "6637d3034066d325418c8e803e19a3f17d2cecd11c28460890c91ddbc960b769",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c016.pkl": "78033d79e9514c426142497961f17b55af12583a84f191108b80025952cf38b1",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c017.pkl": "a1f075aec6b287e4625798d9491b21f171df784c31bffc6e39acea5c2f27025a",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c018.pkl": "bef1bb4800d38f77de8120f2e600b295f9ca0c82f9dd8a56dfce1958b3761836",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c019.pkl": "25c81fff6af48f4653461e139b416115e535673e507b8e8be804187cb7e5d346",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c020.pkl": "929b3306fa8f26d29b82eea9ed78c14dfe9bafa367050a453376974a2f20ac78",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c021.pkl": "f1b2edf5bd2cb220584c28a7df13ff3bf8b1ce49bb56554298163169414b4d53",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s2_c022.pkl": "cff16f6652694f966b6ce53cf84b294ac1cd1ec4ac4b44bbbb99bbcfe5341bbd",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c000.pkl": "d9f590f322e70780418c758cde514e5cb5f721a62bb323b8e61f36a037020a05",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c001.pkl": "59ea15acdb4bb591a7e68b4ff3676beb83acd060c00efa563f892a25c315045b",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c002.pkl": "39b008510acb71190514a35551b460ef388620ce3cc1662898002f4d04887233",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c003.pkl": "acd8e901cefc644526aae99df320b9bc08fa200a10cc3a38cb0b6ba7fd534cbc",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c004.pkl": "833415f7b4769c6195eb582ab5daf5b6835c2273a4b26da62b4fd7a731866b3e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c005.pkl": "3ede414b5102c3ff36c6f8c6ddba655fb235693f8b9b833b0982efb2b5a30c86",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c006.pkl": "5f8b29bb071aaf49d8c23a5c8df56a30f254965478018b513dd2779eb9282af1",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c007.pkl": "9c176939da98ed8d14d45aa5124b9750a58d86efa86aec2fd0e98a91ccd5c7b9",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c008.pkl": "e86d92b69bb6f83ea4ce8c5dad820ba09a614a4959d1cce04fe37d9d7842494f",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c009.pkl": "2bf1ad37cf6814d6ed26b4488c9e91ef0c64fb3aae91b6bad3a241d85605b1d3",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c010.pkl": "fba0a61f5565e8d79109135467376bf98eca56a5d1fe460a95981989c1b56377",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c011.pkl": "40ce36b345e55b0ac454e85993f0f49c1178e75e5d780001a38cf7034f1826d7",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c012.pkl": "be111eee04476e364ae20c8d1114dd192444134214cd784e6e4d527c94d46d5f",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c013.pkl": "8ec9faf426e93bdf16e0b0db99f7b83969054c3af87b5d2cff939caa97451181",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c014.pkl": "7a64812d7dadbbd425953c9d220d021d53b31197297ba76c37845a8c26cafd30",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c015.pkl": "d9b8b1d1d6b812c1801b923497d3ab7ea7e7c1df6475fbf964f33e64b3224253",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c016.pkl": "09d70d15044ba78f010219f4c932b366f19bb8415ae2267a001b277b8742b975",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c017.pkl": "c7c62c3ca5c3a5aed28be897eaabb73fdc9218c15e922abced577e2b8acb3910",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c018.pkl": "38eacad2c15ec50a377b676f9e1b151e6c67fe0cb7314bb4edacaf958d557f12",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c019.pkl": "0151c4fbc29b38bd9dfe30e4577191ce7b640b159ea90f02c2727bc73a5e959c",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c020.pkl": "61080298eb8c440add7ddb7567c0d8b824ac8a71364ddd8a26d819d76fbc463e",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c021.pkl": "d4cc7d4ebabda641cf934a2af907c48378485f4185fea0751f17a29ae3a6b585",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/ctx/ctx_s3_c022.pkl": "406edab1c4254be86a2a026481396387c07601fee32df739122243c6f15898a8",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/rows_2_meta.parquet": "680d49237d6c6ad9373461abcd518a790c2f4beb93b7c6ba20282c454469cc84",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k1/out/sim1x/rows_3_meta.parquet": "5562bd27c514dd42605b49d1fe2344f547e6fccafa675905386c60589a4d9f38",
+  "train_structs": "f20aa1cac23af42e430a6633707fda34e48dea97114bdc3e443897f692df3656",
+  "train_fp_sel": "0e6ddfbfb188b6cffb9f1b0ad9c7ba268ef709ce60b2711d05f98096cd772a8d"
+ },
+ "script_sha256": "6c5902e90059302c886aed3a7acbdbd2eb013a000e3d0c0aed19281e1c124bc6",
+ "seconds": 8.3
+}
