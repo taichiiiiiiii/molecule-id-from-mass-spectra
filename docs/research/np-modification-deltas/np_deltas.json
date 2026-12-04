@@ -1,0 +1,1821 @@
+{
+ "issue": 380,
+ "prereg": "https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7391463808",
+ "n_half": {
+  "sel": {
+   "np": 82,
+   "nplib": 986,
+   "syn": 480,
+   "plusk": 218
+  },
+  "ver": {
+   "np": 85,
+   "nplib": 976,
+   "syn": 517,
+   "plusk": 183
+  }
+ },
+ "cross_half_keys": 1,
+ "n_sel": 1766,
+ "per_fold": {
+  "np": {
+   "n": 82,
+   "stages": {
+    "A": 33,
+    "B": 6,
+    "C": 3,
+    "D": 12,
+    "E2": 28
+   },
+   "n_BE2": 34,
+   "BE2_top10_nearest_parent": [
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "-O",
+     "n": 2
+    },
+    {
+     "fdiff": "+C-H2",
+     "n": 1
+    },
+    {
+     "fdiff": "+C14H24-FN",
+     "n": 1
+    },
+    {
+     "fdiff": "+C14H26O4-F3N5",
+     "n": 1
+    },
+    {
+     "fdiff": "+C2H3-N",
+     "n": 1
+    },
+    {
+     "fdiff": "+C2O3-H7N",
+     "n": 1
+    },
+    {
+     "fdiff": "+C3ClN2S-H3",
+     "n": 1
+    },
+    {
+     "fdiff": "+C3H8N2O2",
+     "n": 1
+    }
+   ],
+   "B_top10_pr370": [
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "+H-Cl",
+     "n": 1
+    },
+    {
+     "fdiff": "-C2H4O",
+     "n": 1
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 1
+    },
+    {
+     "fdiff": "-O",
+     "n": 1
+    }
+   ],
+   "BE2_class": {
+    "同じ式": 1,
+    "メチル": 4,
+    "C2H4": 1,
+    "C3H6": 0,
+    "酸素": 2,
+    "酸素2": 0,
+    "水素": 0,
+    "水": 0,
+    "糖": 1,
+    "アシル": 0,
+    "メトキシ": 0,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 25,
+    "親なし": 0
+   },
+   "all_class": {
+    "同じ式": 8,
+    "メチル": 15,
+    "C2H4": 2,
+    "C3H6": 0,
+    "酸素": 12,
+    "酸素2": 1,
+    "水素": 3,
+    "水": 2,
+    "糖": 3,
+    "アシル": 1,
+    "メトキシ": 3,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 32,
+    "親なし": 0
+   },
+   "near_in_parents": 29,
+   "near_in_parents_frac": 0.3537,
+   "nearest_parent_tan_median": 0.7736,
+   "nearest_parent_tan_ge085": 32,
+   "H3_n": 7,
+   "E2_n": 28,
+   "E2_near_par": 1,
+   "E2_tan_median": 0.3556,
+   "BE2_class_near_par": {
+    "同じ式": 0,
+    "メチル": 3,
+    "C2H4": 1,
+    "C3H6": 0,
+    "酸素": 1,
+    "酸素2": 0,
+    "水素": 0,
+    "水": 0,
+    "糖": 0,
+    "アシル": 0,
+    "メトキシ": 0,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 2,
+    "親なし": 0
+   },
+   "BE2_top10_near_par": [
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "+H-Cl",
+     "n": 1
+    },
+    {
+     "fdiff": "-C2H4",
+     "n": 1
+    },
+    {
+     "fdiff": "-C2H4O",
+     "n": 1
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 1
+    },
+    {
+     "fdiff": "-O",
+     "n": 1
+    }
+   ],
+   "H3_frac": 0.0854
+  },
+  "nplib": {
+   "n": 986,
+   "stages": {
+    "A": 165,
+    "B": 126,
+    "C": 23,
+    "D": 177,
+    "E1": 20,
+    "E2": 475
+   },
+   "n_BE2": 601,
+   "BE2_top10_nearest_parent": [
+    {
+     "fdiff": "-CH2",
+     "n": 41
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 22
+    },
+    {
+     "fdiff": "-C2H4",
+     "n": 19
+    },
+    {
+     "fdiff": "+C2H4",
+     "n": 18
+    },
+    {
+     "fdiff": "0",
+     "n": 17
+    },
+    {
+     "fdiff": "+C2H2",
+     "n": 7
+    },
+    {
+     "fdiff": "-C3H6",
+     "n": 7
+    },
+    {
+     "fdiff": "-C2H2O",
+     "n": 6
+    },
+    {
+     "fdiff": "-O",
+     "n": 6
+    },
+    {
+     "fdiff": "-C4H8",
+     "n": 5
+    }
+   ],
+   "B_top10_pr370": [
+    {
+     "fdiff": "-CH2",
+     "n": 24
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 19
+    },
+    {
+     "fdiff": "0",
+     "n": 14
+    },
+    {
+     "fdiff": "+C2H4",
+     "n": 8
+    },
+    {
+     "fdiff": "-C2H4",
+     "n": 8
+    },
+    {
+     "fdiff": "+C2H2",
+     "n": 5
+    },
+    {
+     "fdiff": "-O",
+     "n": 4
+    },
+    {
+     "fdiff": "+C",
+     "n": 3
+    },
+    {
+     "fdiff": "+C6H12",
+     "n": 3
+    },
+    {
+     "fdiff": "-H2",
+     "n": 3
+    }
+   ],
+   "BE2_class": {
+    "同じ式": 17,
+    "メチル": 63,
+    "C2H4": 37,
+    "C3H6": 8,
+    "酸素": 6,
+    "酸素2": 0,
+    "水素": 6,
+    "水": 1,
+    "糖": 0,
+    "アシル": 6,
+    "メトキシ": 3,
+    "カルボキシ": 0,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 453,
+    "親なし": 0
+   },
+   "all_class": {
+    "同じ式": 54,
+    "メチル": 114,
+    "C2H4": 57,
+    "C3H6": 12,
+    "酸素": 48,
+    "酸素2": 7,
+    "水素": 39,
+    "水": 10,
+    "糖": 2,
+    "アシル": 18,
+    "メトキシ": 12,
+    "カルボキシ": 1,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 591,
+    "親なし": 20
+   },
+   "near_in_parents": 294,
+   "near_in_parents_frac": 0.2982,
+   "nearest_parent_tan_median": 0.7091,
+   "nearest_parent_tan_ge085": 315,
+   "H3_n": 188,
+   "E2_n": 475,
+   "E2_near_par": 62,
+   "E2_tan_median": 0.4449,
+   "BE2_class_near_par": {
+    "同じ式": 14,
+    "メチル": 56,
+    "C2H4": 29,
+    "C3H6": 5,
+    "酸素": 4,
+    "酸素2": 0,
+    "水素": 6,
+    "水": 1,
+    "糖": 0,
+    "アシル": 1,
+    "メトキシ": 2,
+    "カルボキシ": 0,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 69,
+    "親なし": 0
+   },
+   "BE2_top10_near_par": [
+    {
+     "fdiff": "-CH2",
+     "n": 35
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 21
+    },
+    {
+     "fdiff": "-C2H4",
+     "n": 15
+    },
+    {
+     "fdiff": "+C2H4",
+     "n": 14
+    },
+    {
+     "fdiff": "0",
+     "n": 14
+    },
+    {
+     "fdiff": "+C2H2",
+     "n": 5
+    },
+    {
+     "fdiff": "-C3H6",
+     "n": 4
+    },
+    {
+     "fdiff": "-O",
+     "n": 4
+    },
+    {
+     "fdiff": "+C",
+     "n": 3
+    },
+    {
+     "fdiff": "+C6H12",
+     "n": 3
+    }
+   ],
+   "H3_frac": 0.1907
+  },
+  "syn": {
+   "n": 480,
+   "stages": {
+    "A": 13,
+    "B": 16,
+    "C": 7,
+    "D": 125,
+    "E2": 319
+   },
+   "n_BE2": 335,
+   "BE2_top10_nearest_parent": [
+    {
+     "fdiff": "-CH2",
+     "n": 12
+    },
+    {
+     "fdiff": "0",
+     "n": 12
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 5
+    },
+    {
+     "fdiff": "+F-H",
+     "n": 3
+    },
+    {
+     "fdiff": "-C",
+     "n": 3
+    },
+    {
+     "fdiff": "+C-O",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2H2",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2H3N",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2H5N-O",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2N2-S",
+     "n": 2
+    }
+   ],
+   "B_top10_pr370": [
+    {
+     "fdiff": "0",
+     "n": 7
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 4
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2H4",
+     "n": 1
+    },
+    {
+     "fdiff": "+CH3-F",
+     "n": 1
+    },
+    {
+     "fdiff": "-C2H4",
+     "n": 1
+    }
+   ],
+   "BE2_class": {
+    "同じ式": 12,
+    "メチル": 17,
+    "C2H4": 3,
+    "C3H6": 2,
+    "酸素": 0,
+    "酸素2": 1,
+    "水素": 1,
+    "水": 0,
+    "糖": 0,
+    "アシル": 1,
+    "メトキシ": 1,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 297,
+    "親なし": 0
+   },
+   "all_class": {
+    "同じ式": 34,
+    "メチル": 40,
+    "C2H4": 11,
+    "C3H6": 2,
+    "酸素": 1,
+    "酸素2": 1,
+    "水素": 11,
+    "水": 1,
+    "糖": 0,
+    "アシル": 1,
+    "メトキシ": 3,
+    "カルボキシ": 0,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 374,
+    "親なし": 0
+   },
+   "near_in_parents": 34,
+   "near_in_parents_frac": 0.0708,
+   "nearest_parent_tan_median": 0.5338,
+   "nearest_parent_tan_ge085": 40,
+   "H3_n": 29,
+   "E2_n": 319,
+   "E2_near_par": 13,
+   "E2_tan_median": 0.466,
+   "BE2_class_near_par": {
+    "同じ式": 9,
+    "メチル": 10,
+    "C2H4": 1,
+    "C3H6": 0,
+    "酸素": 0,
+    "酸素2": 0,
+    "水素": 0,
+    "水": 0,
+    "糖": 0,
+    "アシル": 0,
+    "メトキシ": 0,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 9,
+    "親なし": 0
+   },
+   "BE2_top10_near_par": [
+    {
+     "fdiff": "0",
+     "n": 9
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 5
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 5
+    },
+    {
+     "fdiff": "+F-H",
+     "n": 2
+    },
+    {
+     "fdiff": "+C2H4",
+     "n": 1
+    },
+    {
+     "fdiff": "+CH3-F",
+     "n": 1
+    },
+    {
+     "fdiff": "+F-CH3",
+     "n": 1
+    },
+    {
+     "fdiff": "+F2-C2H6",
+     "n": 1
+    },
+    {
+     "fdiff": "+F3-CH",
+     "n": 1
+    },
+    {
+     "fdiff": "+F3-H3",
+     "n": 1
+    }
+   ],
+   "H3_frac": 0.0604
+  },
+  "plusk": {
+   "n": 218,
+   "stages": {
+    "A": 7,
+    "B": 2,
+    "C": 2,
+    "D": 56,
+    "E2": 151
+   },
+   "n_BE2": 153,
+   "BE2_top10_nearest_parent": [
+    {
+     "fdiff": "-CH2",
+     "n": 4
+    },
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "+CH2-O",
+     "n": 2
+    },
+    {
+     "fdiff": "+HN-O",
+     "n": 2
+    },
+    {
+     "fdiff": "-C2H2",
+     "n": 2
+    },
+    {
+     "fdiff": "-HN",
+     "n": 2
+    },
+    {
+     "fdiff": "+Br-C2H5O",
+     "n": 1
+    },
+    {
+     "fdiff": "+Br-C4H3FN",
+     "n": 1
+    },
+    {
+     "fdiff": "+Br-CF3",
+     "n": 1
+    },
+    {
+     "fdiff": "+BrO-CH5",
+     "n": 1
+    }
+   ],
+   "B_top10_pr370": [
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    }
+   ],
+   "BE2_class": {
+    "同じ式": 1,
+    "メチル": 6,
+    "C2H4": 1,
+    "C3H6": 2,
+    "酸素": 0,
+    "酸素2": 0,
+    "水素": 0,
+    "水": 0,
+    "糖": 0,
+    "アシル": 0,
+    "メトキシ": 0,
+    "カルボキシ": 0,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 142,
+    "親なし": 0
+   },
+   "all_class": {
+    "同じ式": 11,
+    "メチル": 11,
+    "C2H4": 2,
+    "C3H6": 2,
+    "酸素": 4,
+    "酸素2": 0,
+    "水素": 1,
+    "水": 1,
+    "糖": 0,
+    "アシル": 0,
+    "メトキシ": 4,
+    "カルボキシ": 0,
+    "プレニル": 1,
+    "硫酸": 0,
+    "その他": 181,
+    "親なし": 0
+   },
+   "near_in_parents": 7,
+   "near_in_parents_frac": 0.0321,
+   "nearest_parent_tan_median": 0.5083,
+   "nearest_parent_tan_ge085": 10,
+   "H3_n": 3,
+   "E2_n": 151,
+   "E2_near_par": 1,
+   "E2_tan_median": 0.4432,
+   "BE2_class_near_par": {
+    "同じ式": 0,
+    "メチル": 3,
+    "C2H4": 0,
+    "C3H6": 0,
+    "酸素": 0,
+    "酸素2": 0,
+    "水素": 0,
+    "水": 0,
+    "糖": 0,
+    "アシル": 0,
+    "メトキシ": 0,
+    "カルボキシ": 0,
+    "プレニル": 0,
+    "硫酸": 0,
+    "その他": 0,
+    "親なし": 0
+   },
+   "BE2_top10_near_par": [
+    {
+     "fdiff": "+CH2",
+     "n": 2
+    },
+    {
+     "fdiff": "-CH2",
+     "n": 1
+    }
+   ],
+   "H3_frac": 0.0138
+  }
+ },
+ "np_breakdown": [
+  {
+   "stage": "A",
+   "cls": "酸素",
+   "n": 10
+  },
+  {
+   "stage": "A",
+   "cls": "メチル",
+   "n": 8
+  },
+  {
+   "stage": "A",
+   "cls": "同じ式",
+   "n": 5
+  },
+  {
+   "stage": "A",
+   "cls": "メトキシ",
+   "n": 3
+  },
+  {
+   "stage": "A",
+   "cls": "水",
+   "n": 2
+  },
+  {
+   "stage": "A",
+   "cls": "糖",
+   "n": 2
+  },
+  {
+   "stage": "A",
+   "cls": "C2H4",
+   "n": 1
+  },
+  {
+   "stage": "A",
+   "cls": "アシル",
+   "n": 1
+  },
+  {
+   "stage": "A",
+   "cls": "水素",
+   "n": 1
+  },
+  {
+   "stage": "B",
+   "cls": "メチル",
+   "n": 3
+  },
+  {
+   "stage": "B",
+   "cls": "その他",
+   "n": 2
+  },
+  {
+   "stage": "B",
+   "cls": "酸素",
+   "n": 1
+  },
+  {
+   "stage": "C",
+   "cls": "その他",
+   "n": 1
+  },
+  {
+   "stage": "C",
+   "cls": "メチル",
+   "n": 1
+  },
+  {
+   "stage": "C",
+   "cls": "水素",
+   "n": 1
+  },
+  {
+   "stage": "D",
+   "cls": "その他",
+   "n": 6
+  },
+  {
+   "stage": "D",
+   "cls": "メチル",
+   "n": 2
+  },
+  {
+   "stage": "D",
+   "cls": "同じ式",
+   "n": 2
+  },
+  {
+   "stage": "D",
+   "cls": "水素",
+   "n": 1
+  },
+  {
+   "stage": "D",
+   "cls": "酸素2",
+   "n": 1
+  },
+  {
+   "stage": "E2",
+   "cls": "その他",
+   "n": 23
+  },
+  {
+   "stage": "E2",
+   "cls": "C2H4",
+   "n": 1
+  },
+  {
+   "stage": "E2",
+   "cls": "メチル",
+   "n": 1
+  },
+  {
+   "stage": "E2",
+   "cls": "同じ式",
+   "n": 1
+  },
+  {
+   "stage": "E2",
+   "cls": "糖",
+   "n": 1
+  },
+  {
+   "stage": "E2",
+   "cls": "酸素",
+   "n": 1
+  }
+ ],
+ "np_stage_by_near_par": [
+  {
+   "stage": "A",
+   "near_par": false,
+   "n": 11
+  },
+  {
+   "stage": "A",
+   "near_par": true,
+   "n": 22
+  },
+  {
+   "stage": "B",
+   "near_par": true,
+   "n": 6
+  },
+  {
+   "stage": "C",
+   "near_par": false,
+   "n": 3
+  },
+  {
+   "stage": "D",
+   "near_par": false,
+   "n": 12
+  },
+  {
+   "stage": "E2",
+   "near_par": false,
+   "n": 27
+  },
+  {
+   "stage": "E2",
+   "near_par": true,
+   "n": 1
+  }
+ ],
+ "np_stage_by_near_an": [
+  {
+   "stage": "A",
+   "near_an": false,
+   "n": 8
+  },
+  {
+   "stage": "A",
+   "near_an": true,
+   "n": 25
+  },
+  {
+   "stage": "B",
+   "near_an": true,
+   "n": 6
+  },
+  {
+   "stage": "C",
+   "near_an": true,
+   "n": 3
+  },
+  {
+   "stage": "D",
+   "near_an": false,
+   "n": 12
+  },
+  {
+   "stage": "E2",
+   "near_an": false,
+   "n": 22
+  },
+  {
+   "stage": "E2",
+   "near_an": true,
+   "n": 6
+  }
+ ],
+ "near_an_by_fold": {
+  "np": 40,
+  "nplib": 357,
+  "syn": 49,
+  "plusk": 12
+ },
+ "np_queries": [
+  {
+   "shard": 0,
+   "gid": 9,
+   "sid": 55,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.8914285714285715,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 29,
+   "sid": 290,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.5804988662131519,
+   "np_fdiff": "-H2O",
+   "np_class": "水"
+  },
+  {
+   "shard": 0,
+   "gid": 39,
+   "sid": 437,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8883248730964467,
+   "np_fdiff": "-CH2O",
+   "np_class": "メトキシ"
+  },
+  {
+   "shard": 0,
+   "gid": 99,
+   "sid": 1113,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7745961820851689,
+   "np_fdiff": "-H2",
+   "np_class": "水素"
+  },
+  {
+   "shard": 0,
+   "gid": 104,
+   "sid": 1151,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3568738229755179,
+   "np_fdiff": "+C2O3-H7N",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 179,
+   "sid": 1959,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9471153846153846,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 0,
+   "gid": 204,
+   "sid": 2266,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.45284872298624756,
+   "np_fdiff": "+C3H8N2O2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 218,
+   "sid": 2383,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8994413407821229,
+   "np_fdiff": "-O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 228,
+   "sid": 2538,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.35429769392033544,
+   "np_fdiff": "-C7H8N2O",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 851,
+   "sid": 187353,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.223083548664944,
+   "np_fdiff": "+O2-CH6",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 942,
+   "sid": 189849,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.5187304890738814,
+   "np_fdiff": "-O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 1114,
+   "sid": 195884,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 4,
+   "np_tan": 0.9427917620137299,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 0,
+   "gid": 1172,
+   "sid": 198043,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7311627906976744,
+   "np_fdiff": "+O2",
+   "np_class": "酸素2"
+  },
+  {
+   "shard": 0,
+   "gid": 1321,
+   "sid": 202772,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8803797468354431,
+   "np_fdiff": "-O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 1328,
+   "sid": 202966,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.6601719197707736,
+   "np_fdiff": "-H4",
+   "np_class": "水素"
+  },
+  {
+   "shard": 0,
+   "gid": 1596,
+   "sid": 212927,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8650619985412108,
+   "np_fdiff": "+H-Cl",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 1774,
+   "sid": 218611,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7982551799345693,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 1779,
+   "sid": 218775,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9108527131782945,
+   "np_fdiff": "-O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 0,
+   "gid": 1927,
+   "sid": 223421,
+   "stage2": "C",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7378309137489325,
+   "np_fdiff": "+H-F",
+   "np_class": "その他"
+  },
+  {
+   "shard": 0,
+   "gid": 2285,
+   "sid": 234475,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.788034188034188,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 1,
+   "gid": 4,
+   "sid": 11,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.2740480961923848,
+   "np_fdiff": "+C4H7-F",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 14,
+   "sid": 115,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3103448275862069,
+   "np_fdiff": "+CH3O2-NS",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 19,
+   "sid": 157,
+   "stage2": "C",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7240717029449424,
+   "np_fdiff": "+H2",
+   "np_class": "水素"
+  },
+  {
+   "shard": 1,
+   "gid": 29,
+   "sid": 297,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8617463617463618,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 48,
+   "sid": 545,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.6742700729927007,
+   "np_fdiff": "-CHNO3",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 58,
+   "sid": 670,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.39512049985123476,
+   "np_fdiff": "+C4H9N5-O7",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 63,
+   "sid": 704,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8229755178907722,
+   "np_fdiff": "-CH3N",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 68,
+   "sid": 744,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9295177530471648,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 103,
+   "sid": 1156,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8882554161915621,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 1,
+   "gid": 108,
+   "sid": 1210,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.16303671437461106,
+   "np_fdiff": "+C14H24-FN",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 118,
+   "sid": 1393,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8765432098765432,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 158,
+   "sid": 1779,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8711656441717791,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 168,
+   "sid": 1879,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.20116959064327486,
+   "np_fdiff": "+C4H4N2-O3",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 178,
+   "sid": 2011,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8564593301435407,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 1,
+   "gid": 193,
+   "sid": 2177,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3515981735159817,
+   "np_fdiff": "+C6-H2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 203,
+   "sid": 2272,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.2549286199864038,
+   "np_fdiff": "+C7H14O",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 926,
+   "sid": 189702,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9251207729468599,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 982,
+   "sid": 191661,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9313632030505243,
+   "np_fdiff": "-CH2O",
+   "np_class": "メトキシ"
+  },
+  {
+   "shard": 1,
+   "gid": 1019,
+   "sid": 192612,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3955094991364421,
+   "np_fdiff": "-C5H8O",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 1122,
+   "sid": 196352,
+   "stage2": "E2",
+   "n_par": 1,
+   "n_near_par": 0,
+   "np_tan": 0.5813519813519814,
+   "np_fdiff": "+C7H6O5",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 1185,
+   "sid": 198686,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9324561403508772,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 1,
+   "gid": 1190,
+   "sid": 198794,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.617300131061599,
+   "np_fdiff": "+H3N-O",
+   "np_class": "その他"
+  },
+  {
+   "shard": 1,
+   "gid": 1285,
+   "sid": 201971,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9373996789727127,
+   "np_fdiff": "+C2H4",
+   "np_class": "C2H4"
+  },
+  {
+   "shard": 1,
+   "gid": 1700,
+   "sid": 215872,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8433813892529489,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 1,
+   "gid": 2127,
+   "sid": 230463,
+   "stage2": "D",
+   "n_par": 4,
+   "n_near_par": 0,
+   "np_tan": 0.6755571793934966,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 1,
+   "gid": 2213,
+   "sid": 233055,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.5616016427104723,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 1,
+   "gid": 2290,
+   "sid": 234870,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.867665418227216,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 1,
+   "gid": 2445,
+   "sid": 263724,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.31591119333950046,
+   "np_fdiff": "+H2-CO2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 4,
+   "sid": 12,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3181198910081744,
+   "np_fdiff": "+C5H7O-N3",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 9,
+   "sid": 58,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.16754617414248021,
+   "np_fdiff": "+N-C3H5O2S",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 24,
+   "sid": 244,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.4068441064638783,
+   "np_fdiff": "+CHCl2-FO2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 29,
+   "sid": 314,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7725856697819314,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 2,
+   "gid": 99,
+   "sid": 1130,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.8808823529411764,
+   "np_fdiff": "-C2H4",
+   "np_class": "C2H4"
+  },
+  {
+   "shard": 2,
+   "gid": 159,
+   "sid": 1781,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8099173553719008,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 2,
+   "gid": 1074,
+   "sid": 195390,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7669990933816863,
+   "np_fdiff": "+C2H2O2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 1311,
+   "sid": 203353,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7217194570135747,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 2,
+   "gid": 1478,
+   "sid": 209513,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.34459867229933616,
+   "np_fdiff": "+C-H2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 1813,
+   "sid": 220656,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8098330241187384,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 2,
+   "gid": 1901,
+   "sid": 223606,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.42137718396711205,
+   "np_fdiff": "+C2H3-N",
+   "np_class": "その他"
+  },
+  {
+   "shard": 2,
+   "gid": 2142,
+   "sid": 232039,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8553693358162632,
+   "np_fdiff": "-C5H8O4",
+   "np_class": "糖"
+  },
+  {
+   "shard": 3,
+   "gid": 4,
+   "sid": 29,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9471153846153846,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 3,
+   "gid": 9,
+   "sid": 67,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.1993103448275862,
+   "np_fdiff": "+C3ClN2S-H3",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 29,
+   "sid": 315,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7304785894206549,
+   "np_fdiff": "+H2-O2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 39,
+   "sid": 461,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.5617834394904458,
+   "np_fdiff": "-H2O",
+   "np_class": "水"
+  },
+  {
+   "shard": 3,
+   "gid": 69,
+   "sid": 768,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.16944865958523014,
+   "np_fdiff": "+C14H26O4-F3N5",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 74,
+   "sid": 825,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8503184713375797,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 3,
+   "gid": 104,
+   "sid": 1174,
+   "stage2": "C",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.7884427032321254,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 3,
+   "gid": 114,
+   "sid": 1306,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.9754098360655737,
+   "np_fdiff": "-CH2O",
+   "np_class": "メトキシ"
+  },
+  {
+   "shard": 3,
+   "gid": 129,
+   "sid": 1541,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.75,
+   "np_fdiff": "+C2H2O",
+   "np_class": "アシル"
+  },
+  {
+   "shard": 3,
+   "gid": 134,
+   "sid": 1579,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.34844384303112313,
+   "np_fdiff": "-C5H8O4",
+   "np_class": "糖"
+  },
+  {
+   "shard": 3,
+   "gid": 139,
+   "sid": 1597,
+   "stage2": "B",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9374149659863945,
+   "np_fdiff": "-C2H4O",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 144,
+   "sid": 1666,
+   "stage2": "E2",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.51953125,
+   "np_fdiff": "+C-H2",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 214,
+   "sid": 2363,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.3690337601862631,
+   "np_fdiff": "+H3N",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 977,
+   "sid": 192138,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8775029446407538,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 3,
+   "gid": 1032,
+   "sid": 194018,
+   "stage2": "D",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.32760180995475113,
+   "np_fdiff": "+CH-N",
+   "np_class": "その他"
+  },
+  {
+   "shard": 3,
+   "gid": 1094,
+   "sid": 196237,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.9261862917398945,
+   "np_fdiff": "-C6H10O5",
+   "np_class": "糖"
+  },
+  {
+   "shard": 3,
+   "gid": 1344,
+   "sid": 204553,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.8202396804260985,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 3,
+   "gid": 1708,
+   "sid": 218200,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9284457478005865,
+   "np_fdiff": "+CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 3,
+   "gid": 1878,
+   "sid": 223917,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 0,
+   "np_tan": 0.9839816933638444,
+   "np_fdiff": "0",
+   "np_class": "同じ式"
+  },
+  {
+   "shard": 3,
+   "gid": 1933,
+   "sid": 225901,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9128491620111732,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  },
+  {
+   "shard": 3,
+   "gid": 2233,
+   "sid": 234392,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 2,
+   "np_tan": 0.9239391513210569,
+   "np_fdiff": "-CH2",
+   "np_class": "メチル"
+  },
+  {
+   "shard": 3,
+   "gid": 2378,
+   "sid": 254337,
+   "stage2": "A",
+   "n_par": 6,
+   "n_near_par": 1,
+   "np_tan": 0.8502923976608188,
+   "np_fdiff": "+O",
+   "np_class": "酸素"
+  }
+ ],
+ "script_sha256": "c8cc4f501cddd43d44bb9586a6cd6cab50b67a4ed9b7add3b90fbefc0fe5d41e",
+ "seconds": 0.9
+}
