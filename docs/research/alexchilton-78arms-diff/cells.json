@@ -1,0 +1,322 @@
+{
+ "base": {
+  "path": "base/notebook.ipynb",
+  "cells": 24,
+  "docker": "gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461"
+ },
+ "other": {
+  "path": "alex78/casmi26-0-514-what-moved-the-board-78-arms.ipynb",
+  "id": "alexchilton/casmi26-0-514-what-moved-the-board-78-arms",
+  "cells": 33,
+  "docker": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf"
+ },
+ "datasets_added": [
+  "ahmedberatozer/casmi26-glacier",
+  "ahmedberatozer/casmi26-iceberg"
+ ],
+ "datasets_removed": [],
+ "kernels_added": [],
+ "kernels_removed": [],
+ "other_cells": [
+  {
+   "i": 0,
+   "type": "markdown",
+   "sha1": "4a1bb05315",
+   "n": 1443,
+   "first": "# CASMI26 0.514 | What Moved the Board: 78 Arms",
+   "base_i": null
+  },
+  {
+   "i": 1,
+   "type": "markdown",
+   "sha1": "29f8f70ff0",
+   "n": 1187,
+   "first": "## Where we are",
+   "base_i": null
+  },
+  {
+   "i": 2,
+   "type": "markdown",
+   "sha1": "9cdbc86ef3",
+   "n": 514,
+   "first": "# 👑 CASMI 2026: Exp355 Sovereign 0.511 + ICEBERG 2.1 + GLACIER Forward MS/MS Isomer Fusion",
+   "base_i": null
+  },
+  {
+   "i": 3,
+   "type": "markdown",
+   "sha1": "dff3330c44",
+   "n": 347,
+   "first": "## Running it",
+   "base_i": null
+  },
+  {
+   "i": 4,
+   "type": "markdown",
+   "sha1": "250ec7edd6",
+   "n": 1388,
+   "first": "# 🏆 CASMI 2026: From Peaks to Structures (LB 0.511+ SOTA — Virtual NPs `kmax=1` + `OURS_BUNDLE v80` ",
+   "base_i": null
+  },
+  {
+   "i": 5,
+   "type": "code",
+   "sha1": "b5bcf1778e",
+   "n": 3325,
+   "first": "# в”Ђв”Ђ Configuration в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”",
+   "base_i": 0
+  },
+  {
+   "i": 6,
+   "type": "code",
+   "sha1": "1dea856a6d",
+   "n": 6350,
+   "first": "# в”Ђв”Ђ Session: paths, run mode, design tokens and small display helpers в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв",
+   "base_i": 1
+  },
+  {
+   "i": 7,
+   "type": "code",
+   "sha1": "d52fa5da6a",
+   "n": 2467,
+   "first": "# House style for our own figures (engine/33_style.py at repo commit 4ebb73e9, without its ink and g",
+   "base_i": 2
+  },
+  {
+   "i": 8,
+   "type": "code",
+   "sha1": "dbca3b6bb4",
+   "n": 78,
+   "first": "FIELD = {}   # readers-only figure of the field removed (notebook size limit)",
+   "base_i": 3
+  },
+  {
+   "i": 9,
+   "type": "code",
+   "sha1": "396c0f9c7b",
+   "n": 530686,
+   "first": "# в”Ђв”Ђ Pinned sources (generated; hidden in the viewer) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ",
+   "base_i": null
+  },
+  {
+   "i": 10,
+   "type": "code",
+   "sha1": "54370d1bc8",
+   "n": 14413,
+   "first": "# в”Ђв”Ђ Stage machinery: process runner, compact trace, and the four stage functions в”Ђв”Ђв”Ђв”Ђв”",
+   "base_i": 5
+  },
+  {
+   "i": 11,
+   "type": "code",
+   "sha1": "3fbb232c5a",
+   "n": 27312,
+   "first": "from pathlib import Path",
+   "base_i": 6
+  },
+  {
+   "i": 12,
+   "type": "code",
+   "sha1": "a31f9c0920",
+   "n": 4914,
+   "first": "BUNDLE = materialise_sources()",
+   "base_i": 7
+  },
+  {
+   "i": 13,
+   "type": "code",
+   "sha1": "7d57f8dbf9",
+   "n": 1628,
+   "first": "import sys, traceback",
+   "base_i": 8
+  },
+  {
+   "i": 14,
+   "type": "code",
+   "sha1": "994d382ad8",
+   "n": 11520,
+   "first": "from pathlib import Path",
+   "base_i": 9
+  },
+  {
+   "i": 15,
+   "type": "code",
+   "sha1": "850594eac6",
+   "n": 1369,
+   "first": "import traceback",
+   "base_i": 10
+  },
+  {
+   "i": 16,
+   "type": "code",
+   "sha1": "c22e36ee9d",
+   "n": 2639,
+   "first": "# ── v8 · mass prior table (MASS_PEN / MASS_PPM; empty when off) ───────────────────────────────────",
+   "base_i": 11
+  },
+  {
+   "i": 17,
+   "type": "code",
+   "sha1": "2ebf685bbd",
+   "n": 15332,
+   "first": "LIB_MAX = {}",
+   "base_i": 12
+  },
+  {
+   "i": 18,
+   "type": "code",
+   "sha1": "dc9571d8d8",
+   "n": 109150,
+   "first": "# ── v8 · mass rank-1 rule + learned isomer reranker (romanrozen), guarded and checked ─────────────",
+   "base_i": 13
+  },
+  {
+   "i": 19,
+   "type": "code",
+   "sha1": "2dcc369e67",
+   "n": 30578,
+   "first": "_NNET_NOTEBOOK = True",
+   "base_i": 14
+  },
+  {
+   "i": 20,
+   "type": "code",
+   "sha1": "903c593076",
+   "n": 14711,
+   "first": "# ===== 0.500 APEX OVERLAY: DUAL-BAND EXTERNAL SPECTRAL LIBRARY RANK-1 PROMOTION =====",
+   "base_i": 15
+  },
+  {
+   "i": 21,
+   "type": "code",
+   "sha1": "057eb05706",
+   "n": 2549,
+   "first": "# What each layer did in this run, read from the files the stages wrote.",
+   "base_i": 16
+  },
+  {
+   "i": 22,
+   "type": "code",
+   "sha1": "59d168b821",
+   "n": 28214,
+   "first": "# ── H-A-130 s5: P5 tail fix - Engine 1 parents \"transformable first\", new generated candidates on r",
+   "base_i": 17
+  },
+  {
+   "i": 23,
+   "type": "code",
+   "sha1": "b78052c8ee",
+   "n": 19324,
+   "first": "# ===== Arsokan fp5: this FR 3-25 cell runs AFTER the P5 tail (moved, otherwise unchanged), so the l",
+   "base_i": 18
+  },
+  {
+   "i": 24,
+   "type": "code",
+   "sha1": "ec99aac5bc",
+   "n": 15247,
+   "first": "# ===== Ours: APRIOR - adduct-pattern prior (which adducts each molecule was observed with) =====",
+   "base_i": 19
+  },
+  {
+   "i": 25,
+   "type": "code",
+   "sha1": "cc16c3340d",
+   "n": 31760,
+   "first": "_UNIQ_NOTEBOOK = True",
+   "base_i": 20
+  },
+  {
+   "i": 26,
+   "type": "code",
+   "sha1": "554e736829",
+   "n": 12991,
+   "first": "# ===== ours: NPX - learned natural-product likeness for candidates that no table knows =====",
+   "base_i": 21
+  },
+  {
+   "i": 27,
+   "type": "code",
+   "sha1": "016b1b035d",
+   "n": 11516,
+   "first": "# ===== ours: NPF - natural-product FAMILY prior (which biosynthetic families the test's natural pro",
+   "base_i": null
+  },
+  {
+   "i": 28,
+   "type": "code",
+   "sha1": "d2d46e120f",
+   "n": 10232,
+   "first": "# ===== Ours: E180X - synthetic-library structures are not the answers of a natural-product test ===",
+   "base_i": 22
+  },
+  {
+   "i": 29,
+   "type": "code",
+   "sha1": "aab2a97101",
+   "n": 51499,
+   "first": "# ===== VIRTUAL NATURAL-PRODUCT TIER (casmi26-vt0) =====",
+   "base_i": null
+  },
+  {
+   "i": 30,
+   "type": "markdown",
+   "sha1": "9bab064c9b",
+   "n": 559,
+   "first": "## Credit",
+   "base_i": null
+  },
+  {
+   "i": 31,
+   "type": "code",
+   "sha1": "a8cab82465",
+   "n": 4289,
+   "first": "# ===== Forward MS/MS Isomer Fusion: ICEBERG 2.1 + GLACIER on Pure 0.511 Bedrock =====",
+   "base_i": null
+  },
+  {
+   "i": 32,
+   "type": "markdown",
+   "sha1": "76025c2f66",
+   "n": 25019,
+   "first": "## Every submission: the climb and the one-knob arms",
+   "base_i": null
+  }
+ ],
+ "base_cells_not_in_other": [
+  {
+   "i": 4,
+   "type": "code",
+   "sha1": "2a67148195",
+   "n": 529460,
+   "first": "# в”Ђв”Ђ Pinned sources (generated; hidden in the viewer) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ"
+  },
+  {
+   "i": 23,
+   "type": "code",
+   "sha1": "d0c277b033",
+   "n": 62614,
+   "first": "# ===== VIRTUAL NATURAL-PRODUCT TIER (casmi26-vt0) ====="
+  }
+ ],
+ "extra": {
+  "adityaraj0612": {
+   "code_cells": 26,
+   "identical_to_other": 26,
+   "not_in_other": []
+  },
+  "ozertuu_v148": {
+   "code_cells": 26,
+   "identical_to_other": 25,
+   "not_in_other": [
+    {
+     "i": 26,
+     "type": "code",
+     "sha1": "248d946601",
+     "n": 16259,
+     "first": "# ===== Forward MS/MS Isomer Fusion v2: ICEBERG 2.1 + GLACIER on Pure 0.511 Bedrock (exp355 cell, ha"
+    }
+   ]
+  }
+ }
+}
