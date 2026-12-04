@@ -1,0 +1,24 @@
+{
+ "raw_truth_split": {
+  "(True, True, False)": 112,
+  "(True, False, True)": 15
+ },
+ "rerun_identical_fields": true,
+ "reached_by_369_stage": {
+  "B": 64,
+  "E": 33,
+  "D": 15
+ },
+ "reached_369_fdiff": {
+  "nan": 48,
+  "-CH2": 37,
+  "+CH2": 27
+ },
+ "369_B_pm_CH2": {
+  "n": 102,
+  "reached": 64
+ },
+ "queries_with_new": 315,
+ "n_new_total": 711,
+ "n_new_ins_total": 381
+}

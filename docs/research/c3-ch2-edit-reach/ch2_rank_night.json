@@ -1,0 +1,131 @@
+{
+ "issue": 369,
+ "prereg": "issuecomment-7358742940",
+ "prereg2": "issuecomment-7365722124",
+ "n_c3": 3527,
+ "n_leak_excluded": 78,
+ "N": 3449,
+ "check_sum": true,
+ "reach": {
+  "n": 112,
+  "frac": 0.032473180632067264
+ },
+ "newly_reached": 112,
+ "raw_truth_in_window": 127,
+ "reach_by_kind": {
+  "ins": 39,
+  "del": 73
+ },
+ "new_per_query": {
+  "median": 0.0,
+  "max": 14,
+  "mean": 0.20614670919106987,
+  "zero": 3134
+ },
+ "queries_with_parents": 3405,
+ "per_fold": {
+  "np": {
+   "N": 160,
+   "reach": 2
+  },
+  "nplib": {
+   "N": 1892,
+   "reach": 101
+  },
+  "plusk": {
+   "N": 400,
+   "reach": 2
+  },
+  "syn": {
+   "N": 997,
+   "reach": 7
+  }
+ },
+ "repro_record_only": {
+  "n_queries": 200,
+  "n_cand": 26462,
+  "cand_ok": 24564,
+  "cand_ok_frac": 0.928274506839997,
+  "max_abs": 3.767362594604492,
+  "top1_agree": 200,
+  "top1_agree_frac": 1.0,
+  "fp_gen_total": 1284,
+  "fp_gen_equal": 1284,
+  "rule": "cand_ok_frac >= 0.99 and top1_agree_frac >= 0.95 (|d| <= 0.001 + 0.001*|fz|, stored fz column)",
+  "seconds": 13.4,
+  "pass": false,
+  "source": "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/c3edit/out/repro.json"
+ },
+ "r1": {
+  "dist": {
+   "1-1": 66,
+   "2-5": 40,
+   "6-10": 4,
+   "11-25": 1,
+   "26-50": 1,
+   "51+": 0
+  },
+  "top25": 111,
+  "top1": 66,
+  "ties_nonzero": 0
+ },
+ "r2": {
+  "dist": {
+   "1-1": 81,
+   "2-5": 29,
+   "6-10": 1,
+   "11-25": 0,
+   "26-50": 1,
+   "51+": 0
+  },
+  "top25": 111,
+  "top1": 81
+ },
+ "advance": {
+  "rule": "newly reached with r1 <= 25 >= 35",
+  "value": 111,
+  "decision": "進む",
+  "prereg": "issuecomment-7365722124"
+ },
+ "kernel_agreement_record_only": {
+  "note": "reached queries only; first n_old existing candidates; local CPU fp32 vs kernel T4 fp16 stored fz",
+  "in_repro200": {
+   "n": 2,
+   "top1_agree": 2,
+   "top1_agree_frac": 1.0,
+   "spearman_n": 2,
+   "spearman_median": 0.9999793119875207,
+   "spearman_min": 0.9999650074359198
+  },
+  "others": {
+   "n": 110,
+   "top1_agree": 110,
+   "top1_agree_frac": 1.0,
+   "spearman_n": 109,
+   "spearman_median": 1.0,
+   "spearman_min": 0.9894966456764208
+  },
+  "all": {
+   "n": 112,
+   "top1_agree": 112,
+   "top1_agree_frac": 1.0,
+   "spearman_n": 111,
+   "spearman_median": 1.0,
+   "spearman_min": 0.9894966456764208
+  }
+ },
+ "script_sha256": "87d13c218ce212344827e8441b4592a86390f9ea6715c4fa46ad0f86ac92a9fe",
+ "ch2_edit_sha256": "d687d0678743afa110e2c0957e4e4fe8edf020cda22a54c6bdf0921c3aa376c5",
+ "inputs_sha256": {
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/engine.py": "d914bf9d5eb56cfff434b5d53a4d55881b97697aa834a627d9932a4f8c650d27",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/derive.py": "7c1e8c3afb4c17a3ae58fbc6c36fd4cfc552da97b9129c9b46cca3cdc6ee4892",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/chem.py": "99474f23d8a67040b0c0f8c70e73592a6f7f656f50103e350ca473451e2169f1",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/fpnet.py": "0ea6e372d1f045a877d350234c2ccf5d93fdd98cb23bd4c22376bf7e99547608",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/fpnet6.py": "32542bb0039b2d24d9911030559f13221e630cef7df0d10c7d65f54424da2633",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/library.py": "21ee24dee9f39123da518fb17802a394e6dc46b147d5dbdf276210b60185f831",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/v1fe/code/casmi/pool.py": "279444f6c03834adbbfc0fad321e24187585d7cd5afdc363eff083dc263a0286",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/fp_bits.npy": "c3869e86449d6fed6e79e9655f8a7d35bd55c3138ecddfc1dae5072627e78677",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/fpnet_aprime.pt": "b078997018e573cc99dfc527432e656ce8d9d30f12dc4398e8248915bd9da0b8",
+  "/Users/taichi/.hermes/profiles/massspec/workspace/casmi_daily/pollers/s1local/a/work/analysis/fe_v4/simulate_v1ctx.py": "11948e1145d8691abf04a20c48ca87defe30a1678e9db8e02f8c16a297dfb030"
+ }
+}
