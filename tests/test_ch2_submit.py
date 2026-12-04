@@ -136,6 +136,7 @@ def test_wrapper_appends_new_list_and_resets_last_gen():
         assert g["frags"] == ("frags", g["smiles"]) and g["fp"].dtype == np.float32
     assert h["ex"] == {"W0"}                                  # 元の生成には同じ exclude_keys が渡る
     assert stats == dict(calls=1, queries_added=1, n_new=3, secs=stats["secs"])
+    assert E._ch2_last_keys == ["A", "B", "C"]                # #387 (a): 記録の段が読む CH2 の key（その回の分だけ）
     ret2 = E.generate(an, 100.0, {"W0"})                      # 2 回目も二重に足さない
     assert [g["key"] for g in ret2] == ["G0", "A", "B", "C"] and E._last_gen is ret2
     assert stats["calls"] == 2 and stats["n_new"] == 6 and stats["queries_added"] == 2

@@ -122,6 +122,7 @@ def install_ch2(E, ch2, chem, fragmod):
                                   chem, fragmod)
         out = list(base) + new                               # 元の list は書き換えない
         E._last_gen = out
+        E._ch2_last_keys = [g['key'] for g in new]           # #387 (a) の記録の段が CH2 の印に読む（戻り値は変えない）
         stats['calls'] += 1; stats['n_new'] += len(new); stats['queries_added'] += int(len(new) > 0)
         stats['secs'] += time.time() - t0
         return out
