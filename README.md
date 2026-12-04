@@ -33,7 +33,7 @@
 
 ### 状態
 
-12/03〜12/04 夕の事実を先に書く（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた）。その下は 12/02 夜までの記録。
+12/03〜12/04 夕の事実を先に書く（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した）。その下は 12/02 夜までの記録。
 
 - **c3 の自前の候補源「CH2 の挿入・削除」（#369）**: c3 照会 3,527 のうち漏れ 78 を除いた 3,449 で、正解に届いたのは **112**（3.25%）
   （[#369 issuecomment-7359471870](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7359471870)、3,527・78 は [issuecomment-7381961269](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381961269)）。
@@ -54,6 +54,19 @@
     起動前レビューは PASS（[issuecomment-7406295119](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406295119)）。
     12-04 17:44:14 JST に起動した（起動器 PID 72505、見込み 約 2〜2.5 h、[issuecomment-7406342950](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406342950)）。
     12-04 17:48 JST の時点では動いている。結果（per_query・区間）は判定の規則で読むまで開かない
+  - **判定の走り 2 回目は 12-04 20:07:48 JST に完走した**（rc 0、起動 17:44:14、全段 rc 0、段 2 の子は両腕とも 92 本で rc ≠ 0 は 0 本、子の peak の最大 3,516,240,864 B。
+    起動の回数は 2 / 3、[issuecomment-7409675304](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7409675304)）
+  - **判定は adopt**（事前登録 7372638901 の規則で再判定し、judge の decision と一致。記録 [issuecomment-7414410136](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7414410136)、
+    レビュー PASS [7414416444](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7414416444)、12-04 23:29 JST に投稿）。値は記録のコメントのまま:
+    - CV c1（全照会 2,251）: Δ −0.0000105、95% 区間 [−0.00218, +0.00215]
+    - CV c2（全照会 4,691）: Δ −0.00066 [−0.00247, +0.00106]
+    - CV c3（漏れ 78 を除く 3,449）: Δ **+0.02815** [+0.02281, +0.03378]（新しい候補で届いた 112 照会は MRR 0 → 0.8770）
+    - v3_c1: Δ −0.00784 [−0.01675, −0.00051]（C1: 下限 ≥ −0.02 ○）。v3_c2: 上位 25 の数 変種 8・対照 7（C2 ○）
+  - **v3 の読み方（3c'）**: A′ は v3 の正解を学習で見ている（v3_c1 193/200・v3_c2 197/200、TC split で数え直し）。
+    そのため C1・C2 は「同じ模型を使う 2 腕の間の害の点検」としてだけ読む。v3_c1 の損 −0.00784 のうち −0.00551 は、候補の数が同じ 8 分子でのランカーの模型の違いによるもの（事後の分析、規則は変えない）。
+    dg_* の列は新しい候補の印として働きうる（3b の再開示）。詳しくは同じ記録と `docs/research/c3-ch2-edit-reach.md` の「判定の結果と事後の分析」（PR #371、merge eb86f96）
+  - **採用でも提出には直結しない**（3c 末）。提出の前に T4 の経路で 1 位の一致と順位相関を測る段を置く（3b 末）。
+    版 1 に CH2 を足す提出の事前登録は #387 で進める。最終 2 本の候補の順（#365 の §3）には #369 は無く、足すかはオーナーに 12/11 昼より前に別の問いとして聞く
 - **最終 2 本（#365、draft PR #366）**: §8.4「主催者の回答と回答待ちの題」を足し、レビューは PASS
   （[#365 issuecomment-7385418491](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7385418491)）。
   回答待ちは 764288・764475（どちらも 0 件）、762314（主催者の回答なし）などで、12-04 01:2x JST に取得した値。最終 2 本はまだ決めていない。12/7 に確定形にする（オーナーの 12/04 の依頼。依頼の原文は Issue に無い）
