@@ -2,7 +2,7 @@
 
 - 書いた日: 2026-12-04 夕（カード t_2f0c3501、計画 `plan_2026-12-04_eve.md` 項目 5）
 - 関連: #369（自前の CH2、事前登録 issuecomment-7372638901）・#367（c3 の候補生成の調査）・#376（0.520 系統の差分）
-- 範囲: 記録と「測る案」だけ。**この文書の中では何も計算していない**（下の §5 の数は、既に Issue に記録された数の掛け算だけで、そう書いてある）。提出 0・Kaggle への push 0・GPU 0
+- 範囲: 記録と「測る案」だけ。**この文書の中では何も計算していない**（§4 の数は、既に Issue に記録された数の掛け算だけで、そう書いてある。§5 は案だけで数は無い）。提出 0・Kaggle への push 0・GPU 0
 - 決めていること（計画の決定 5、結果を見る前）: 0.521 系統（torrreeesss の ACR、IONWRAITH v27）には乗り換えない・取り入れない。固定の位置に差し込む定数つきの規則で、Public で決めないため
 
 ## 1. 出典
@@ -12,7 +12,7 @@
    - https://www.kaggle.com/code/torrreeesss/casmi26-0-521-baseline-analog-candidate-rescue
    - `kaggle kernels pull torrreeesss/casmi26-0-521-baseline-analog-candidate-rescue -m`（12/04 18:23 JST、ipynb sha256 `27e34be7…d4b235`、39 セル）。読んだセル: 0（説明）・32（analog の候補を作るセル。この版では `ANALOG_MODE = 'dump'` で `analog_cands.json` を書くだけ）・34（VT の一致のセル。`analog_cands.json` を読む）・**36（ACR 本体）**・37（ICE+GL の並べ直し、ACR の後に走る）・**38（ACR の候補が最後に何位に残ったかの監査）**。番号は 0 始まり
    - ページ（headless、ログインなし、`document.body.innerText`）: 「Copied from torrreeesss (+114,-142)」「Version 1 of 1」「2757.1 second run - successful」。**Public Score の表示は無かった**
-   - 出力 `acr_audit.json`（`kaggle kernels output … --file-pattern acr_audit.json`、ファイルの時刻 12/04 07:52）: `run = commit`、400 分子、`inserted 58`・`no_qualified_novel_candidate 223`・`missing_analog 110`・`direct_protected 9`。`final_ranks` は 58 本すべて **最終 2 位**（4 位に差し込んだ後、セル 37 の並べ直しで 2 位に上がった）
+   - 出力 `acr_audit.json`（`kaggle kernels output … --file-pattern acr_audit.json`、ファイルの時刻 12/04 07:52〈走りの開始 07:06 UTC＋約 46 分と合うので UTC と見られる〉）: `run = commit`、400 分子、`inserted 58`・`no_qualified_novel_candidate 223`・`missing_analog 110`・`direct_protected 9`。`final_ranks` は 58 本すべて **最終 2 位**（4 位に差し込んだ後、セル 37 の並べ直しで 2 位に上がった）
 2. **MSFlow**: Mqawass, Le, Theis, Clevert「De novo molecular structure elucidation from mass spectra via flow matching」arXiv:2602.19912
    - v1（2026-02-23）https://arxiv.org/abs/2602.19912v1 の要旨: 分子式で制約した transformer でスペクトルを連続の埋め込みにし（段 1）、離散の flow matching の復号器で構造を作る（段 2）。「最大 45% のスペクトルを正しい構造に訳せる。従来の最良の最大 14 倍」。学習済みの模型を非商用で GitHub に公開と書く
    - v2（2026-03-12、1 KB、withdrawn）https://arxiv.org/abs/2602.19912v2 のコメント欄の原文: 「This preprint has been withdrawn by the authors after identifying a potential data leakage issue. Further analysis is underway」
@@ -26,7 +26,7 @@
    - de novo の指標: 上位 k の正解率に加えて、上位 k の中の最小 MCES と最大 Tanimoto
 
 ### 開いていない・確かめていないもの（未確認）
-- ACR のノートの **Public Score**（ページに表示が無い。タイトルの「0.521」は親の系統の数で、この版の点ではない可能性がある。スキルの L23「タイトルの数は作者の目標のことが多い」）
+- ACR のノートの **Public Score**（ページに表示が無い。タイトルの「0.521」は親の系統の数で、この版の点ではない可能性がある。`workspace/casmi_daily/lessons.md` の L23: タイトルの点と実際の Public が違った例があり、作者の目標の値をタイトルに書いていた）
 - 隠れテストの再実行で ACR が何本差し込んだか（読めたのは commit の走りの監査だけ。commit の走りの 400 分子は見える test）
 - 58 本すべてが最終 2 位になった仕組み（セル 37 の `rerank_multi` の式は読み切っていない。原因は未確認）
 - セル 32 の analog の LightGBM（`analog_ranker3.txt`、「held-out の library 分子で学習」とコメント）の学習データと、CASMI の train との重なり（漏れの有無は未確認）
@@ -48,7 +48,7 @@
 - `direct`（analog のセルが記録した、ライブラリとの直接の一致）が有限でない、または **≥ 0.80** → `direct_protected`（c1 型の守り）
 - analog の構造の一覧が空 → `no_structures`
 - 分子が `analog_cands.json` に無い → `missing_analog`
-- 上位 3 本の analog のどれも次をすべて満たさない → `no_qualified_novel_candidate`
+- 上位 3 本の analog のどれも次をすべて満たさない → `no_qualified_novel_candidate`（RDKit で読めず key が空になる候補は飛ばす）
   - analog の点 `pred` が有限で、**床 = max(−1.0, 今のリストの候補のうち analog のランカーの点を持つものの点の最大)** 以上
   - InChIKey の先頭 14 文字が今のリストに無い
   - 質量の差が ±8 ppm 以内
@@ -60,8 +60,8 @@
 - このあとセル 37（ICE+GL の並べ直し）が上位 25 を並べ直す。セル 38 が差し込んだ候補の最終の順位を `acr_audit.json` に書く
 
 ### 読み
-- 「床」は既存の候補の点の最大なので、差し込む analog は analog のランカーの尺度では既存のどの候補にも勝っている。それでも位置は 1 位でなく 4 位に固定している（位置は点ではなく定数で決まる）
-- 守りは `direct ≥ 0.80`（c1 型）だけ。**c2 型（正解はプールにあるが参照スペクトルが無い）は守られない**。c2 の照会で発動すると、差し込んだ analog は正解ではない（正解は既にリストかプールにあり、リストにある key は除かれる）ので、正解が 4 位以下にあれば 1 つ下がる・25 位なら落ちる
+- 「床」は既存の候補の点の最大なので、差し込む analog の点は、analog のランカーの点を持つ既存の候補の点の最大以上（`pred ≥ floor`。点を持たない既存の候補とは比べていない）。それでも位置は 1 位でなく 4 位に固定している（位置は点ではなく定数で決まる）
+- 守りは `direct ≥ 0.80`（c1 型）だけ。**c2 型（正解はプールにあるが参照スペクトルが無い）は守られない**。c2 の照会で発動すると、正解が上位 25 に居る場合は、差し込んだ analog は正解ではない（リストにある key は除かれる）ので、正解が 4 位以下なら 1 つ下がる・25 位なら落ちる。正解が上位 25 の外（プールの中）に居る場合は、差し込む analog が正解になる余地が理屈の上で残る（得の側。§5 の上限では数えない）
 - これはスキルの落とし穴（`casmi26-candidate-generation.md`: 編集で作った異性体を同じリストに入れると class 2 の top1 が 0.80 → 0.36、「入れる前に必ず `--keep-truth` で副作用を測る」）と、L13（型ごとに正解の出どころが一定）と同じ形の害。ACR のノートには c1・c2 型の副作用の測りが無い
 - commit の走りでは 58/400 分子で差し込み、58 本すべてが最終 2 位。つまり実際の効きは「4 位」ではなく、下流の並べ直しの後で 2 位だった（見える test での 1 回の走り。隠れテストでも同じかは未確認）
 
@@ -72,7 +72,7 @@
 
 ## 4. CH2（#369）の読み方 — ACR との違い
 - CH2 は新しい候補を**ランカー（160 列、照会 fold CV で学習）の候補として足す**。位置は定数でなくランカーの点で決まる。ACR は**固定の 4 位**に差し込む
-- CH2 には候補源の印の列が無い（7372638901 §3b）。ACR は印も点も使わず位置で決める
+- CH2 は候補源の印の列を足さない。ただし derivation の dg_* の列は combo_gen = None のため実質的に新しい候補の印として働くと、事前登録自身が開示している（7372638901 §3b）。ACR は印も点も使わず位置で決める
 - CH2 の事前登録は c1・c2 の害を採否の条件に入れている（3 組すべてで rr の差の 95% 区間の下限 ≥ −0.02、v3 の C1・C2）。ACR は c1 の守り（`direct ≥ 0.80`）だけ
 - 両方とも c1・c2 で上がる仕組みは無い（足す候補は正解でない）。差は「害を学習が抑えられるか（CH2）」か「害の上限が位置で決まるか（ACR）」
 - 固定の位置は c3 の得の上限も決める: 4 位に入った正解の rr は 0.25（最終 2 位なら 0.5）。参考の掛け算（**#369 の 3e に記録済みの数だけを使う。ACR の候補の数ではない**）: CH2 で届いた照会 112 / 3,527 が全部 1 位なら +0.0318、全部 4 位なら 112 × 0.25 / 3,527 = +0.0079、全部 2 位なら +0.0159。いずれも c3 の MDE（0.0168〜0.0184）以下で、「固定の 4 位」では c3 の下限 > 0 は CH2 の到達の量ではほぼ出ない
