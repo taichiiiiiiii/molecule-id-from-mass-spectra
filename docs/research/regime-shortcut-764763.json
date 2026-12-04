@@ -1,0 +1,188 @@
+{
+ "issue": 382,
+ "script_sha256": "fa86a395bccaa1981339e97979f22f88b966d54fd73a140092034603d169a1fc",
+ "oof_dir": "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s3ownsc_judge/control",
+ "oof_inputs": {
+  "fold_0.npz": "7ec1c7ceb4a2e9b9e8e315400aa45a4f97e93d7bbff901267ebc51da4a673511",
+  "fold_1.npz": "e69913c5c398291745e0831ed2a0347a7cd65e3bd4453da8c771638b6b3e7d53",
+  "fold_2.npz": "19ce933532b130b494d1ffcbe696fcf47acd6e1656942e5b037f9e0a2445dc72",
+  "fold_3.npz": "3544897f4ab2db1c2d1b2d5286bab15fbe46bf485680b6d3d912184c8f6824c5",
+  "fold_4.npz": "21cf2c7acac52785c6b9afd7e70883904831ac63e57064a96caee8aa797ca3a8",
+  "per_query.csv": "fc74b39974bbceada34b60398c92d9a13638cb13479461fe7679617847eb4277",
+  "report.json": "80a5c56c3277628f0f666eec7f289741aa84399043dfee19cd8bc2ee66c5e573"
+ },
+ "rows_inputs": {
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_0.npz": "052dbf634fed1d02a7f7c62615ef9788953b9913eb8a9928d95d523cd2c0eb3a",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_0_meta.parquet": "92ee6ab2777ccf92871b24fce6081ae19a07813fc90e281eb76e12a040b10e6c",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_1.npz": "c21ed5a7f518a26eae1ebc9c22bb1d88702c477a4cf31b9f2d01f455f23096ed",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s1full_k0/rows/out/sim1x/rows_1_meta.parquet": "dff35a470f5776fa0659c25c9be2b33a39f031e73a5de19bac7343d219b791a5",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s3local_k1/out/sim1x/rows_2.npz": "8c3a06f24c56c26351404d8af5ec47e176d5c2af85b75020857c32694a394caa",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s3local_k1/out/sim1x/rows_2_meta.parquet": "680d49237d6c6ad9373461abcd518a790c2f4beb93b7c6ba20282c454469cc84",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s3local_k1/out/sim1x/rows_3.npz": "ab0d762e388f3996c8db4c79a62bcc45b2ce3a698f47ad465b0fa50c8ad1ff59",
+  "/Users/taichi/work/molecule-id-dev/outputs/local_eval/s3local_k1/out/sim1x/rows_3_meta.parquet": "5562bd27c514dd42605b49d1fe2344f547e6fccafa675905386c60589a4d9f38"
+ },
+ "y_ug_sha256": "1a5e05af89f4a3098616d8c8411ee394466ff6dc4309c3193446d772e67c9133",
+ "rr_matches_per_query": true,
+ "n_rows": 1140652,
+ "n_queries": 10469,
+ "top1_rule": "argmax of OOF score within query; ties -> first row in group order (n_top1_tied reported)",
+ "per_regime": {
+  "c1": {
+   "n_queries_all": 2251,
+   "n_queries_with_truth": 2251,
+   "n_queries_multi_pos": 0,
+   "a": {
+    "n_truth_rows": 2251,
+    "n_decoy_rows": 259356,
+    "truth_is_gen": 0.0,
+    "decoy_is_gen": 0.254407,
+    "truth_nspec_pos": 0.973789,
+    "decoy_nspec_pos": 0.293708
+   },
+   "b": {
+    "n": 2251,
+    "top1_is_gen": 0.006219,
+    "top1_nspec_pos": 0.913816,
+    "top1_is_truth": 0.898712,
+    "n_top1_tied": 0
+   },
+   "c": {
+    "n": 2251,
+    "gen_mismatch": 14,
+    "truth_pool_top1_gen": 14,
+    "truth_gen_top1_pool": 0,
+    "nspec_mismatch": 143,
+    "truth_ref_top1_noref": 139,
+    "truth_noref_top1_ref": 4
+   },
+   "mrr_check": 0.933023,
+   "d_cells": {
+    "truth_nspec=0": {
+     "n": 59,
+     "mrr": 0.794531,
+     "top1_is_truth": 0.711864
+    },
+    "truth_nspec=1": {
+     "n": 2192,
+     "mrr": 0.936751,
+     "top1_is_truth": 0.903741
+    },
+    "truth_gen=0": {
+     "n": 2251,
+     "mrr": 0.933023,
+     "top1_is_truth": 0.898712
+    },
+    "truth_gen=1": {
+     "n": 0,
+     "mrr": null,
+     "top1_is_truth": null
+    }
+   }
+  },
+  "c2": {
+   "n_queries_all": 4691,
+   "n_queries_with_truth": 4691,
+   "n_queries_multi_pos": 0,
+   "a": {
+    "n_truth_rows": 4691,
+    "n_decoy_rows": 494677,
+    "truth_is_gen": 0.0,
+    "decoy_is_gen": 0.132486,
+    "truth_nspec_pos": 0.012364,
+    "decoy_nspec_pos": 0.436228
+   },
+   "b": {
+    "n": 4691,
+    "top1_is_gen": 0.006822,
+    "top1_nspec_pos": 0.053933,
+    "top1_is_truth": 0.892347,
+    "n_top1_tied": 0
+   },
+   "c": {
+    "n": 4691,
+    "gen_mismatch": 32,
+    "truth_pool_top1_gen": 32,
+    "truth_gen_top1_pool": 0,
+    "nspec_mismatch": 197,
+    "truth_ref_top1_noref": 1,
+    "truth_noref_top1_ref": 196
+   },
+   "mrr_check": 0.928323,
+   "d_cells": {
+    "truth_nspec=0": {
+     "n": 4633,
+     "mrr": 0.927641,
+     "top1_is_truth": 0.891431
+    },
+    "truth_nspec=1": {
+     "n": 58,
+     "mrr": 0.982759,
+     "top1_is_truth": 0.965517
+    },
+    "truth_gen=0": {
+     "n": 4691,
+     "mrr": 0.928323,
+     "top1_is_truth": 0.892347
+    },
+    "truth_gen=1": {
+     "n": 0,
+     "mrr": null,
+     "top1_is_truth": null
+    }
+   }
+  },
+  "c3": {
+   "n_queries_all": 3527,
+   "n_queries_with_truth": 437,
+   "n_queries_multi_pos": 0,
+   "a": {
+    "n_truth_rows": 437,
+    "n_decoy_rows": 52259,
+    "truth_is_gen": 1.0,
+    "decoy_is_gen": 0.329895,
+    "truth_nspec_pos": 0.0,
+    "decoy_nspec_pos": 0.213858
+   },
+   "b": {
+    "n": 437,
+    "top1_is_gen": 0.670481,
+    "top1_nspec_pos": 0.141876,
+    "top1_is_truth": 0.508009,
+    "n_top1_tied": 0
+   },
+   "c": {
+    "n": 437,
+    "gen_mismatch": 144,
+    "truth_pool_top1_gen": 0,
+    "truth_gen_top1_pool": 144,
+    "nspec_mismatch": 62,
+    "truth_ref_top1_noref": 0,
+    "truth_noref_top1_ref": 62
+   },
+   "mrr_check": 0.081106,
+   "d_cells": {
+    "truth_nspec=0": {
+     "n": 437,
+     "mrr": 0.6546,
+     "top1_is_truth": 0.508009
+    },
+    "truth_nspec=1": {
+     "n": 0,
+     "mrr": null,
+     "top1_is_truth": null
+    },
+    "truth_gen=0": {
+     "n": 0,
+     "mrr": null,
+     "top1_is_truth": null
+    },
+    "truth_gen=1": {
+     "n": 437,
+     "mrr": 0.6546,
+     "top1_is_truth": 0.508009
+    }
+   }
+  }
+ },
+ "secs": 0.7
+}
