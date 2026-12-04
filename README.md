@@ -33,6 +33,50 @@
 
 ### 状態
 
+12/03〜12/04 夕の事実を先に書く（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた）。その下は 12/02 夜までの記録。
+
+- **c3 の自前の候補源「CH2 の挿入・削除」（#369）**: c3 照会 3,527 のうち漏れ 78 を除いた 3,449 で、正解に届いたのは **112**（3.25%）
+  （[#369 issuecomment-7359471870](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7359471870)）。
+  ローカル fp32 の 1 経路で順位を出すと、r1 の上位 25 に 111（1 位 66）で、進む条件（≥ 35）を満たした
+  （[issuecomment-7381961269](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381961269)、レビュー PASS [7381960577](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381960577)）。
+  段 3 のランカーを腕ごとに学び直す判定の規則は、結果を見る前に固定した（事前登録 [issuecomment-7372638901](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7372638901)）
+  - 判定の走り 1 回目（12-04 05:29 JST 起動）は、段 2 が 15/92 ctx を終えたところで python の peak footprint 7,790,505,840 B が止める線 7 GiB を越え、06:39 に止まった（exit 6）。
+    資源の線で止まったもので、段のコードの誤りではない。起動の上限 3 回のうち 1 回に数える
+    （[issuecomment-7399073121](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7399073121)）
+  - 段 2 の peak の試し（12-04 昼）は、17/92 ctx で **9,881,498,728 B（9.20 GiB）** になり、試しの線 9.0 GiB で止まった。判定は **(c2) 資源の都合**で、不採にはしない
+    （[issuecomment-7399302737](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7399302737)、訂正 [7399325037](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7399325037)）
+  - 記録だけの走り out_agree は 12-04 14:30:39 JST に完走した（rc 0、9,306 s、peak footprint 4,503,196,424 B、
+    [issuecomment-7402455575](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7402455575)）。
+    数え直すと、analogs の不一致 2,194（列の中の同点 2,178・境目の同点 16・どちらでもない 0）、generate の不一致 48（親の中の同点 45・親の境目の同点 3・どちらでもない 0）で、
+    全件が同じ sim の間の並びで説明できた（記録だけ、[issuecomment-7406306110](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406306110)）
+  - 2 回目は、段 2 を ctx ごとの子プロセスに分けた。変えたのは起動器だけで、段のコードは変えていない（開示 [issuecomment-7406191865](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406191865)）。
+    バイトの試しは、決定性 24/24・対照 90/90・変種 48/48 がすべて一致した。子の peak は最大 3.35 GiB で、止める線は L = 7.0 GiB。
+    起動前レビューは PASS（[issuecomment-7406295119](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406295119)）。
+    12-04 17:44:14 JST に起動した（起動器 PID 72505、見込み 約 2〜2.5 h、[issuecomment-7406342950](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7406342950)）。
+    12-04 17:48 JST の時点では動いている。結果（per_query・区間）は判定の規則で読むまで開かない
+- **最終 2 本（#365、draft PR #366）**: §8.4「主催者の回答と回答待ちの題」を足し、レビューは PASS
+  （[#365 issuecomment-7385418491](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7385418491)）。
+  回答待ちは 764288・764475（どちらも 0 件）、762314（主催者の回答なし）などで、12-04 01:2x JST に取得した値。最終 2 本はまだ決めていない。12/7 に確定形にする（オーナーの 12/04 の依頼）
+- **版 2 の段 1（MPS）**: 他プロジェクトの MLX の学習を待っていて、12/7 までに回る見込みは低い（推定）。12/7 は版 1 で固定する予定を変えない。
+  待っている見張り 85685 は 12-05 12:01 JST ごろに自分で時間切れになる
+  （[#317 issuecomment-7365674075](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7365674075)）。
+  版 1 の 400 分子の commit run は、push 前のレビューが PASS 済み。push は GPU 枠が戻る 12-05 09:00 JST 以降
+  （[#317 issuecomment-7358625035](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7358625035)）
+- **型と正解の出どころの近道（#382、draft PR #383）**: #352 対照の OOF で数えた（ディスカッション 764763 の型）。
+  正解に参照があるのは c1 97.38%・c2 1.24% で、c3 の正解は 100% が生成だった。1 位の候補の出どころも型ごとに分かれる。
+  ただし 1 位の正解率が高いので、近道を使っている証拠にはならない
+  （[#382 issuecomment-7399848059](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/382#issuecomment-7399848059)）
+- **自前の部品の不採・判定なしの全件の表（#195 A9、draft PR #384）**: `docs/research/rejections.md` に 11 件と共通の原因 3 つ。レビュー PASS
+  （[#195 issuecomment-7400119016](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7400119016)）
+- **open の PR**: 12-04 17:48 JST の時点で **40 本**（draft 38、`gh pr list --state open --limit 500`）。
+  棚卸しの分け方（採用待ち／不採の記録／判定待ち／古い／調査）と推奨は #195 A16 の表にある（12-03 18:15 JST、36 本の時点、[#195 issuecomment-7373678037](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7373678037)）。
+  マージは、独立レビュー PASS の対象の head が今の head と同じで、かつ CI `tests` が pass のものだけにする（オーナー 11/26 の承認の範囲）。PASS の後に commit があるものは、差分を再レビューしてから
+- **Public は採否に使わない**: 部品を入れる・外すはリークの無い手元の検証で決める。最終の評価は Private（上の「いまの方針」の
+  [#177 issuecomment-7076729341](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7076729341)）。
+  提出は 11-30 の #337（0.499）が最後で、それ以降の提出は無い（12-04 17:48 JST に `kaggle competitions submissions` で確認）
+
+12/02 夜までの記録:
+
 - **TTP baseline（#312）**: `kozykappa/casmi26-from-0-501-to-0-511-npx-e180x-vt`（タイトル表記の Public 0.511）を
   `taichiiiii/casmi26-ttp-baseline` v1 としてバイト一致で写した（[#312 本文](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312)）。
   commit run の submission.csv は作者のものと sha256 一致（[issuecomment-7245439708](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7245439708)）。
