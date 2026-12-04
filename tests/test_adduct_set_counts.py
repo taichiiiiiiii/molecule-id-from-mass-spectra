@@ -64,3 +64,36 @@ def test_main_end_to_end(tmp_path):
     assert d["sets"]["v3_c1"]["n_molecules"] == 4
     assert v["n_molecules"] == 3 and v["n_adduct_types"] == {"1": 2, "2": 1, "3+": 0}
     assert v["molecules_dropped_no_vocab_spectra"] == 1
+
+
+def test_tc_queries_rule():
+    import numpy as np
+    al = ["[M+H]+", "[M-H]-", "[2M+Na]+", "<unk>"]
+    # sid 0: enveda-np-examples(9) と gnps(3) → lib 9 が先頭。sid 1: enveda-180(0) だけ。sid 2: 未知の付加イオンだけ。
+    # sid 3: 照会 fold ではない。sid 4: プールに無い
+    sm = pd.DataFrame({
+        "sid": [0, 0, 0, 1, 1, 2, 3, 4],
+        "lib": [9, 9, 3, 0, 0, 3, 0, 0],
+        "adduct_ix": [0, 1, 2, 0, 0, 3, 0, 0],
+        "ce_mean": [10.0, 20.0, np.nan, 10.0, 10.0, 5.0, 1.0, 1.0],
+    })
+    fold_of = {0: "np", 1: "syn", 2: "nplib", 3: "train", 4: "plusk"}
+    in_pool = {0: True, 1: True, 2: True, 3: True, 4: False}
+    qs = asc.tc_queries(sm, fold_of, in_pool, al, seed=0)
+    by = {(q[0], q[2], q[3]) for q in qs}
+    # sid 0: c1・c2 は 2 ライブラリずつ、c3 は lib 9 だけ。sid 1: ライブラリ 1 つなので c1 無し。sid 2: 未知で全部捨てる
+    assert by == {(0, "c1", 9), (0, "c1", 3), (0, "c2", 9), (0, "c2", 3), (0, "c3", 9), (1, "c2", 0), (1, "c3", 0)}
+    assert qs == asc.tc_queries(sm, fold_of, in_pool, al, seed=0)      # 決定的
+    s = asc.summarize_queries(qs)
+    assert s["all"]["n_queries"] == 7 and s["enveda_lib"]["n_queries"] == 5 and s["other_lib"]["n_queries"] == 2
+    assert s["np|enveda_lib"]["by_qlib"] == {"enveda-np-examples": 3}
+    assert s["np"]["by_qlib"] == {"gnps": 2, "enveda-np-examples": 3}
+
+
+def test_tc_pick_prefers_distinct_keys():
+    import numpy as np
+    idx = np.arange(6)
+    aix = np.array([0, 0, 0, 1, 1, 2])
+    ce = np.array([10.0] * 6)
+    q = asc._tc_pick(np.random.default_rng(0), idx, aix, ce, 3)
+    assert sorted(aix[q].tolist()) == [0, 1, 2]

@@ -1,0 +1,695 @@
+{
+ "design": {
+  "bootstrap": {
+   "B": 2000,
+   "seed": 0
+  },
+  "eval_libs": [
+   "enveda-180",
+   "enveda-np-examples"
+  ],
+  "hold_folds": [
+   "np",
+   "nplib",
+   "syn",
+   "plusk",
+   "twin"
+  ],
+  "labels": [
+   "[M+H]+",
+   "[M-H]-",
+   "[M+CH2O2-H]-",
+   "[M+Na]+"
+  ],
+  "lgb_params": {
+   "num_threads": 6,
+   "objective": "binary",
+   "seed": 0,
+   "verbose": -1
+  },
+  "morgan": [
+   2,
+   1024
+  ],
+  "num_rounds": 100,
+  "train_lib": "enveda-180",
+  "types": [
+   "np",
+   "nplib",
+   "syn",
+   "plusk"
+  ],
+  "views": [
+   "full",
+   "test_like"
+  ],
+  "visible_vocab": [
+   "[M+CH2O2-H]-",
+   "[M+Cl]-",
+   "[M+H]+",
+   "[M+K]+",
+   "[M+NH4]+",
+   "[M+Na]+",
+   "[M-H]-"
+  ]
+ },
+ "eval_counts": {
+  "full|all|[M+CH2O2-H]-": {
+   "n": 1818,
+   "neg": 1690,
+   "pos": 128
+  },
+  "full|all|[M+H]+": {
+   "n": 1818,
+   "neg": 197,
+   "pos": 1621
+  },
+  "full|all|[M+Na]+": {
+   "n": 1818,
+   "neg": 1693,
+   "pos": 125
+  },
+  "full|all|[M-H]-": {
+   "n": 1818,
+   "neg": 1112,
+   "pos": 706
+  },
+  "full|nplib|[M+CH2O2-H]-": {
+   "n": 28,
+   "neg": 26,
+   "pos": 2
+  },
+  "full|nplib|[M+H]+": {
+   "n": 28,
+   "neg": 3,
+   "pos": 25
+  },
+  "full|nplib|[M+Na]+": {
+   "n": 28,
+   "neg": 28,
+   "pos": 0
+  },
+  "full|nplib|[M-H]-": {
+   "n": 28,
+   "neg": 15,
+   "pos": 13
+  },
+  "full|np|[M+CH2O2-H]-": {
+   "n": 250,
+   "neg": 210,
+   "pos": 40
+  },
+  "full|np|[M+H]+": {
+   "n": 250,
+   "neg": 40,
+   "pos": 210
+  },
+  "full|np|[M+Na]+": {
+   "n": 250,
+   "neg": 190,
+   "pos": 60
+  },
+  "full|np|[M-H]-": {
+   "n": 250,
+   "neg": 128,
+   "pos": 122
+  },
+  "full|plusk|[M+CH2O2-H]-": {
+   "n": 40,
+   "neg": 37,
+   "pos": 3
+  },
+  "full|plusk|[M+H]+": {
+   "n": 40,
+   "neg": 5,
+   "pos": 35
+  },
+  "full|plusk|[M+Na]+": {
+   "n": 40,
+   "neg": 39,
+   "pos": 1
+  },
+  "full|plusk|[M-H]-": {
+   "n": 40,
+   "neg": 19,
+   "pos": 21
+  },
+  "full|syn|[M+CH2O2-H]-": {
+   "n": 1500,
+   "neg": 1417,
+   "pos": 83
+  },
+  "full|syn|[M+H]+": {
+   "n": 1500,
+   "neg": 149,
+   "pos": 1351
+  },
+  "full|syn|[M+Na]+": {
+   "n": 1500,
+   "neg": 1436,
+   "pos": 64
+  },
+  "full|syn|[M-H]-": {
+   "n": 1500,
+   "neg": 950,
+   "pos": 550
+  },
+  "test_like|all|[M+CH2O2-H]-": {
+   "n": 1784,
+   "neg": 1681,
+   "pos": 103
+  },
+  "test_like|all|[M+H]+": {
+   "n": 1784,
+   "neg": 220,
+   "pos": 1564
+  },
+  "test_like|all|[M+Na]+": {
+   "n": 1784,
+   "neg": 1702,
+   "pos": 82
+  },
+  "test_like|all|[M-H]-": {
+   "n": 1784,
+   "neg": 1164,
+   "pos": 620
+  },
+  "test_like|nplib|[M+CH2O2-H]-": {
+   "n": 27,
+   "neg": 25,
+   "pos": 2
+  },
+  "test_like|nplib|[M+H]+": {
+   "n": 27,
+   "neg": 3,
+   "pos": 24
+  },
+  "test_like|nplib|[M+Na]+": {
+   "n": 27,
+   "neg": 27,
+   "pos": 0
+  },
+  "test_like|nplib|[M-H]-": {
+   "n": 27,
+   "neg": 14,
+   "pos": 13
+  },
+  "test_like|np|[M+CH2O2-H]-": {
+   "n": 250,
+   "neg": 218,
+   "pos": 32
+  },
+  "test_like|np|[M+H]+": {
+   "n": 250,
+   "neg": 79,
+   "pos": 171
+  },
+  "test_like|np|[M+Na]+": {
+   "n": 250,
+   "neg": 216,
+   "pos": 34
+  },
+  "test_like|np|[M-H]-": {
+   "n": 250,
+   "neg": 154,
+   "pos": 96
+  },
+  "test_like|plusk|[M+CH2O2-H]-": {
+   "n": 39,
+   "neg": 37,
+   "pos": 2
+  },
+  "test_like|plusk|[M+H]+": {
+   "n": 39,
+   "neg": 6,
+   "pos": 33
+  },
+  "test_like|plusk|[M+Na]+": {
+   "n": 39,
+   "neg": 38,
+   "pos": 1
+  },
+  "test_like|plusk|[M-H]-": {
+   "n": 39,
+   "neg": 19,
+   "pos": 20
+  },
+  "test_like|syn|[M+CH2O2-H]-": {
+   "n": 1468,
+   "neg": 1401,
+   "pos": 67
+  },
+  "test_like|syn|[M+H]+": {
+   "n": 1468,
+   "neg": 132,
+   "pos": 1336
+  },
+  "test_like|syn|[M+Na]+": {
+   "n": 1468,
+   "neg": 1421,
+   "pos": 47
+  },
+  "test_like|syn|[M-H]-": {
+   "n": 1468,
+   "neg": 977,
+   "pos": 491
+  }
+ },
+ "eval_structures": {
+  "np": 250,
+  "nplib": 28,
+  "plusk": 40,
+  "syn": 1500
+ },
+ "exclusion": {
+  "alias_added": 0,
+  "direct": 6282,
+  "enveda_excluded": 2154,
+  "enveda_not_in_train_structs": 0,
+  "enveda_structures": 182941,
+  "excluded": 6282,
+  "excluded_outside_query_folds": 776,
+  "hit_raw_inchikey14": 6282,
+  "hit_rawkey": 6282,
+  "hit_rawkey_only": 0,
+  "hit_scorer_key": 6282,
+  "hit_scorer_key_not_raw": 0,
+  "keys_query_folds": 5597,
+  "keys_union": 6380,
+  "keys_v3": 812,
+  "leak_check": {
+   "eval_in_train": 0,
+   "key": 0,
+   "raw": 0,
+   "rawkey": 0
+  },
+  "structures_query_folds": 5506,
+  "train_structures": 180787,
+  "v3_hit_structures_outside_query_folds": 776
+ },
+ "hanley_mcneil": [
+  {
+   "hm_halfwidth_auc08": 0.062372928600653486,
+   "label": "[M+H]+",
+   "n": 250,
+   "neg": 40,
+   "pos": 210,
+   "type": "np",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.055270464317438185,
+   "label": "[M-H]-",
+   "n": 250,
+   "neg": 128,
+   "pos": 122,
+   "type": "np",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.08570758210117488,
+   "label": "[M+CH2O2-H]-",
+   "n": 250,
+   "neg": 210,
+   "pos": 40,
+   "type": "np",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.07150627339263964,
+   "label": "[M+Na]+",
+   "n": 250,
+   "neg": 190,
+   "pos": 60,
+   "type": "np",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.21968586326506867,
+   "label": "[M+H]+",
+   "n": 28,
+   "neg": 3,
+   "pos": 25,
+   "type": "nplib",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.17049692413530848,
+   "label": "[M-H]-",
+   "n": 28,
+   "neg": 15,
+   "pos": 13,
+   "type": "nplib",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.38095552379655967,
+   "label": "[M+CH2O2-H]-",
+   "n": 28,
+   "neg": 26,
+   "pos": 2,
+   "type": "nplib",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": null,
+   "label": "[M+Na]+",
+   "n": 28,
+   "neg": 28,
+   "pos": 0,
+   "type": "nplib",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.029848420896838267,
+   "label": "[M+H]+",
+   "n": 1500,
+   "neg": 149,
+   "pos": 1351,
+   "type": "syn",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.02459641401403493,
+   "label": "[M-H]-",
+   "n": 1500,
+   "neg": 950,
+   "pos": 550,
+   "type": "syn",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.058014295810049014,
+   "label": "[M+CH2O2-H]-",
+   "n": 1500,
+   "neg": 1417,
+   "pos": 83,
+   "type": "syn",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.06589676962009106,
+   "label": "[M+Na]+",
+   "n": 1500,
+   "neg": 1436,
+   "pos": 64,
+   "type": "syn",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.17221960141375045,
+   "label": "[M+H]+",
+   "n": 40,
+   "neg": 5,
+   "pos": 35,
+   "type": "plusk",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.13783828137663892,
+   "label": "[M-H]-",
+   "n": 40,
+   "neg": 19,
+   "pos": 21,
+   "type": "plusk",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.3098101326914895,
+   "label": "[M+CH2O2-H]-",
+   "n": 40,
+   "neg": 37,
+   "pos": 3,
+   "type": "plusk",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.5309766736121541,
+   "label": "[M+Na]+",
+   "n": 40,
+   "neg": 39,
+   "pos": 1,
+   "type": "plusk",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.02625429375691347,
+   "label": "[M+H]+",
+   "n": 1818,
+   "neg": 197,
+   "pos": 1621,
+   "type": "all",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.021894526993036054,
+   "label": "[M-H]-",
+   "n": 1818,
+   "neg": 1112,
+   "pos": 706,
+   "type": "all",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.046860902482341996,
+   "label": "[M+CH2O2-H]-",
+   "n": 1818,
+   "neg": 1690,
+   "pos": 128,
+   "type": "all",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.04740340300298117,
+   "label": "[M+Na]+",
+   "n": 1818,
+   "neg": 1693,
+   "pos": 125,
+   "type": "all",
+   "view": "full"
+  },
+  {
+   "hm_halfwidth_auc08": 0.05396279661453587,
+   "label": "[M+H]+",
+   "n": 250,
+   "neg": 79,
+   "pos": 171,
+   "type": "np",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.05938863612687279,
+   "label": "[M-H]-",
+   "n": 250,
+   "neg": 154,
+   "pos": 96,
+   "type": "np",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.09508456454053625,
+   "label": "[M+CH2O2-H]-",
+   "n": 250,
+   "neg": 218,
+   "pos": 32,
+   "type": "np",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.09242044476470523,
+   "label": "[M+Na]+",
+   "n": 250,
+   "neg": 216,
+   "pos": 34,
+   "type": "np",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.2210203051953415,
+   "label": "[M+H]+",
+   "n": 27,
+   "neg": 3,
+   "pos": 24,
+   "type": "nplib",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.1721760180645992,
+   "label": "[M-H]-",
+   "n": 27,
+   "neg": 14,
+   "pos": 13,
+   "type": "nplib",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.38140344343839727,
+   "label": "[M+CH2O2-H]-",
+   "n": 27,
+   "neg": 25,
+   "pos": 2,
+   "type": "nplib",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": null,
+   "label": "[M+Na]+",
+   "n": 27,
+   "neg": 27,
+   "pos": 0,
+   "type": "nplib",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.03133548498437563,
+   "label": "[M+H]+",
+   "n": 1468,
+   "neg": 132,
+   "pos": 1336,
+   "type": "syn",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.025724079300960816,
+   "label": "[M-H]-",
+   "n": 1468,
+   "neg": 977,
+   "pos": 491,
+   "type": "syn",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.0644436783277993,
+   "label": "[M+CH2O2-H]-",
+   "n": 1468,
+   "neg": 1401,
+   "pos": 67,
+   "type": "syn",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.07673344035684916,
+   "label": "[M+Na]+",
+   "n": 1468,
+   "neg": 1421,
+   "pos": 47,
+   "type": "syn",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.16296996617948714,
+   "label": "[M+H]+",
+   "n": 39,
+   "neg": 6,
+   "pos": 33,
+   "type": "plusk",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.14028462295845714,
+   "label": "[M-H]-",
+   "n": 39,
+   "neg": 19,
+   "pos": 20,
+   "type": "plusk",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.37760974181966905,
+   "label": "[M+CH2O2-H]-",
+   "n": 39,
+   "neg": 37,
+   "pos": 2,
+   "type": "plusk",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.5311936024415711,
+   "label": "[M+Na]+",
+   "n": 39,
+   "neg": 38,
+   "pos": 1,
+   "type": "plusk",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.025318194834788654,
+   "label": "[M+H]+",
+   "n": 1784,
+   "neg": 220,
+   "pos": 1564,
+   "type": "all",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.022999000003430414,
+   "label": "[M-H]-",
+   "n": 1784,
+   "neg": 1164,
+   "pos": 620,
+   "type": "all",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.05210143356594399,
+   "label": "[M+CH2O2-H]-",
+   "n": 1784,
+   "neg": 1681,
+   "pos": 103,
+   "type": "all",
+   "view": "test_like"
+  },
+  {
+   "hm_halfwidth_auc08": 0.058252649100489724,
+   "label": "[M+Na]+",
+   "n": 1784,
+   "neg": 1702,
+   "pos": 82,
+   "type": "all",
+   "view": "test_like"
+  }
+ ],
+ "inputs": {
+  "drop_keys": {
+   "enveda_v1": {
+    "n": 202,
+    "sha256": "bf05e606e263e3c37c95da2b97b7b5de0b52071afbbb629bc69a95ef1dd48847"
+   },
+   "v3_c1": {
+    "n": 202,
+    "sha256": "efe37166f13da08c8acaa4c439e4131f5c70dc686981467cd1d0168a0eb27742"
+   },
+   "v3_c2": {
+    "n": 203,
+    "sha256": "624fd5afe9b9747c389cbde8ee42c0a16f7e76456c440e1336e44d859d0ef034"
+   },
+   "v3_c2n": {
+    "n": 208,
+    "sha256": "0d900919d2f832634e9459f338bcb85b005323b6abaee7437dd27c441c0453a9"
+   }
+  },
+  "split": {
+   "path": "/Users/taichi/work/molecule-id-dev/data/ext/lineage_audit/split.parquet",
+   "sha256": "d05a2f9f71cffd480b92581c458547f7aeb782436b07af4fbf8f696f96649656"
+  },
+  "train": {
+   "path": "/Users/taichi/work/molecule-id-dev/data/train.parquet",
+   "rows_by_lib": {
+    "enveda-180": 1153785,
+    "enveda-np-examples": 1184
+   }
+  },
+  "train_structs": {
+   "path": "/Users/taichi/work/molecule-id-dev/data/ext/v4g/casmi26-v2-pool/train_structs.parquet",
+   "sha256": "f20aa1cac23af42e430a6633707fda34e48dea97114bdc3e443897f692df3656"
+  }
+ },
+ "seconds": null,
+ "test_like_rows": 447724,
+ "train_label_pos": {
+  "[M+CH2O2-H]-": 10124,
+  "[M+H]+": 165254,
+  "[M+Na]+": 8711,
+  "[M-H]-": 65066
+ }
+}
