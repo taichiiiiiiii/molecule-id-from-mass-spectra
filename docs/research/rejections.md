@@ -34,25 +34,26 @@
 - 原因: **確認済み**: 窓の中はもともと同じ分子式が多く、引き方を変えても負例はほとんど変わらない
 - 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/218#issuecomment-7120202349
 
-### 1-4. #34 ランカー（model_c2p）— 提出で失点
+### 1-4. #34 ランカー（model_c2p）— v3 では通り、LB 0.246
 - 種類: (b) 自前の学習したランカー
 - 測った土台: v3 はローカルの縮小版（fpnet_fold0 単体の z、v4g プール、PubChem tier）。提出も同じ縮小版の経路
 - 差: v3 の 4 集合で、0.479 版の規則の再現より +0.12〜+0.36。提出 58111373 は Public 0.246（最良 0.479 から −0.233）
 - 区間: v3 の区間は出典のコメントに無い（未確認）。LB は区間なし
-- 判定: v3 では通り、提出で大きく失点
+- 判定: v3 の規則では通った。LB は最良 0.479 から −0.233。ランカー無しの同じ土台（0.282）との差は事前の帯で判定不能（#37）
 - 原因: **一部確認済み**
-  - 確認済み（#37）: 縮小版そのもの（score+prior、提出 58119572）は LB 0.282。0.479 との差の大半は土台の差で、ランカーは自分の土台にも負けた（0.246 < 0.282）
-  - 未確認: ランカー自身が土台に負けた理由。出典の候補は lib_sim の非単調な扱いと PubChem の候補の上げすぎ。playbook は「dev で勝っても隠れテストの型の混ざり方へ移らない実例」と読んでいる
-- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/34#issuecomment-6717566043 、#37（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/37）、`docs/design/lineage487-foldsafe-eval.md` 160 行、`docs/research/competition-playbook.md` 70 行
+  - 確認済み（#37）: 縮小版そのもの（ランカー無しの score+prior、提出 58119572）は LB 0.282 で、0.479 より約 0.2 低い。v3 の「0.479 版規則」は縮小版の上の再現で、本物の 0.479 版とは別物だった
+  - 判定できない（#37）: ランカーと土台の差 −0.036（0.246 − 0.282）は、事前に固定した帯（≤ 0.28 / ≥ 0.32 / その間）で「その間」。ランカーの効果は LB では判定できない（playbook 70 行は「負けた」と書くが、一次の出典の読みは判定不能）
+  - 未確認: 出典が挙げた他の候補（lib_sim の非単調な扱い、PubChem の候補の上げすぎ）
+- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/34#issuecomment-6717566043 、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/37#issuecomment-6720440749、`docs/design/lineage487-foldsafe-eval.md` 160 行、`docs/research/competition-playbook.md` 70 行
 
-### 1-5. 自前の最小の版（版 A: exp003 の 64 列 ＋ 自前の LambdaRank）— 提出で失点
+### 1-5. 自前の最小の版（版 A: exp003 の 64 列 ＋ 自前の LambdaRank）— Public 0.247（判定ではなく「壊れていない」の確認）
 - 種類: (b) 自前の特徴の表と学習したランカー
 - 測った土台: 隠れテストの採点（提出 59007905）。dev は型ごとに 0.40〜0.97（lessons.md L7）
 - 差: Public 0.247。写し 0.495 との差 −0.248（#311）
 - 区間: なし（LB）
 - 判定: 事前に固定した読みは「壊れていない（0.20 以上）」だけ。採否の判定ではない
 - 原因: **一部確認済み（#311・L13）**: dev の学習の表が正解の参照スペクトルを隠しているので、模型は「ライブラリと強く一致 = 偽物」と学んだ（見える test で 0.949 → 0.676、−0.273）。H3〜H5 は未検証で、Public の −0.248 を仮説ごとには分けられない
-- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/288#issuecomment-7224004368 、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/311#issuecomment-7242276018 、lessons.md L13
+- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/288#issuecomment-7224004368 、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/311#issuecomment-7242276018 、−0.248 と H3〜H5 の扱い https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/311#issuecomment-7246680666 、lessons.md L13
 
 ### 1-6. H2: lib_max_sim を装置の系統で置き換えた列（#287）— 不採
 - 種類: (b) 自前の特徴（版 A のランカーへの入力）
@@ -83,7 +84,7 @@
 - 測った土台: 予定は版 1a の段 3（照会 fold CV、CPU のカーネル `taichiiiii/casmi26-v4b-s3full-adll`）。前段の点検だけは済み: test_like の np 型で付加イオンの AUC [M+H]+ 0.627 [0.560, 0.694] など 3 ラベルで下限 > 0.5
 - 差と区間: なし（判定の CV を回していない）
 - 判定: なし。事前登録と生成器（PR #349、draft、独立レビュー PASS）まで。カーネルは push していない（7259182651 に「まだ push していません」）。その後に回したという記録は #187・PR #349 に無い
-- 原因（判定が無い理由）: **未確認**。12/01 のオーナー指示（学習はローカル、Kaggle は提出だけ）の後、ローカルで回す計画が立っていない、と読める（計画ファイルでの確認はしていない）
+- 原因（判定が無い理由）: **未確認**。12/01 のオーナー指示「基本的にはLocalないで学習を行い、Kaggleでは提出のみにして下さい。」（原文は plan_2026-12-04_noon.md の共通の決まり、owner_approval_2026-11-30.md の追記）の後、ローカルで回す計画が立っていない、と読める（この読みは確かめていない）
 - 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/187#issuecomment-7255197406 、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/187#issuecomment-7259182651 、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/187#issuecomment-7259629284
 
 ### 1-10. #77 0.487 写しの Engine 2 を自前表に替える診断 — 判定なし
@@ -95,14 +96,14 @@
 - 原因: **未確認（L1）**: 部品どうしが互いの出力に合わせて作られている。再実行で時間切れの戻りに入ったかも LB からは分からない
 - 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/77#issuecomment-6920178943 、帯 https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/77#issuecomment-6905645077 、lessons.md L1
 
-### 1-11. #82 Engine 1 の FP バンクを、作り直した FPNet に替える診断 — 失点
+### 1-11. #82 Engine 1 の FP バンクを、作り直した FPNet に替える診断 — 判定なし（LB では決めない）
 - 種類: (a) 公開キットの `train_fpnet.py` で全 train から作り直した FPNet
 - 測った土台: 0.487 写しの上の 1 か所の差し替え、隠れテストの採点
 - 差: 提出 58699228 は Public 0.449、Δ = −0.038
-- 区間: なし（LB。帯は SE ≈ 0.035 から）
-- 判定: 事前の帯（Δ ≤ −0.035 失点）で「失点」。作り直した重みは最終に使わない
-- 原因: **未確認（L1）**: 下流のランカー・閾値が元のロジットの尺度に合わせてある（#46 の前例 −0.063 と同じ仕組みとみる）
-- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/82#issuecomment-7076204203 、lessons.md L1
+- 区間: なし（LB）
+- 判定: 自動の記録（7076204203）は事前の古い帯（Δ ≤ −0.035）で「失点、作り直した重みは最終に使わない」と読んだ。その後の訂正（7081062416）が、オーナーの指示（#177 issuecomment-7076729341）を受けて読みを置き換えた。診断提出は「壊れていないか（−0.08 より悪いか）」の確認にだけ使う。58699228 は「壊れてはいない」と読み、作り直した FPNet を最終に使わないとは決めない。採否は手元のリーク無しの検証で決める
+- 原因（下がった理由の仮説）: **未確認（L1）**: 下流のランカー・閾値が元のロジットの尺度に合わせてある。事前登録は #46 の前例（−0.063）を同じ仕組みのリスクとして挙げていた
+- 出典: https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/82#issuecomment-7076204203 、訂正 https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/82#issuecomment-7081062416 、事前登録（#46 の前例）https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/82#issuecomment-7072907310 、lessons.md L1
 
 ## 2. 共通の原因（3 つ）
 
@@ -110,24 +111,29 @@
 - 当てはまる行: 1-4（#34）、1-5（版 A）。1-1・1-2・1-7 も縮小版の上でだけ測った
 - 印: **一部確認済み**
   - 確認済み: 縮小版の上の勝ちが LB に移らなかった（#34: v3 で +0.12〜+0.36、LB 0.246）。縮小版そのものが LB 0.282（#37）で、写し 0.479 との差の大半は土台の差
-  - 未確認: 土台の上で部品が負けた分（#34 の 0.246 と 0.282 の差）の理由。#311 も Public の差を仮説ごとに分けられない
+  - 未確認: 部品そのものが LB で土台より良いか悪いか（#34 の 0.246 と 0.282 の差 −0.036 は事前の帯で判定不能、#37）。#311 も Public の差を仮説ごとに分けられない
 - 次の部品の選び方: 出す土台（版 1 の段 3）の上で測る。1-8（#352）はこの形で測った（それでも不採。原因 3 を参照）
 
 ### 原因 2: 隠す規則が作る近道（学習と本番で列の意味が変わる）
 - 当てはまる行: 1-5（版 A）、1-6（H2）
-- 印: **確認済み（1-5、L13）／未確認（1-6、推定）**
-  - 1-5: 正解の参照を隠した学習で「ライブラリと強く一致 = 偽物」を学んだ（見える test で −0.273）
+- 印: **一部確認済み（1-5）／未確認（1-6、推定）**
+  - 1-5: 仕組みは確認済み（L13）。正解の参照を隠した学習で「ライブラリと強く一致 = 偽物」を学んだ（見える test で −0.273）。Public の差のうちこの仕組みの分は未確認（#311）
   - 1-6: 「別系統の参照あり = 正解」の近道。候補ごとの寄与は数えていない
 - 次の部品の選び方: 参照の有無に関わる列を足す前に、型ごとに正解と偽物の割合を数える。本番と同じ条件の行（c1・c2・c3）で測る
 
 ### 原因 3: 余地の小さい所に、既存の信号と重なる部品を後段で足した
-- 当てはまる行: 1-1〜1-3（fragnn）、1-7（#350）、1-8（#352）、1-10・1-11（単体の差し替え）
+- 当てはまる行: 1-1・1-2（fragnn）、1-7（#350）、1-8（#352）
 - 印: **一部確認済み**
   - 確認済み: fragnn は特徴の情報が足りず頭打ち（L2）。#350 は弱い点を重みなしで平均した（L27）。#352 は c1・c2 の余地が 0.067 / 0.072、c3 は候補に入るのが 12.4%（L40）
-  - 未確認: #352 の情報が既存の 160 列と重なるか。#77・#82 の下流の結びつき（L1）
+  - 未確認: #352 の情報が既存の 160 列と重なるか
 - 次の部品の選び方: 足す前に、対照の per_query から型ごとの余地（並びの中の余地と、候補に入らない割合）を出し、いちばん大きい余地を狙う。今は c3（候補に入らない分 0.876）がいちばん大きい
-  - 並べ替えの部品は、余地 0.07 前後の c1・c2 では検出力の線（#352 の MDE c1 0.013・c2 0.004）を超える差を出しにくい
+  - 並べ替えの部品は、余地 0.07 前後の c1・c2 では検出力の線（#352 の MDE c1 0.013・c2 0.004、ρ = 1・sd 主の場合、https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/352#issuecomment-7339925942 ）を超える差を出しにくい
   - 候補の取得（B8、#369 の CH2）を優先する根拠になる
+
+### どの原因にも入れなかった行
+- 1-3（fragnn v3）: 学習の前の点検で「作らない」と決めた。部品の効きの失敗ではない
+- 1-9（adll）: 未測定
+- 1-10・1-11（#77・#82）: 公開の部品の単体の差し替えで、LB の帯で判定なし。下がった理由の仮説は部品どうしの結びつき（L1、未確認）で、上の 3 つとは別の仕組み
 
 ### 読み方の注意
 - v3_c2（正解がプールに無い型）は、プールの中を並べ替える部品では必ず 0.0000 [0.0000, 0.0000] になる（1-1・1-2）。これは設計の性質で、失敗ではない
@@ -135,5 +141,5 @@
 
 ## 3. この表に入れなかったもの（判定がまだ）
 - #369 CH2 の候補源: 判定の走りの 2 回目は、段 2 の試しが 9.0 GiB の線で止まった（(c2) 資源の都合、不採にしていない、12/04 昼 #1）
-- #315 版 2 の FPNet（fp16）: 照会 fold CV の判定の前。内部の検証の値（np 0.5493 など）は採否に使わない（#315 issuecomment-7314423221）
+- #315 版 2 の FPNet（fp16）: 照会 fold CV の判定の前。内部の検証の値（np 0.5493、#315 issuecomment-7267986729）は採否に使わない（#315 issuecomment-7314423221）
 - #120 の A0 (i) の測り直しは 1-1 の参考にだけ入れた（v1 の判定は覆さない）
