@@ -36,7 +36,7 @@
 12/03〜12/04 夕の事実を先に書く（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた）。その下は 12/02 夜までの記録。
 
 - **c3 の自前の候補源「CH2 の挿入・削除」（#369）**: c3 照会 3,527 のうち漏れ 78 を除いた 3,449 で、正解に届いたのは **112**（3.25%）
-  （[#369 issuecomment-7359471870](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7359471870)）。
+  （[#369 issuecomment-7359471870](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7359471870)、3,527・78 は [issuecomment-7381961269](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381961269)）。
   ローカル fp32 の 1 経路で順位を出すと、r1 の上位 25 に 111（1 位 66）で、進む条件（≥ 35）を満たした
   （[issuecomment-7381961269](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381961269)、レビュー PASS [7381960577](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381960577)）。
   段 3 のランカーを腕ごとに学び直す判定の規則は、結果を見る前に固定した（事前登録 [issuecomment-7372638901](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7372638901)）
@@ -56,7 +56,7 @@
     12-04 17:48 JST の時点では動いている。結果（per_query・区間）は判定の規則で読むまで開かない
 - **最終 2 本（#365、draft PR #366）**: §8.4「主催者の回答と回答待ちの題」を足し、レビューは PASS
   （[#365 issuecomment-7385418491](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7385418491)）。
-  回答待ちは 764288・764475（どちらも 0 件）、762314（主催者の回答なし）などで、12-04 01:2x JST に取得した値。最終 2 本はまだ決めていない。12/7 に確定形にする（オーナーの 12/04 の依頼）
+  回答待ちは 764288・764475（どちらも 0 件）、762314（主催者の回答なし）などで、12-04 01:2x JST に取得した値。最終 2 本はまだ決めていない。12/7 に確定形にする（オーナーの 12/04 の依頼。依頼の原文は Issue に無い）
 - **版 2 の段 1（MPS）**: 他プロジェクトの MLX の学習を待っていて、12/7 までに回る見込みは低い（推定）。12/7 は版 1 で固定する予定を変えない。
   待っている見張り 85685 は 12-05 12:01 JST ごろに自分で時間切れになる
   （[#317 issuecomment-7365674075](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7365674075)）。
@@ -70,7 +70,7 @@
   （[#195 issuecomment-7400119016](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7400119016)）
 - **open の PR**: 12-04 17:48 JST の時点で **40 本**（draft 38、`gh pr list --state open --limit 500`）。
   棚卸しの分け方（採用待ち／不採の記録／判定待ち／古い／調査）と推奨は #195 A16 の表にある（12-03 18:15 JST、36 本の時点、[#195 issuecomment-7373678037](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7373678037)）。
-  マージは、独立レビュー PASS の対象の head が今の head と同じで、かつ CI `tests` が pass のものだけにする（オーナー 11/26 の承認の範囲）。PASS の後に commit があるものは、差分を再レビューしてから
+  マージは、独立レビュー PASS の対象の head が今の head と同じで、かつ CI `tests` が pass のものだけにする（オーナー 11/26 の「レビュー PASS・CI pass の PR はマージしてよい」の範囲。その原文は Issue に無い）。PASS の後に commit があるものは、差分を再レビューしてから
 - **Public は採否に使わない**: 部品を入れる・外すはリークの無い手元の検証で決める。最終の評価は Private（上の「いまの方針」の
   [#177 issuecomment-7076729341](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/177#issuecomment-7076729341)）。
   提出は 11-30 の #337（0.499）が最後で、それ以降の提出は無い（12-04 17:48 JST に `kaggle competitions submissions` で確認）
@@ -100,7 +100,7 @@
   [issuecomment-7261663884](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7261663884)）。
   段 1 の k0（`taichiiiii/casmi26-v4b-s1full-k0` v1）を関門 `gate_317_k0.sh` が 11-30 04:57 JST に push した
   （[issuecomment-7261696642](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7261696642)）。
-  k0 は 11-30 09:18 JST に **COMPLETE**（実時間 約 3.5 h、[issuecomment-7265148628](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7265148628)）。
+  k0 は 11-30 09:18 JST に **COMPLETE**（RUNNING から COMPLETE まで 約 3.3 h、[issuecomment-7265148628](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7265148628)）。
   k1（`taichiiiii/casmi26-v4b-s1full-k1` v1、シャード 2・3）は 12-02 05:00 JST に **COMPLETE**（点検 ok、段 1 の wall 10,735.9 s、
   [issuecomment-7323851605](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7323851605)）。
   版 1 の段 3 と #352 の判定は k0・k1 の 4 シャードだけで行い、k2 は版 1 には作らない（結果を見る前の変更、
@@ -137,7 +137,7 @@
   PR #328 で main に入った（[#315 issuecomment-7247204880](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7247204880)）。
   fp16 の速さの測定は **1.3986 it/s**（T_lo 7.964 h・T_hi 8.596 h）。学習 `taichiiiii/casmi26-fpnet06-v2-fp16` は 11-30 00:30:37 JST に push した
   （PR #338 head `f2d2f06`、[#315 issuecomment-7258185174](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7258185174)）。
-  学習は 11-30 12:32 JST に **COMPLETE**（40,000 step、内部の検証の最良は step 10,000 で np 0.5493・np-merged 0.5972。A′-fp16 の最良 np 0.5731・np-merged 0.6174 より低い、[#315 issuecomment-7267986729](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7267986729)）。
+  学習は 11-30 12:32 JST に **COMPLETE**（40,000 step、内部の検証の最良は step 10,000 で np 0.5493・np-merged 0.5972。A′-fp16 の最良 np 0.5731・np-merged 0.6174 より低い、[#315 issuecomment-7267986729](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/315#issuecomment-7267986729)。A′-fp16 の値は [#317 issuecomment-7265148628](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7265148628)）。
   提出はまだ
 - 最近マージした PR: #321（版 A の 5 組のバギングの分岐、既定は fold0）、#323（fold のバギングと順位の統合の調査）、
   #325（版 A の誤り分析）、#327（最終 2 本の選び方の規則の下書き）、#328（版 2 の事前登録）、#330（GLACIER の合成スペクトルによる拡張の調査）、#332（この節を TTP 方針に合わせた）、#334（照会 fold で分けたランカー CV の道具）
