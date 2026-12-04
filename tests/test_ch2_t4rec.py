@@ -260,6 +260,21 @@ def test_stage_selection_caps_and_exclusions(tmp_path):
     assert rep["n_excluded_t"] == 1 and [p["molecule_id"] for p in rep["per_molecule"] if "excluded" in p] == ["m1"]
 
 
+def test_stage_head40_follows_mols_order(tmp_path):
+    E, V, rec, rs = setup_t()
+    tg = [100.0 + i * 1e-4 for i in range(60)]
+    tg[5] = None                                                                # nm の無い分子は先頭 40 の 1 つとして数えて除く
+    mols = make_mols(tg)
+    run_t_loop(V, rs, mols)
+    for r in rec.rows:
+        r["ch2"] = [False] * len(r["ch2"])
+    capture(T.record_stage, rec, mols, make_build_c([]), rs.orig, FEATURES, str(tmp_path / "h.json"),
+            meminfo=meminfo(tmp_path, 12))
+    rep = json.loads((tmp_path / "h.json").read_text())
+    assert rep["n_ch2_set"] == 0 and rep["n_selected"] == 39 and rep["n_unmatched"] == 1
+    assert [p["molecule_id"] for p in rep["per_molecule"]] == [f"m{i}" for i in range(40) if i != 5]
+
+
 def test_stage_skipped_on_low_memory(tmp_path):
     E, V, rec, rs = setup_t()
     run_t_loop(V, rs, make_mols([100.0]))
@@ -374,7 +389,7 @@ def _blocks(nb):
     return s37[s37.index(VG.CELL37_ANCHOR) + len(VG.CELL37_ANCHOR):], s39[s39.index(VG.CELL39_ANCHOR) + len(VG.CELL39_ANCHOR):]
 
 
-def _scope(tmp_path, monkeypatch, argv0, is_rerun, refs):
+def _scope(tmp_path, monkeypatch, argv0, is_rerun, refs, other_library=False):
     import ch2_edit  # noqa: F401  rdkit が読めること
     casmi = types.ModuleType("casmi"); casmi.frag = FakeFrag
     monkeypatch.setitem(sys.modules, "casmi", casmi)
@@ -392,7 +407,7 @@ def _scope(tmp_path, monkeypatch, argv0, is_rerun, refs):
         state["touched"] = True
         e = make_engine("C"); e.bank = bank
         refs.append(weakref.ref(e))
-        return library, e
+        return (SimpleNamespace() if other_library else library), e
 
     class V1(FakeV1FE):
         def __init__(self, E, fe, fam, device):
@@ -439,3 +454,19 @@ def test_generated_blocks_end_to_end(built, tmp_path, monkeypatch, argv0, is_rer
     else:
         assert rec_lines(lines) == [] and refs == [] and not (tmp_path / "ch2_t4_record.json").exists()
         assert sc["rank_score"] is rank_score_plain
+
+
+def test_generated_block_fails_when_c_library_differs(built, tmp_path, monkeypatch):
+    """(C) の構築で外部の参照の拡張が落ちて Library が (T) と違うときは done にしない（failed の 1 行）。"""
+    b37, b39 = _blocks(built[2])
+    sc = _scope(tmp_path, monkeypatch, "/k/code/runner.py", False, [], other_library=True)
+    mols = make_mols([100.0])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(compile(b37, "cell37_add", "exec"), sc)
+        run_t_loop(sc["V"], sc["rank_score"], mols)
+        sc["mols"] = mols
+        exec(compile(b39, "cell39_add", "exec"), sc)
+    lines = rec_lines(out.getvalue().splitlines())
+    assert len(lines) == 1 and lines[0].startswith("CH2_T4REC failed AssertionError secs ")
+    assert sc["rank_score"] is rank_score_plain and "_CH2_REC" not in sc

@@ -83,21 +83,19 @@ def mol_targets(mols):
 
 
 def pair_rows(rows, mols):
-    """呼ばれた順と target で積んだ組と分子を対応づける。戻り値 ([(mid, row)], 対応しない数)。"""
-    called = [(mid, t) for mid, t in mol_targets(mols) if t is not None]
-    pairs, bad = [], abs(len(called) - len(rows)) + sum(t is None for _, t in mol_targets(mols))
-    for (mid, t), r in zip(called, rows):
-        if r['target'] == t:
-            pairs.append((mid, r))
-        else:
-            bad += 1
-    return pairs, bad
+    """呼ばれた順と target で積んだ組と分子を対応づける。戻り値 ([(mid, row)], 対応しない分子の数〈nm が無い分子を含む〉)。"""
+    mt = mol_targets(mols)
+    called = [(mid, t) for mid, t in mt if t is not None]
+    pairs = [(mid, r) for (mid, t), r in zip(called, rows) if r['target'] == t]
+    return pairs, len(mt) - len(pairs)
 
 
-def select(pairs):
-    """(1) (T) で CH2 の候補が 1 件以上の分子（mols の順の先頭 80）、(2) mols の順の先頭 40。重なりは 1 回。"""
+def select(pairs, mols):
+    """(1) (T) で CH2 の候補が 1 件以上の分子（mols の順の先頭 80）、(2) mols の順の先頭 40 分子（対応しない分子は入らない
+    ＝数えて除く）。重なりは 1 回。戻り値 [(mid, row, (1) に入るか)]。"""
     s1 = [p for p in pairs if any(p[1]['ch2'])][:MAX_CH2_MOLS]
-    s2 = pairs[:HEAD_MOLS]
+    head = {str(mid) for mid, _ in mols[:HEAD_MOLS]}
+    s2 = [p for p in pairs if str(p[0]) in head]
     ids1 = {id(p[1]) for p in s1}
     seen, out = set(), []
     for p in s1 + s2:
@@ -177,7 +175,7 @@ def record_stage(rec, mols, build_c, rank_score_orig, feat_names, out_path, memi
             return dict(status='skipped', mem_gb=avail)
         n_rows = len(rec.rows)
         pairs, n_unmatched = pair_rows(rec.rows, mols)
-        sel = select(pairs)
+        sel = select(pairs, mols)
         objs = build_c()
         Vc, Ec = objs['V'], objs['E']
         assert getattr(Ec.generate, '__name__', '') == 'generate_ch2', ('(C) engine lacks the CH2 wrapper', Ec.generate)

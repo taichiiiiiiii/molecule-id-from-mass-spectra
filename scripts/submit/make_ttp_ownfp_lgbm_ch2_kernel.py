@@ -71,6 +71,7 @@ if _CH2_REC_ON:
     def _ch2_build_c():
         _bank_c = fpnet.ModelBank([_OWNFP], device='cpu')
         _Lc, _Ec = _external_reference_engine(dict(_EXTERNAL_REFERENCE_STATE), L, P, tfp, _bank_c)
+        assert _Lc is L, '(C) library differs from (T)'
         _Vc = v1engine.V1FE(_Ec, [os.path.join(V4MOD, m['file']) for m in MAN['fe_models']], MAN['families'], device='cpu')
         _ch2_sub.install_ch2(_Ec, _ch2_edit, chem, _ch2_frag)
         return dict(bank=_bank_c, L=_Lc, E=_Ec, V=_Vc)
