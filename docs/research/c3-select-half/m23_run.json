@@ -1,0 +1,13 @@
+{
+ "excluded_keys_n": 5598,
+ "sel_truth_keys_checked": 1818,
+ "missing": [],
+ "n": 1766,
+ "n_queries_no_usable_spectrum": 10,
+ "n_struct_no_fp": 0,
+ "n_struct": 275810,
+ "seconds": 148.2,
+ "max_rss_gib": 2.822,
+ "model_sha256": "641bba0ec497747b5b8fa9c549874bd7ebd870516ff2f50713796615bcadffdf",
+ "torch": "2.15.0"
+}
