@@ -42,6 +42,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import resource
 import signal
 import subprocess
@@ -115,6 +116,12 @@ def done_line(tag, out=None, name=None, **kw):
                                                        ensure_ascii=False), flush=True)
 
 
+def guard_smoke(a):
+    """--smoke（rounds 2）は合成データの試験用。実データ（pollers の下）を指していたら止める（本番より先に値を見ない）。"""
+    for p in (a.cv_arm, a.v3_arm, a.jm_cv, a.jm_v3, a.out):
+        assert not Path(p).resolve().is_relative_to(POLL.resolve()), f"--smoke は実データ {p} に使わない"
+
+
 # ---------------------------------------------------------------- 列の並び・ハイパラ
 def spec_cols(v4b_json=None):
     """ranker_v4b.json の fams・only・features（160 列）。"""
@@ -152,11 +159,22 @@ def hparams(smoke=False, threads=4, v4b_json=None):
 
 
 # ---------------------------------------------------------------- 読み込み（s3ownsc_judge.load_rows_lean を族ごとの dir に）
+CTX_RE = re.compile(r"^ctx_s\d+_c\d+\.npz$")
+
+
+def family_files(fdir):
+    """族の dir の npz（ctx_s<shard>_c<n>.npz だけ）。それ以外の npz（書きかけの .tmp.npz など）があれば止める。"""
+    allf = sorted(Path(fdir).glob("*.npz"))
+    bad = [f.name for f in allf if not CTX_RE.match(f.name)]
+    assert not bad, f"{fdir}: ctx の形でない npz がある {bad[:3]}"
+    return allf
+
+
 def load_family_once(fdir):
-    """R.load_family と同じ形式・同じ値（F をファイルごとに 1 回だけ読む）。"""
+    """R.load_family と同じ形式・同じ値（F をファイルごとに 1 回だけ読む）。同じ ug が 2 回出たら止める。"""
     import numpy as np
     d, names = {}, None
-    for f in sorted(Path(fdir).glob("*.npz")):
+    for f in family_files(fdir):
         z = np.load(f, allow_pickle=True)
         nm = [str(x) for x in z["names"]]
         names = names or nm
@@ -164,6 +182,7 @@ def load_family_once(fdir):
         off = np.r_[0, np.cumsum(z["n"])]
         F = z["F"]
         for i, u in enumerate(z["ug"]):
+            assert int(u) not in d, (f, int(u))
             d[int(u)] = F[off[i]:off[i + 1]]
     return d, names or []
 
@@ -195,7 +214,7 @@ def load_arm(rows_files, fam_dirs, fams, only):
     onl = set(only or ())
     fam_sel = []
     for fam in fams:
-        allf = sorted(Path(fam_dirs[fam]).glob("*.npz"))
+        allf = family_files(fam_dirs[fam])
         assert allf, f"family {fam}: no npz in {fam_dirs[fam]}"
         nm = [str(x) for x in np.load(allf[0], allow_pickle=True)["names"]]
         sel = [j for j, n in enumerate(nm) if not onl or f"{fam}:{n}" in onl or n in onl]
@@ -286,15 +305,18 @@ def v3_train_groups(gkey, has_truth, v3keys):
     return keep, int((has_truth & bad).sum())
 
 
-def v3_compare(pa, pb, truth_ids, reps=2000, seed=0):
+def v3_compare(pa, pb, truth_ids, reps=2000, seed=0, expect_n=None):
     """v3_ch2.mode_report と同じ: set ごとに 200 分子（候補 0 は rr 0）、分子単位の bootstrap（set ごとに seed 0 から）、
     上位 25 の数。あわせて順位（rr）の変わった分子を記録する。"""
     import numpy as np
     res = {}
     for h, allm in truth_ids.items():
         allm = sorted(str(x) for x in allm)
+        assert len(set(allm)) == len(allm) and (expect_n is None or len(allm) == expect_n), (h, len(allm))
         sa = pa[pa.regime == h].assign(molecule_id=lambda d: d.molecule_id.astype(str)).set_index("molecule_id")
         sb = pb[pb.regime == h].assign(molecule_id=lambda d: d.molecule_id.astype(str)).set_index("molecule_id")
+        for s_ in (sa, sb):
+            assert s_.index.is_unique and set(s_.index) <= set(allm), (h, "per_molecule の分子が truth と合わない")
         n_missing = (len(allm) - len(sa), len(allm) - len(sb))
         sa = sa.reindex(allm).fillna({"rr": 0.0}); sb = sb.reindex(allm).fillna({"rr": 0.0})
         assert len(sa) == len(sb) == len(allm)
@@ -363,6 +385,8 @@ def _a_spec(a):
 
 def child_fold(a):
     import numpy as np
+    if a.smoke:
+        guard_smoke(a)
     t0 = time.time()
     params, run_params, rounds, seeds = hparams(a.smoke, a.threads, a.v4b_json)
     X, y, ug, names, meta = load_cv(a, a.label, _a_spec(a))
@@ -457,6 +481,10 @@ def child_v3rank(a):
     s = R.predict_bag(bag, Xv, run_params["num_threads"])
     assert np.isfinite(s).all()
     gv, sv, ev = R.group_bounds(ugv)
+    nbase = len(arm_layout("control", Path(a.v3_arm) / "feats", a.jm_v3, _a_spec(a))[3])
+    v3_hash = dict(ug=hashlib.sha256(np.ascontiguousarray(ugv).tobytes()).hexdigest(),
+                   y=hashlib.sha256(np.ascontiguousarray(yv).tobytes()).hexdigest(),
+                   base=hashlib.sha256(np.ascontiguousarray(Xv[:, :nbase]).tobytes()).hexdigest(), n_base=nbase)
     rr = R.rr_groups(s, yv, sv, ev)
     pm = mv.loc[gv, ["molecule_id", "regime", "has_truth", "n_cand"]].copy(); pm["rr"] = rr; pm["ug"] = gv
     d = Path(a.out) / "v3" / a.label
@@ -466,14 +494,15 @@ def child_v3rank(a):
     write_json(d / "rank_report.json", dict(label=a.label, n_train_groups=int(keep_g.sum()), n_excluded_v3_key_groups=n_excl,
                                             n_v3_truth_keys=len(v3k), v3_truth_keys_per_set=per_set_keys, rounds=rounds,
                                             seeds=list(seeds), threads=a.threads, params_sha256=params_sha256(params, rounds, seeds),
-                                            per_molecule_sha256=sha256_file(d / "per_molecule.csv"),
+                                            per_molecule_sha256=sha256_file(d / "per_molecule.csv"), v3_rows_hash=v3_hash,
+                                            run_params_sha256=hashlib.sha256(json.dumps(run_params, sort_keys=True).encode()).hexdigest(),
                                             names=names, gain=[float(x) for x in gain]))
     done_line(f"child v3rank {a.label} done", out=a.out, name=f"v3rank_{a.label}")
     return 0
 
 
 # ---------------------------------------------------------------- 入力の点検（親）
-def check_inputs(a, smoke=False):
+def check_inputs(a, smoke=False, need_v3=True):
     """rows・族・jointmol の npz の数と sha256、NaN の数、照会の数。"""
     import numpy as np
     import pandas as pd
@@ -482,18 +511,20 @@ def check_inputs(a, smoke=False):
     if not smoke:
         assert [int(f.name[5]) for f in rf] == list(CV_SHARDS), rf
         assert sorted(int(f.name[5:8]) for f in vf) == sorted(V3_SETS.values()), vf
+    else:
+        guard_smoke(a)
     for tag, arm, jm, rows, nexp in (("cv", a.cv_arm, a.jm_cv, rf, N_CTX_CV), ("v3", a.v3_arm, a.jm_v3, vf, len(V3_SETS))):
         ins = {str(p): sha256_file(p) for p in rows}
         cnt = {}
         for fam in list(FAMS5) + [JM]:
             fd = Path(jm) if fam == JM else Path(arm) / "feats" / fam
-            fl = sorted(fd.glob("ctx_s*_c*.npz"))
+            fl = family_files(fd) if fd.is_dir() else []
             cnt[fam] = len(fl)
-            if not smoke:
+            if not smoke and (tag == "cv" or need_v3):
                 assert len(fl) == nexp, (tag, fam, len(fl), nexp)
             ins.update({f"{fam}/{p.name}": sha256_file(p) for p in fl})
         nan = 0
-        for p in sorted(Path(jm).glob("ctx_s*_c*.npz")):
+        for p in (family_files(jm) if Path(jm).is_dir() else []):
             F = np.load(p, allow_pickle=True)["F"]
             nan += int(np.isnan(F).sum())
         rep[tag] = dict(inputs=ins, jointmol_nan_cells=nan)
@@ -569,13 +600,15 @@ def finalize(a, rep):
     ra = json.load(open(out / "v3/control/rank_report.json")); rb = json.load(open(out / "v3/variant/rank_report.json"))
     assert sa["params_sha256"] == sb["params_sha256"] == ra["params_sha256"] == rb["params_sha256"] == psh, "params differ"
     assert ra["n_train_groups"] == rb["n_train_groups"] and ra["n_excluded_v3_key_groups"] == rb["n_excluded_v3_key_groups"]
+    assert ra["v3_rows_hash"] == rb["v3_rows_hash"], "two arms scored different v3 rows"
+    assert ra["run_params_sha256"] == rb["run_params_sha256"]
     pa = pd.read_csv(out / "control/per_query.csv"); pb = pd.read_csv(out / "variant/per_query.csv")
     assert sha256_file(out / "control/per_query.csv") == sa["per_query_sha256"]
     assert sha256_file(out / "variant/per_query.csv") == sb["per_query_sha256"]
     cmp_cv = R.paired_bootstrap(pa, pb, spec, reps=2000, seed=0)
     va = pd.read_csv(out / "v3/control/per_molecule.csv"); vb = pd.read_csv(out / "v3/variant/per_molecule.csv")
     truth_ids = {h: pd.read_csv(Path(a.truth_dir) / h / "truth.csv").molecule_id.astype(str).tolist() for h in V3_SETS}
-    v3 = v3_compare(va, vb, truth_ids, reps=2000, seed=0)
+    v3 = v3_compare(va, vb, truth_ids, reps=2000, seed=0, expect_n=None if a.smoke else 200)
     dec = decide(cmp_cv["per_set"], v3)
     gcv_a = json.load(open(out / "control/gain_cv.json")); gcv_b = json.load(open(out / "variant/gain_cv.json"))
     per_set = cmp_cv["per_set"]
@@ -596,6 +629,8 @@ def finalize(a, rep):
         params_sha256=dict(control=sa["params_sha256"], variant=sb["params_sha256"], v3_control=ra["params_sha256"],
                            v3_variant=rb["params_sha256"], same=True),
         ranker_v4b_json_sha256=sha256_file(a.v4b_json or R.V4B_JSON), run_num_threads=a.threads,
+        run_params_sha256=ra["run_params_sha256"],
+        note_params="params_sha256 は ranker_v4b.json の params・rounds・seeds から（既定のまま）。実行で変えたのは num_threads 12 → 4 だけで、その値の sha は run_params_sha256（両腕で同じ）",
         per_query_sha256=dict(control=sa["per_query_sha256"], variant=sb["per_query_sha256"]),
         decision=dec, verdict_line=verdict_line(per_set, v3, dec), finished=time.strftime("%F %T"))
     write_json(out / "judge_report.json", rep)
@@ -633,7 +668,7 @@ def trial(a):
     out.mkdir(parents=True, exist_ok=True)
     rep = dict(issue=399, kind="trial (1 fold, no rr)", judge_sha256=sha256_file(__file__), children=[],
                started=time.strftime("%F %T"))
-    rep["inputs"] = check_inputs(a, a.smoke)
+    rep["inputs"] = check_inputs(a, a.smoke, need_v3=False)
     rep["npz_counts"] = rep["inputs"]["npz_counts"]
     T0 = time.time()
     Runner(a, rep).child(f"{a.label}_fold{a.k}", ["fold", "--label", a.label, "--k", str(a.k)])
@@ -667,6 +702,8 @@ def build_parser():
 def main(argv=None):
     a = build_parser().parse_args(argv)
     assert a.threads == 4 or a.smoke
+    if a.smoke:
+        guard_smoke(a)
     return dict(judge=parent, trial=trial, fold=child_fold, assemble=child_assemble, v3rank=child_v3rank)[a.cmd](a)
 
 

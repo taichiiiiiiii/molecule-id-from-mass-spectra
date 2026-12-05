@@ -127,28 +127,35 @@ def make_world(tmp, n_struct_per_fold=10, n_cand=6, seed=0):
     cv = tmp / "cv"; v3d = tmp / "v3"; jcv = tmp / "jm_cv"; jv3 = tmp / "jm_v3"
     (cv / "rows").mkdir(parents=True); (v3d / "rows").mkdir(parents=True)
     structs, folds = [], []
-    X, y, g, meta = [], [], [], []
-    gid = 0
+    per = {0: dict(X=[], y=[], g=[], meta=[]), 1: dict(X=[], y=[], g=[], meta=[])}   # 2 シャード（構造の sid の偶奇）
+    gid = {0: 0, 1: 0}
     sid = 0
     for k in range(5):
         for s in range(n_struct_per_fold):
             ik = f"IK{sid:04d}"; key = f"K{sid:04d}"
             structs.append(dict(sid=sid, inchikey14=ik, key=key)); folds.append(dict(inchikey14=ik, fold_identity=k))
+            sh = sid % 2
             for r in ("c1", "c2", "c3"):
                 xx = rng.random((n_cand, len(BASE))).astype(np.float32)
                 yy = np.zeros(n_cand, np.float32)
-                if r != "c3" or sid % 2 == 0:
+                if r != "c3" or sid % 4 < 2:
                     t = int(rng.integers(n_cand)); yy[t] = 1; xx[t, 0] += 0.5
-                X.append(xx); y.append(yy); g.append(np.full(n_cand, gid, np.int32))
-                meta.append(dict(gid=gid, shard=0, sid=sid, fold=TYPES4[sid % 4], regime=r, qlib=0, n_cand=n_cand,
-                                 has_truth=int(yy.sum() > 0)))
-                gid += 1
+                d = per[sh]
+                d["X"].append(xx); d["y"].append(yy); d["g"].append(np.full(n_cand, gid[sh], np.int32))
+                d["meta"].append(dict(gid=gid[sh], shard=sh, sid=sid, fold=TYPES4[sid % 4], regime=r, qlib=0, n_cand=n_cand,
+                                      has_truth=int(yy.sum() > 0)))
+                gid[sh] += 1
             sid += 1
-    np.savez(cv / "rows/rows_0.npz", X=np.concatenate(X), y=np.concatenate(y), g=np.concatenate(g), features=np.array(BASE))
-    pd.DataFrame(meta).to_parquet(cv / "rows/rows_0_meta.parquet", index=False)
-    ug = list(range(gid)); nc = [n_cand] * gid
-    write_fam(cv / "feats" / FAM, ug, nc, FNAMES, rng, "ctx_s0_c000.npz")
-    write_fam(jcv, ug, nc, list(JJ.JM_NAMES), rng, "ctx_s0_c000.npz")
+    for sh, d in per.items():   # 群の順を逆にして書く（読み込みの並べ替えを通す）。族は ctx 2 本に分ける
+        o = list(range(len(d["X"])))[::-1]
+        np.savez(cv / f"rows/rows_{sh}.npz", X=np.concatenate([d["X"][i] for i in o]), y=np.concatenate([d["y"][i] for i in o]),
+                 g=np.concatenate([d["g"][i] for i in o]), features=np.array(BASE))
+        pd.DataFrame(d["meta"]).to_parquet(cv / f"rows/rows_{sh}_meta.parquet", index=False)
+        ug = [sh * 10_000_000 + i for i in range(gid[sh])]
+        half = len(ug) // 2
+        for c, part in enumerate((ug[:half], ug[half:])):
+            write_fam(cv / "feats" / FAM, part, [n_cand] * len(part), FNAMES, rng, f"ctx_s{sh}_c{c:03d}.npz")
+            write_fam(jcv, part[::-1], [n_cand] * len(part), list(JJ.JM_NAMES), rng, f"ctx_s{sh}_c{c:03d}.npz")
     # v3: 2 set × 4 分子。v3 の正解の 3 構造は CV の構造と同じ canonical key（学習から除く対象）
     truth = {"v3_c1": [], "v3_c2": []}
     for h, shard in JJ.V3_SETS.items():
@@ -179,6 +186,7 @@ def make_world(tmp, n_struct_per_fold=10, n_cand=6, seed=0):
 def test_load_arm_equals_R_load_rows(tmp_path):
     a, _, _ = make_world(tmp_path)
     fams, only, expect = a._spec
+    assert len(JJ.cv_rows(a.cv_arm)) == 2
     X0, y0, u0, n0, m0 = R.load_rows([a.cv_arm + "/rows"], a.cv_arm + "/feats", fams, only)
     dirs, f1, o1, e1 = JJ.arm_layout("control", Path(a.cv_arm) / "feats", a.jm_cv, a._spec)
     X1, y1, u1, n1, m1 = JJ.load_arm(JJ.cv_rows(a.cv_arm), dirs, f1, o1)
@@ -188,6 +196,37 @@ def test_load_arm_equals_R_load_rows(tmp_path):
     X2, y2, u2, n2, _ = JJ.load_arm(JJ.cv_rows(a.cv_arm), dirs, f2, o2)
     assert n2 == e2 == expect + [f"jointmol__{n}" for n in JJ.JM_NAMES]
     assert np.array_equal(X2[:, :len(expect)], X1) and X2.shape[1] == len(expect) + 5
+    # 全 165 相当の列: jointmol を族として同じ dir に置いた R.load_rows と同じ値
+    import shutil
+    shutil.copytree(a.jm_cv, Path(a.cv_arm) / "feats" / "jointmol")
+    X3, y3, u3, n3, _ = R.load_rows([a.cv_arm + "/rows"], a.cv_arm + "/feats", fams + ["jointmol"], o2)
+    assert n3 == n2 and np.array_equal(X3, X2) and np.array_equal(u3, u2)
+
+
+def test_family_files_rejects_tmp_and_duplicates(tmp_path):
+    rng = np.random.default_rng(1)
+    d = tmp_path / "fam"
+    write_fam(d, [0, 1], [2, 2], FNAMES, rng, "ctx_s0_c000.npz")
+    write_fam(d, [1], [2], FNAMES, rng, "ctx_s0_c001.npz")
+    with pytest.raises(AssertionError):
+        JJ.load_family_once(d)                   # 同じ ug が 2 本に
+    (d / "ctx_s0_c001.npz").unlink()
+    write_fam(d, [2], [2], FNAMES, rng, "ctx_s0_c001.tmp.npz")
+    with pytest.raises(AssertionError):
+        JJ.family_files(d)                       # 書きかけの tmp
+
+
+def test_smoke_refuses_real_data():
+    a = argparse.Namespace(cv_arm=str(JJ.DEFAULTS["cv_arm"]), v3_arm="/x", jm_cv="/x", jm_v3="/x", out="/x")
+    with pytest.raises(AssertionError):
+        JJ.guard_smoke(a)
+
+
+def test_v3_compare_rejects_unknown_molecule():
+    tid = {"v3_c1": ["a", "b"], "v3_c2": ["e"]}
+    pa = pd.DataFrame(dict(molecule_id=["a", "zz"], regime=["v3_c1"] * 2, rr=[1.0, 0.5]))
+    with pytest.raises(AssertionError):
+        JJ.v3_compare(pa, pa, tid, reps=10)
 
 
 def test_children_and_report(tmp_path, monkeypatch):
@@ -208,17 +247,18 @@ def test_children_and_report(tmp_path, monkeypatch):
     for label in ("control", "variant"):
         JJ.child_v3rank(argparse.Namespace(**{**vars(a), "label": label}))
     # 学習は fold の外だけ（CV）、v3 は v3 の正解の鍵の照会を除く
-    meta = pd.read_parquet(Path(a.cv_arm) / "rows/rows_0_meta.parquet")
+    meta = pd.concat([pd.read_parquet(p) for p in sorted(Path(a.cv_arm).glob("rows/rows_*_meta.parquet"))])
+    ugof = lambda r: int(r.shard) * 10_000_000 + int(r.gid)
     sid2fold = {s["sid"]: s["sid"] // 10 for s in structs}
-    g2fold = {int(r.gid): sid2fold[int(r.sid)] for r in meta.itertuples()}
+    g2fold = {ugof(r): sid2fold[int(r.sid)] for r in meta.itertuples()}
     for i, rec in enumerate(seen[:5]):
         assert all(g2fold[u] != i for u in rec["groups"])
     v3k = {f"K{ik[2:]}" for h in truth for ik in (x["inchikey14"] for x in truth[h])}
     sid_key = {s["sid"]: s["key"] for s in structs}
-    g2key = {int(r.gid): sid_key[int(r.sid)] for r in meta.itertuples()}
+    g2key = {ugof(r): sid_key[int(r.sid)] for r in meta.itertuples()}
     for rec in (seen[10], seen[11]):
         assert rec["groups"] and not ({g2key[u] for u in rec["groups"]} & v3k)
-    expect_excl = sum(1 for r in meta.itertuples() if g2key[int(r.gid)] in v3k and r.has_truth)
+    expect_excl = sum(1 for r in meta.itertuples() if g2key[ugof(r)] in v3k and r.has_truth)
     rr = json.load(open(Path(a.out) / "v3/variant/rank_report.json"))
     assert rr["n_excluded_v3_key_groups"] == expect_excl > 0
     # params は両腕・全段で同じ（num_threads だけ実行用）
@@ -235,4 +275,4 @@ def test_children_and_report(tmp_path, monkeypatch):
     assert rep["decision"]["decision"] in ("adopt", "reject")
     assert rep["decision"] == JJ.decide(rep["compare_cv"]["per_set"], rep["v3_sets"])
     inp = JJ.check_inputs(a, smoke=True)
-    assert inp["npz_counts"]["cv"]["jointmol"] == 1 and inp["npz_counts"]["v3"]["jointmol"] == 2
+    assert inp["npz_counts"]["cv"]["jointmol"] == 4 and inp["npz_counts"]["v3"]["jointmol"] == 2
