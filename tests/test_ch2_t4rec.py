@@ -470,3 +470,23 @@ def test_generated_block_fails_when_c_library_differs(built, tmp_path, monkeypat
     lines = rec_lines(out.getvalue().splitlines())
     assert len(lines) == 1 and lines[0].startswith("CH2_T4REC failed AssertionError secs ")
     assert sc["rank_score"] is rank_score_plain and "_CH2_REC" not in sc
+
+
+# ------------------------------------------------------------------------------------------------ コミットしたノート（#387 (b) の本物の値）
+V1CH2_RANKER_DS = "taichiiiii/casmi26-v1ch2-ranker-local"
+V1CH2_RANKER_SHA = "61d5b8ff7939ab485afdd165aa494273f3e977a369a1abda41f1083ef73ee1c4"   # 12/05 昼の (b) の学び直し
+
+
+def test_committed_ch2_kernel_matches_generator():
+    """kernels/casmi26-ttp-ownfp-lgbm-ch2 は生成器の本物の値での出力とバイトで同じ。metadata は 16 件で新 id あり・旧 id なし。"""
+    base_nb = json.loads((VG.BASE_DIR / "notebook.ipynb").read_text())
+    base_meta = json.loads((VG.BASE_DIR / "kernel-metadata.json").read_text())
+    nb, meta, info = VG.build(base_nb, base_meta, V1CH2_RANKER_DS, V1CH2_RANKER_SHA)
+    assert (VG.KDIR / "notebook.ipynb").read_text() == json.dumps(nb, ensure_ascii=False, indent=1) + "\n"
+    assert (VG.KDIR / "kernel-metadata.json").read_text() == json.dumps(meta, indent=2) + "\n"
+    assert info["bytes"] < 1_000_000
+    assert meta["id"] == VG.SLUG and meta["is_private"] is True
+    ds = meta["dataset_sources"]
+    assert len(ds) == 16 and V1CH2_RANKER_DS in ds and VG.V1_RANKER_DS not in ds
+    c37 = _src(G.frozen_inner(nb)["cells"][37])
+    assert c37.count(V1CH2_RANKER_SHA) == 2 and VG.V1_RANKER_SHA not in c37
