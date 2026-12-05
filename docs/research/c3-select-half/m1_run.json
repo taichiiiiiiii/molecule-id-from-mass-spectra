@@ -1,0 +1,12 @@
+{
+ "n": 1766,
+ "sec_per_query_mean": 0.184,
+ "sec_per_query_max": 0.413,
+ "projected_full_min": 5.4,
+ "seconds": 325.0,
+ "max_rss_gib": 1.621,
+ "n_reps": {
+  "1": 306429,
+  "-1": 139257
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "n_sel": 1766,
+ "sel_queries_sha256": "6b4f2ff8c2bc926cdd03d7df2da51f4ae79629e50e22bc55ecfe5a7ad0c62b57",
+ "rdkit": "2026.09.1",
+ "numpy": "2.5.4",
+ "seconds": 45.1,
+ "max_rss_gib": 1.331,
+ "inputs": {
+  "per_query_csv": "7100f3d177260ef048e74222c4d50759b3b448c6c09fd257550e518a3f1416d4",
+  "c3_decompose": "6c5902e90059302c886aed3a7acbdbd2eb013a000e3d0c0aed19281e1c124bc6",
+  "train_structs": "f20aa1cac23af42e430a6633707fda34e48dea97114bdc3e443897f692df3656",
+  "train_fp_sel": "0e6ddfbfb188b6cffb9f1b0ad9c7ba268ef709ce60b2711d05f98096cd772a8d",
+  "spec_meta": "4f968592dc75b9bf2b6256dda394be42bad3cd07fd243ff0078101e066a44376"
+ },
+ "check_n_near_an_vs_369": "all equal",
+ "check_leak_an_vs_369": "all equal"
+}
