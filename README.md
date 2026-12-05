@@ -33,7 +33,31 @@
 
 ### 状態
 
-12/05 朝〜昼の事実を最初に書く（12/05 12:3x JST に Issue・PR・poller のログで確かめた）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した）。その下は 12/02 夜までの記録。
+12/05 夕〜12/06 0 時台の事実を最初に書く（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
+
+- **版 1 の提出 59382970 は COMPLETE、Public 0.473**: 12-05 08:41:14 UTC に `taichiiiii/casmi26-ttp-ownfp-lgbm` の version 1 を `-v 1` で提出した
+  （[#317 issuecomment-7435079301](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7435079301)、事前登録 [7434962026](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7434962026) ＋ 訂正 [7435038072](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7435038072)、レビュー PASS [7435073548](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7435073548)）。
+  12-06 00:23:07 JST に COMPLETE・Public **0.473**（比べる相手 T 59069840 の 0.511 との差 −0.038）。帯（< 0.431 → 壊れている疑い）の判定は「壊れていない」で、記録だけ。Public で何も選び直さない
+  （poller の投稿 [issuecomment-7440371886](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7440371886)）
+- **版 1 ＋ CH2（#387、draft PR #391）**: 凍結のセル 50 の smoke 専用の assert（35〜38 行目）を `E004_SMOKE_CHECK` の記録に替える追補
+  （[#387 issuecomment-7435152438](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7435152438)、補足 [7435404404](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7435404404)）と、#391 の head `e2e3410` は独立レビュー PASS・CI `tests` pass
+  （[issuecomment-7435424766](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7435424766)）。12/05 朝〜昼の節の「生成したノートはレビュー FAIL、push できる状態ではない」は、これで解消した
+  - poller を e2e3410 向けに更新した（`poll_v1ch2_400_e2e3410.py`、sha256 `74d1fe80…01bf`）。偽の kaggle/gh の試しは 39/39 一致、独立レビューは 2 回目で PASS。
+    push の条件 (ii)（版 1 の提出が COMPLETE で Public ≥ 0.431）が 12-05 23:25 JST の時点で PENDING だったので push していない
+    （[issuecomment-7439575045](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7439575045)）。(ii) はその後 00:23 JST に満たした（上の行）が、12-06 00:2x JST の時点で push 0・提出 0
+- **#396・#398 をマージした**: 12-05 18:44 JST に MERGED（#396 は head 3219dad → merge 019c4c4、#398 は head 670a488 → merge ad90f04。どちらも PASS の head = マージの head。
+  PASS は [#395 issuecomment-7430733558](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/395#issuecomment-7430733558)・[#392 issuecomment-7431665488](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/392#issuecomment-7431665488)、`gh pr view` で確かめた）
+- **族 jointmol（#399）**: PR #400 を 12-05 23:27 JST に MERGED（head b2ab937 → merge a83900b）。`docs/research/ms-agg-derived-features.md` §3 を族 jointmol の拘束力のある事前登録とし、
+  nbrref より先に測ると値を見る前に決めた（[#399 issuecomment-7439592452](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/399#issuecomment-7439592452)）。
+  実装は draft PR #401（head d5627cf、CI `tests` pass、独立レビュー 2 回目 PASS [issuecomment-7440063774](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/399#issuecomment-7440063774)）。
+  head での 1 ctx の試しは 17,611 行で 28.96 s、peak footprint 2,693,483,808 B、NaN 0（[issuecomment-7439981451](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/399#issuecomment-7439981451)。最初の記録 [7439798550](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/399#issuecomment-7439798550) は作業中の版の出力で、そのコメントで訂正した）。
+  全件の計算・段 3 の CV・v3 の判定は起動していない。正解を使った値は作っていない
+- **調査 DreaMS-GINE（#402、draft PR #403）**: `docs/research/dreams-gine-isomer-graph.md`。独立レビュー 2 回目 PASS（head 4f20b33、CI `tests` pass、
+  [#402 issuecomment-7440288862](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/402#issuecomment-7440288862)）。12/11 12:00 JST の区切りには間に合わない見込みで、研究の記録だけ
+- **候補源 CH3（#392）**: 事前登録の下書き（拘束力なし・レビュー前）を投稿した（[#392 issuecomment-7435950071](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/392#issuecomment-7435950071)）
+- **open の PR**: 12-06 00:2x JST の時点で 20 本（すべて draft、`gh pr list --state open --limit 500`）
+
+12/05 朝〜昼の事実（12/05 12:3x JST に確かめた）:
 
 - **版 1 の 400 分子の commit run（#317）は ERROR で終わった**: 12-05 09:02:06 JST に push（`taichiiiii/casmi26-ttp-ownfp-lgbm` 版 2、
   [#317 issuecomment-7427778145](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7427778145)）、
@@ -45,7 +69,7 @@
   `ranker_v4b.pkl` sha256 `61d5b8ff…e1c4`）。私的 dataset `taichiiiii/casmi26-v1ch2-ranker-local` は ready、ノート `kernels/casmi26-ttp-ownfp-lgbm-ch2/` の送る大きさは 998,178 B。
   #391 の head は e0a532e で CI `tests` pass（[#387 issuecomment-7430378098](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7430378098)）。
   poller と偽の試しは独立レビュー PASS だが、生成したノートはレビュー FAIL（high: 版 1 と同じセル 50 の smoke 専用の assert を受け継ぐ）で、**push できる状態ではない**
-  （[#387 issuecomment-7431063322](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7431063322)）。push 0・提出 0
+  （[#387 issuecomment-7431063322](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7431063322)）。push 0・提出 0（12/05 夕に解消。上の 12/05 夕〜12/06 0 時台の節）
 - **調査の文書**: c3 の類縁体の近傍の検索の指標（#392、PR #393、merge 846208c）と c3 型の analog の救い上げ（#385、PR #386、merge 200ac68）を 12/05 昼にマージした（どちらも PASS の head = マージの head）。
   実験の台帳の第 1 版（#195 B6、PR #394、merge 042e23e）は 12/05 朝にマージ済み。スペクトル網の 2 ホップ M5（#395、draft PR #396、head 3219dad）はレビュー PASS
   （[#395 issuecomment-7430733558](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/395#issuecomment-7430733558)）で、マージしていない
