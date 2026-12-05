@@ -33,7 +33,25 @@
 
 ### 状態
 
-12/03〜12/04 夕の事実を先に書く（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した）。その下は 12/02 夜までの記録。
+12/05 朝〜昼の事実を最初に書く（12/05 12:3x JST に Issue・PR・poller のログで確かめた）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した）。その下は 12/02 夜までの記録。
+
+- **版 1 の 400 分子の commit run（#317）は ERROR で終わった**: 12-05 09:02:06 JST に push（`taichiiiii/casmi26-ttp-ownfp-lgbm` 版 2、
+  [#317 issuecomment-7427778145](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7427778145)）、
+  09:07:09 から RUNNING（`poll_v1_400.log`）、12:07:34 JST に **ERROR**（poller の投稿 [issuecomment-7430815486](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7430815486)）。
+  - 落ちたのは凍結 v80 のセル 50 `_e004_postflight` の smoke 専用の assert（`if not full:` の中）。ICE と GL の meta の `errors` に Sn を含む SMILES の却下が 3 件あった。自前の部品や時間切れが原因ではない
+    （[issuecomment-7430849511](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7430849511)）。採点の rerun ではこの assert は動かない（推論、rerun では未確認）
+  - B5 = 12,220.3 s（関門内）は**落ちた時点までの値**で、セル 51 以降と外側のセルの時間は含まない（未測定）。この版は提出しない。出し直しの直し方は次の ② が事前登録とレビューを通して決める
+- **版 1 ＋ CH2（#387、draft PR #391）**: 段 3 のランカーを全 train の CH2 つきの行で 1 回だけ学び直した（wall 123.39 s、peak footprint 4,280,537,024 B、
+  `ranker_v4b.pkl` sha256 `61d5b8ff…e1c4`）。私的 dataset `taichiiiii/casmi26-v1ch2-ranker-local` は ready、ノート `kernels/casmi26-ttp-ownfp-lgbm-ch2/` の送る大きさは 998,178 B。
+  #391 の head は e0a532e で CI `tests` pass（[#387 issuecomment-7430378098](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7430378098)）。
+  poller と偽の試しは独立レビュー PASS だが、生成したノートはレビュー FAIL（high: 版 1 と同じセル 50 の smoke 専用の assert を受け継ぐ）で、**push できる状態ではない**
+  （[#387 issuecomment-7431063322](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7431063322)）。push 0・提出 0
+- **調査の文書**: c3 の類縁体の近傍の検索の指標（#392、PR #393、merge 846208c）と c3 型の analog の救い上げ（#385、PR #386、merge 200ac68）を 12/05 昼にマージした（どちらも PASS の head = マージの head）。
+  実験の台帳の第 1 版（#195 B6、PR #394、merge 042e23e）は 12/05 朝にマージ済み。スペクトル網の 2 ホップ M5（#395、draft PR #396、head 3219dad）はレビュー PASS
+  （[#395 issuecomment-7430733558](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/395#issuecomment-7430733558)）で、マージしていない
+- **#365**: 新しい題 765066（「Dec 7 の外部データの開示の締切」）を回答待ちの一覧に足した。規則・Overview・741359・750330 に開示の締切は見当たらず、3 つの問いには既存の主催者の回答（761105 id 3558579・750330）がある
+  （[#365 issuecomment-7431108622](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7431108622)）
+- **open の PR**: 12-05 12:3x JST の時点で 19 本（すべて draft、`gh pr list --state open --limit 500`）
 
 - **c3 の自前の候補源「CH2 の挿入・削除」（#369）**: c3 照会 3,527 のうち漏れ 78 を除いた 3,449 で、正解に届いたのは **112**（3.25%）
   （[#369 issuecomment-7359471870](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7359471870)、3,527・78 は [issuecomment-7381961269](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7381961269)）。
