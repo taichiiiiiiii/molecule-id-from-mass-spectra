@@ -4,13 +4,14 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 
 ## 作り方と数（2026-12-06 朝、origin/main 08b608b の docs/research）
 
-- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **108 行**
+- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **109 行**
   - 計画の 17 本（既読 11・① の新着 3・範囲外 3）＋ docs/research の出典の grep で見つかった論文
 - 集め方: `scripts/research/papers_index_check.py`（arXiv 番号・DOI〈`10.48550/arXiv.*` は arXiv 番号に、bioRxiv の版の `v1` などは外して寄せる〉・PMC 番号を docs/research/*.md から拾い、この表に全部あるかを確かめる。無いものがあれば終了コード 1）
+- 番号（arXiv・DOI・PMC）の無い出典は grep で拾えない。docs を目視して読んだ記録のある技術報告 1 本（Burges MSR-TR-2010-82）を足した。SIMBA（bioRxiv、analog-search-metric.md:59）は docs に番号が無く、本文の記録は未マージの PR #389 側にあるので、この表には入れていない
 - 題名: arXiv は arXiv API、DOI は Crossref API、PMC 番号は NCBI ID Converter で DOI に直してから Crossref で取った（12/06 朝）。docs の書き方と違う題は理由の欄に書いた
-- 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
-- 読んだ範囲の内訳: {'読めず': 8, '全文': 36, '要旨のみ': 18, '記録なし': 5, '一部': 38, '序論まで': 3}
-- 採否の内訳: {'参照': 42, '保留': 20, '不採': 32, '採': 8, '範囲外': 6}
+- 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し。独立レビュー 1 回目 PASS の指摘も反映）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
+- 読んだ範囲の内訳: 全文 36・一部 39・序論まで 3・要旨のみ 18・読めず 8・記録なし 5
+- 採否の内訳: 採 8・不採 32・保留 20・範囲外 6・参照 43
 
 採否の印:
 - 採: 方法・考え方を自前で実装した、または採用中の部品に入っている
@@ -19,7 +20,7 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 - 範囲外: この競技（候補の中から並べる MS/MS の同定）には当てはまらない
 - 参照: 定義・数・背景の出典として引いただけで、採否の判断はしていない
 
-読んだ範囲の印: 全文 ／ 序論まで（要旨と序論）／ 要旨のみ ／ 一部（読んだ節を括弧に）／ 読めず（開けなかった・開いていない）／ 記録なし（docs に範囲が書かれていない）
+読んだ範囲の印: 全文（本文を通して読んだ。読まなかった付録・節があれば括弧に書く）／ 序論まで（要旨と序論）／ 要旨のみ ／ 一部（読んだ節を括弧に）／ 読めず（開けなかった・開いていない）／ 記録なし（docs に範囲が書かれていない）
 
 ## 一覧
 
@@ -133,6 +134,7 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 | 106 | — | 10.64898/2026.05.03.722532 | Confronting spurious evaluations of computational methods in small molecule mass spectrometry | https://doi.org/10.64898/2026.05.03.722532 | 一部（HTML 本文と方法の取れた部分（約5万字は切れて未読）） | 参照 | NC-ND のため考え方のみ。スペクトルを見ない対照を並べる測り方の根拠 | spectrum-blind-and-np-priors.md:35、msg-in-the-wild.md:22、nn-fingerprint-baselines.md:12 ほか 1 か所 | docs の grep |
 | 107 | — | 10.64898/2026.10.28.762558 PMC:PMC13780521 | DEEPNET-LLM: Highly accurate structure prediction of unknown metabolites from mass spectra via their molecular neighborhoods | https://doi.org/10.64898/2026.10.28.762558 | 一部（Results・Methods の近傍構築の節、Table 3、Data/code access） | 保留 | LLM API・NIST が要り方法は使えず、2ホップの考えのみ M5 案に（未測定） | two-hop-network.md:28、two-hop-network.md:23 | docs の grep |
 | 108 | — |  openreview:Ut1vF_q_vC | Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees? | https://openreview.net/forum?id=Ut1vF_q_vC | 一部（§1・§2.2・§3 表1/2・§4.1/4.2.1・付録一部） | 参照 | GBDT は学習と推論で同じ変換なら尺度に強いという考え方のみ使う | upstream-swap-robust-features.md:61、upstream-swap-robust-features.md:26 | docs の grep |
+| 109 | — | —（技術報告 MSR-TR-2010-82） | From RankNet to LambdaRank to LambdaMART: An Overview | https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/MSR-TR-2010-82.pdf | 一部（§1〜§2.1・§7.1。§3〜§7 の式の展開は読み飛ばし） | 参照 | LambdaRank 系の損失は同じクエリ内の点の差だけで決まる→流れの間で点を足さず順位でまとめる根拠。§7.1 の重みを選ぶまとめ方は採らない | fold-bagging-rank-fusion.md:34、fold-bagging-rank-fusion.md:10、fold-bagging-rank-fusion.md:77 | docs の目視（番号なし） |
 
 ## 除外した出典（論文でない DOI）
 
@@ -153,13 +155,13 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 - #178（`train-independent-evidence.md` §4.1 の結果、`scripts/research/formula_oracle_bound.py`）: 古い縮小版の対照（score+prior+frag）の上位 25 で、正解より上の分子式違いの候補を全部下げる神託の上限は v3_c1 +0.0053・enveda_v1 +0.0036・v3_c2n +0.0183・v3_c2 0。これは v3 と古い対照の値で、今の段 3（v4b の LightGBM）とは違う。計画（L40）どおり v3 は採否の害の点検だけに使い、この見積もりには使わない
 
 ### 測る量（事前に固定）
-- 入力: 照会 fold CV の対照の `per_query.csv`（#352 の判定の対照 `outputs/local_eval/s3ownsc_judge/control/per_query.csv`、sha256 `fc74b39974bbceada34b60398c92d9a13638cb13479461fe7679617847eb4277`、10,469 照会・3,567 構造、c1・c2・c3）と、同じ対照の `fold_{0..4}.npz`（`te_rows`・`score`）、その rows（`judge_report.json` の `rows_inputs`: `s1full_k0/rows/out/sim1x/rows_{0,1}`・`s3local_k1/out/sim1x/rows_{2,3}` の `.npz`〈`y`・`g`〉と `_meta.parquet`）、候補の中身の ctx（`s1full_k0/ctx/out/sim1x/ctx/ctx_s{0,1}_*.pkl` 46 本・`s1full_k1/out/sim1x/ctx/ctx_s{2,3}_*.pkl` 46 本、各 2.4 GB）。CH2 の行を足した #369 の対照（`c3stage3/out/run2/`）は、この clone と元のフォルダに見つからなかったので、使うなら測る回に置き場を確かめる
+- 入力: 照会 fold CV の対照の `per_query.csv`（#352 の判定の対照 `outputs/local_eval/s3ownsc_judge/control/per_query.csv`、sha256 `fc74b39974bbceada34b60398c92d9a13638cb13479461fe7679617847eb4277`、10,469 照会・3,567 構造、c1・c2・c3）と、同じ対照の `fold_{0..4}.npz`（`te_rows`・`score`）、その rows（`judge_report.json` の `rows_inputs`: `s1full_k0/rows/out/sim1x/rows_{0,1}`・`s3local_k1/out/sim1x/rows_{2,3}` の `.npz`〈`y`・`g`〉と `_meta.parquet`）、候補の中身の ctx（`s1full_k0/ctx/out/sim1x/ctx/ctx_s{0,1}_*.pkl` 46 本・`s1full_k1/out/sim1x/ctx/ctx_s{2,3}_*.pkl` 46 本、各 約 2.4 GiB）。CH2 の行を足した #369 の対照（`c3stage3/out/run2/`）は、この clone と元のフォルダに見つからなかったので、使うなら測る回に置き場を確かめる
 - 並べ方: fold ごとの点（その照会の fold を学習に使っていないモデルの点）で群の中を並べ、上位 25 を取る。#369 の posthoc と同じ結び方（シャードをつなぎ ug で安定に並べ替え）。先に、点から計算し直した rr が `per_query.csv` の rr と全照会で一致することを assert する（#369 では不一致 0 だった）
 - 候補の分子式: 群の中の行の順 = ctx の候補の順（`pid` が 0 以上ならプールの構造、残りは `formula_gen`）。プールの構造の分子式は pid → プールの表の SMILES → RDKit の CalcMolFormula（プールの表のファイルは測る回に確かめる【未確認】）。各群で行の数 = `n_cand` と、y = 1 の行の候補の key = 正解の key を assert する
 - 数える量（型 c1・c2・c3 ごと、照会の数と構造の平均の両方）:
   - (q1) 1 位の候補が正解と違う分子式である照会の割合（計画の定義。正解が候補に無い照会も分母に入れ、正解ありの照会だけの割合も別に書く）
   - (q2) #178 と同じ神託の上限 = Σ(1/r′ − 1/r)/n（r′ = 1 + 正解より上の同じ式〈か式の分からない〉候補の数。`formula_oracle_bound.oracle_rank` をそのまま使う）
-- 読み方（測る前に固定。採否ではなく「FACET 型の分子式の段を作るか」の判断）: (q2) が c1・c2 のどちらでも構造単位の MDE（同じ `per_query.csv` から #369 で計算: c1 0.0187・c2 0.0127）より小さければ、FACET 型の段は作らない（不採）。どちらかで MDE 以上なら、作る費用（下）を見積もる Issue を別に立てる。c3 は正解が候補に入る照会が 12.4% しかないので (q1) を記録だけする
+- 読み方（測る前に固定。採否ではなく「FACET 型の分子式の段を作るか」の判断）: 判定に使うのは**構造の平均の (q2)**（照会を sid ごとに平均してから型ごとに平均。MDE と同じ単位）で、照会単位の値は記録だけ。構造の平均の (q2) が c1・c2 のどちらでも構造単位の MDE（同じ `per_query.csv` から #369 で計算: c1 0.0187・c2 0.0127）より小さければ、FACET 型の段は作らない（不採）。どちらかで MDE 以上なら、作る費用（下）を見積もる Issue を別に立てる。c3 は正解が候補に入る照会が 12.4% しかないので (q1) を記録だけする
 - 1 回だけ数える。定数は何も選ばない（神託の定義・MDE は既にある値）
 
 ### 正解を使う段
@@ -168,7 +170,7 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 
 ### 費用（見込み。測っていない）
 - 新しいスクリプト 1 本（`scripts/research/formula_bound_qfold.py` の予定。`formula_oracle_bound.oracle_rank` を import）とテスト（合成の群で r′・(q1) を確かめる）: 0.5〜1 h
-- 計算: ctx の pkl 92 本（計 約 4.8 GB）を 1 本ずつ読み、上位 25 の候補の分子式だけ RDKit で出す（最大 25 × 10,469 ≈ 26 万、SMILES でキャッシュ）。CPU 1 本で 10〜30 分、peak は pkl 1 本分の数倍で 1〜2 GB の見込み（推定）。memguard（MIN_FREE_PCT=15）の下で、ほかの重いジョブ（jointmol の全件計算など）と並べない。GPU 0
+- 計算: ctx の pkl 92 本（計 約 4.7 GiB）を 1 本ずつ読み、上位 25 の候補の分子式だけ RDKit で出す（最大 25 × 10,469 ≈ 26 万、SMILES でキャッシュ）。CPU 1 本で 10〜30 分、peak は pkl 1 本分の数倍で 1〜2 GB の見込み（推定）。memguard（MIN_FREE_PCT=15）の下で、ほかの重いジョブ（jointmol の全件計算など）と並べない。GPU 0
 - 独立レビュー: 案（この節）と結果の 2 回
 
 ### ライセンスと再現性（12/06 に確かめた範囲）

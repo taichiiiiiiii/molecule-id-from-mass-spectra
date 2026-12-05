@@ -28,7 +28,10 @@ def test_check_missing_and_excluded(tmp_path):
     (d / "a.md").write_text("x arXiv:2611.01352\ny doi:10.5281/zenodo.1\nz PMC1234567\n", encoding="utf-8")
     (d / "b.md").write_text("w https://doi.org/10.1038/s41592-021-01331-z\n", encoding="utf-8")
     idx = d / "papers-index.md"
-    idx.write_text("| 2611.01352 | … |\n| 10.1038/s41592-021-01331-z PMC:PMC1234567 |\n\n## 除外した出典（論文でない DOI）\n\n- 10.5281/zenodo.1\n",
+    idx.write_text("| # | arXiv | DOI | 題名 |\n|---|---|---|---|\n"
+                   "| 1 | 2611.01352 | 10.48550/arXiv.2611.01352 | FACET |\n"
+                   "| 2 | — | 10.1038/s41592-021-01331-z PMC:PMC1234567 | entropy |\n\n"
+                   "## 除外した出典（論文でない DOI）\n\n- 10.5281/zenodo.1\n",
                    encoding="utf-8")
     res = pic.check(d, idx)
     assert res["n_missing"] == 0 and res["n_cited_ids"] == 4 and res["n_excluded_non_paper"] == 1
@@ -36,3 +39,16 @@ def test_check_missing_and_excluded(tmp_path):
     res = pic.check(d, idx)
     assert res["n_missing"] == 1 and list(res["missing"]) == ["arxiv:2612.00001"]
     assert res["missing"]["arxiv:2612.00001"] == ["c.md:1"]
+
+
+def test_prose_only_id_is_not_listed(tmp_path):
+    d = tmp_path / "docs"
+    d.mkdir()
+    (d / "a.md").write_text("x arXiv:2611.01352 と doi:10.1038/nbt.3597 と arXiv:1306.2597\n", encoding="utf-8")
+    idx = d / "papers-index.md"
+    idx.write_text("| 1 | 2611.01352 | 10.48550/arXiv.2611.01352 | FACET。理由に 10.1038/nbt.3597 とだけ書いた |\n"
+                   "| 2 | 1306.2597 | 10.48550/arXiv.1306.2597 | LETOR 4.0 |\n\n## FACET の節\n\n本文に arXiv:2612.00002\n",
+                   encoding="utf-8")
+    res = pic.check(d, idx)
+    assert list(res["missing"]) == ["doi:10.1038/nbt.3597"]
+    assert pic.listed_refs(idx.read_text(encoding="utf-8")) == {"arxiv:2611.01352", "arxiv:1306.2597"}

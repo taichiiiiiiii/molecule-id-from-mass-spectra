@@ -8,7 +8,8 @@ Issue #405: docs/research の論文の出典が、すべて docs/research/papers
   `10.48550/arXiv.X` は arXiv 番号 X に寄せる）
 - PMC 番号（`PMC1234567`）
 
-台帳の側も同じ関数で拾い、docs の出典がすべて台帳に現れれば終了コード 0、欠けがあれば一覧を出して 1。
+台帳の側は表の行の arXiv 列と DOI 列だけから同じ関数で拾い（理由の欄・本文の文中は数えない）、docs の出典が
+すべて台帳に現れれば終了コード 0、欠けがあれば一覧を出して 1。
 台帳の「除外した出典」の節に書いた DOI（論文でないもの）も「台帳にある」と数え、件数を別に出す。
 
     python scripts/research/papers_index_check.py [--docs docs/research] [--index docs/research/papers-index.md]
@@ -68,6 +69,25 @@ def excluded_refs(index_text: str) -> set[str]:
     return extract_refs(rest if j < 0 else rest[:j])
 
 
+_ROW = re.compile(r"^\|\s*\d+\s*\|")
+_ARXIV_ID = re.compile(r"\d{4}\.\d{4,5}")
+
+
+def listed_refs(index_text: str) -> set[str]:
+    """台帳の表の行（`| 番号 | arXiv | DOI（ほかの番号） | …`）の arXiv 列と DOI 列だけから拾う。
+    理由の欄や FACET の節の文中にだけ出る番号は「台帳にある」と数えない。"""
+    out: set[str] = set()
+    for line in index_text.splitlines():
+        if not _ROW.match(line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        out |= {"arxiv:" + a for a in _ARXIV_ID.findall(cells[1])}
+        out |= extract_refs(cells[2])
+    return out
+
+
 def check(docs_dir: Path, index_path: Path) -> dict:
     cited: dict[str, list[str]] = {}
     for f in sorted(docs_dir.glob("*.md")):
@@ -77,8 +97,8 @@ def check(docs_dir: Path, index_path: Path) -> dict:
             for r in extract_refs(line):
                 cited.setdefault(r, []).append(f"{f.name}:{i}")
     index_text = index_path.read_text(encoding="utf-8")
-    listed = extract_refs(index_text)
     excl = excluded_refs(index_text)
+    listed = listed_refs(index_text) | excl
     missing = sorted(r for r in cited if r not in listed)
     return dict(
         n_cited_ids=len(cited),
