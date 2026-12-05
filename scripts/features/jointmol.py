@@ -445,8 +445,9 @@ def run_ctx(mode: str, ctx_file: str, meta_glob: str, work: str, code: str, out_
     rec = dict(mode=mode, ctx=ctx_file, ctx_sha256=sha256_file(ctx_file), out=path, out_sha256=sha256_file(path),
                script_sha256=sha256_file(__file__), k=K, k_extra=K_EXTRA, n_unique_cand=int(len(ufp)), stats=stats,
                columns=summ, secs=T, secs_total=round(time.time() - t00, 1), ru_maxrss_mib=round(peak_rss_mib(), 1))
-    with open(f"{out_dir}/{bn}.json", "w") as fh:
+    with open(f"{out_dir}/{bn}.tmp.json", "w") as fh:          # 書きかけの json を再開の印にしない
         json.dump(rec, fh, ensure_ascii=False, indent=1)
+    os.replace(f"{out_dir}/{bn}.tmp.json", f"{out_dir}/{bn}.json")
     return rec
 
 
