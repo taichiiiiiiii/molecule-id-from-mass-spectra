@@ -8,6 +8,7 @@
 （スキルの variant kernel の規則。版 1 のノートは作り直さず、コミット済みの物を入力にする）。変わるのは:
   凍結の内側セル 37  ランカーの dataset の slug（2 か所）と sha256（2 か所）、末尾に CH2 のラッパーと記録の包み（CELL37_ADD）
   凍結の内側セル 39  末尾に OWN_CH2 の 2 行と記録の段（CELL39_ADD）。ループの本体は変えない
+  凍結の内側セル 50  35〜38 行目（`if not full:` の中の smoke 用の assert）を E004_SMOKE_CHECK の記録の行に（#387 7435152438 (i)）
   外側セル 4         FROZEN_B64 と FROZEN_SHA256
   kernel-metadata    id・title・dataset_sources（版 1 のランカーの dataset → (b) の新しい dataset）
 CH2 のコード（ch2_edit.py・ch2_submit.py・ch2_t4rec.py のバイト）は 1 つの base85(lzma(json)) の塊にしてセル 37 に埋め込み、
@@ -87,6 +88,16 @@ if _CH2_REC_ON:
         _ch2_gc.collect()
 """
 
+# #387 issuecomment-7435152438 (i)（規則の変更、版 2 の ERROR の後）: 凍結のセル 50 の 35〜38 行目（`if not full:` の中、commit run
+# だけで動く smoke 用の受け入れの assert）を E004_SMOKE_CHECK の記録の行に替える。34 行目の `if not full:` と 39〜40 行目は残す。
+CELL50_OLD = """            assert meta['status'] == 'ok' and meta['device'].startswith('cuda'), (stage, meta)
+            assert meta['rdkit'] == '2025.03.6'
+            assert not meta.get('errors') and meta.get('n_pred_fail', 0) == 0
+            assert meta.get('n_feat_fail', 0) == 0
+"""
+CELL50_NEW = """            print('E004_SMOKE_CHECK', stage, json.dumps({k: meta.get(k) for k in ('status', 'device', 'rdkit', 'errors', 'n_pred_fail', 'n_feat_fail', 'n_bad_smiles')}, default=str), flush=True)
+"""
+
 
 def ch2_blob(src_dir=ROOT / "scripts" / "submit"):
     """3 ファイルのバイト（utf-8 の文字列として）→ json → lzma → base85。戻り値 (blob, {name: sha256})。"""
@@ -109,6 +120,7 @@ def inner_edits(ranker_ds, ranker_sha, blob, shas):
         (37, V1_RANKER_SHA, ranker_sha, 2),
         (37, CELL37_ANCHOR, CELL37_ANCHOR + add37, 1),
         (39, CELL39_ANCHOR, CELL39_ANCHOR + CELL39_ADD, 1),
+        (50, CELL50_OLD, CELL50_NEW, 1),
     ]
 
 

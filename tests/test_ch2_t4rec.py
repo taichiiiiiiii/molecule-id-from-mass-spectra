@@ -7,6 +7,8 @@
 - 生成したセル 37・39 の足した部分を偽の scope で exec し、端から端まで（OWN_CH2 の 3 行、CH2_T4REC done、(C) の Engine に
   CH2 のラッパー、後始末、採点の再実行・p5tail の過程では包まない）
 - 生成器: 版 1 のノートとの差（difflib で固定）、metadata の差、送る大きさ < 1,000,000 B
+- 凍結のセル 50（#387 7435152438 (i)）: 再実行で動く行の本文が直す前と同じ、commit run では 35〜38 行目の assert の代わりに
+  E004_SMOKE_CHECK の 2 行を出して進む、39〜40 行目は残る（偽の scope で exec）
 """
 import contextlib
 import difflib
@@ -351,7 +353,15 @@ def test_variant_inner_diff_pinned(built):
     base_nb, base_meta, nb, meta, info = built
     a, b = G.frozen_inner(base_nb), G.frozen_inner(nb)
     changed = [i for i, (x, y) in enumerate(zip(a["cells"], b["cells"])) if _src(x) != _src(y)]
-    assert changed == [37, 39] and len(a["cells"]) == len(b["cells"])
+    assert changed == [37, 39, 50] and len(a["cells"]) == len(b["cells"])
+    # セル 50（#387 7435152438 (i)）: 消える行は 35〜38 行目の 4 行の assert だけ、足す行は E004_SMOKE_CHECK の 1 行だけ
+    a50, b50 = _src(a["cells"][50]).splitlines(), _src(b["cells"][50]).splitlines()
+    d50 = [ln for ln in difflib.ndiff(a50, b50) if ln[:1] in "+-"]
+    assert [ln[2:] for ln in d50 if ln.startswith("-")] == a50[34:38] == VG.CELL50_OLD.splitlines()
+    assert [ln[2:] for ln in d50 if ln.startswith("+")] == VG.CELL50_NEW.splitlines()
+    assert a50[33] == b50[33] == "        if not full:" and a50[38:] == b50[35:] and a50[:34] == b50[:34]
+    assert a50[38:40] == ["            if meta.get('n_mols_covered', 0):",
+                          "                assert meta['n_mols_scored'] > 0 and meta['n_scored'] > 0"]   # 39〜40 行目は残す
     # セル 39: 末尾に足すだけ（ループの本体は変えない）
     d39 = [ln for ln in difflib.ndiff(_src(a["cells"][39]).splitlines(), _src(b["cells"][39]).splitlines())
            if ln[:1] in "+-"]
@@ -380,6 +390,96 @@ def test_variant_pending_and_bad_args(built):
         VG.build(base_nb, base_meta, "taichiiiii/casmi26-v1-ranker-local", "7" * 64)
     with pytest.raises(AssertionError):
         VG.build(base_nb, base_meta, "taichiiiii/x", "zz")
+
+
+# ------------------------------------------------------------------------------------------------ セル 50 を偽の scope で exec
+_V2_ERRORS = ["smiles rejected (elements ['Sn']): CCCC[Sn](CCCC)(CCCC)C1CC1"] * 3
+
+
+def _meta50(**over):
+    """版 2 の 400 分子の commit run の ICE・GL の meta の形（errors 3 件の Sn の却下。#317 7430849511）。"""
+    m = {"status": "ok", "device": "cuda", "rdkit": "2025.03.6", "errors": list(_V2_ERRORS), "n_pred_fail": 0, "n_feat_fail": 0,
+         "n_bad_smiles": 3, "n_mols": 4, "n_mols_covered": 4, "n_mols_scored": 4, "n_scored": 30}
+    m.update(over)
+    return m
+
+
+def _run50(src, tmp_path, monkeypatch, is_rerun, meta):
+    """セル 50 を偽の scope で exec し、(stdout の行, 実行した行の本文の list, 例外) を返す。"""
+    import pandas as pd
+    monkeypatch.chdir(tmp_path)
+    ids = ["m0", "m1", "m2", "m3"]
+    pd.DataFrame({"molecule_id": ids, "smiles": ["CCO;CCN"] * 4}).to_csv("submission.csv", index=False)
+    for n in ("baseline_submission.csv", "submission_reference.csv"):
+        Path(n).write_bytes(Path("submission.csv").read_bytes())
+    for n in ("candidate_audit.json", "experiment_audit.json"):
+        Path(n).write_text("{}")
+    for stage in ("ice", "gl"):
+        Path(f"{stage}_work").mkdir(exist_ok=True)
+        Path(f"{stage}_work/{stage}_out.json.meta.json").write_text(json.dumps(meta))
+    import time as _t
+    sc = dict(__name__="__main__", E004_PREFLIGHT={"input_ids": ids}, te=pd.DataFrame({"molecule_id": ids}),
+              IS_RERUN=is_rerun, SMOKE_N=400, BASE={m: (["CCO"], 0, 0.0) for m in ids},
+              ENG={m: {"smiles": ["CCO"]} for m in ids}, PC={m: {"pc": ["CCO"]} for m in ids}, n_err=0,
+              PREFUSION_LISTS={m: [] for m in ids}, BASE_TAIL_CANDIDATES={m: [] for m in ids}, FUSION_OVERFLOW={},
+              T0=_t.time())
+    lines = src.splitlines()
+    executed = []
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<cell50>":
+            return None
+        if event == "line":
+            executed.append(lines[frame.f_lineno - 1])
+        return tracer
+
+    out, exc = io.StringIO(), None
+    old = sys.gettrace()
+    sys.settrace(tracer)
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(src, "<cell50>", "exec"), sc)
+    except AssertionError as e:
+        exc = e
+    finally:
+        sys.settrace(old)
+    return out.getvalue().splitlines(), executed, exc
+
+
+def test_cell50_rerun_path_lines_unchanged(built, tmp_path, monkeypatch):
+    """(a) IS_RERUN=True で動く行の本文の並びが直す前（版 1 visible400 のセル 50）と同じ。どちらも例外なし・記録の行なし。"""
+    a = _src(G.frozen_inner(built[0])["cells"][50])
+    b = _src(G.frozen_inner(built[2])["cells"][50])
+    for meta in (_meta50(), _meta50(errors=[]), _meta50(status="failed", device="cpu", n_pred_fail=5)):
+        oa, ea, xa = _run50(a, tmp_path, monkeypatch, True, meta)
+        ob, eb, xb = _run50(b, tmp_path, monkeypatch, True, meta)
+        assert xa is None and xb is None and ea == eb and len(ea) > 30
+        assert not any("E004_SMOKE_CHECK" in ln for ln in ob)
+        assert all(ln not in ea for ln in VG.CELL50_OLD.splitlines() + VG.CELL50_NEW.splitlines())
+        assert "        if not full:" in ea
+
+
+def test_cell50_commit_records_instead_of_assert(built, tmp_path, monkeypatch):
+    """(c) commit run（IS_RERUN=False）: 直す前は版 2 と同じく errors で AssertionError、直した後は例外なしで
+    E004_SMOKE_CHECK の行を ICE・GL の 2 本出す。39〜40 行目（覆ったのに点 0）は直した後も落ちる。"""
+    a = _src(G.frozen_inner(built[0])["cells"][50])
+    b = _src(G.frozen_inner(built[2])["cells"][50])
+    _, _, xa = _run50(a, tmp_path, monkeypatch, False, _meta50())
+    assert isinstance(xa, AssertionError)
+    ob, eb, xb = _run50(b, tmp_path, monkeypatch, False, _meta50())
+    assert xb is None
+    rec = [ln for ln in ob if ln.startswith("E004_SMOKE_CHECK ")]
+    assert [ln.split()[1] for ln in rec] == ["ice", "gl"]
+    for ln in rec:
+        d = json.loads(ln.split(" ", 2)[2])
+        assert d == {k: _meta50()[k] for k in ("status", "device", "rdkit", "errors", "n_pred_fail", "n_feat_fail", "n_bad_smiles")}
+    assert json.loads((tmp_path / "e004_verification.json").read_text())["is_full_run"] is False
+    # 状態が悪くても記録して進む（緩める変更であることの確かめ）
+    ob2, _, xb2 = _run50(b, tmp_path, monkeypatch, False, _meta50(status="failed", device="cpu", n_pred_fail=2))
+    assert xb2 is None and sum(ln.startswith("E004_SMOKE_CHECK ") for ln in ob2) == 2
+    # 39〜40 行目は残る
+    _, _, xb3 = _run50(b, tmp_path, monkeypatch, False, _meta50(n_mols_scored=0))
+    assert isinstance(xb3, AssertionError)
 
 
 # ------------------------------------------------------------------------------------------------ 端から端まで（足した塊を exec）
