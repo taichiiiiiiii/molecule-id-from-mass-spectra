@@ -234,10 +234,10 @@ T・V1 の依存の内訳。
 
 **追記（12/05 夕の事実、#365）**
 
-- この追記は 12/05 夕（カード t_66a61add）に足すもので、§10 の前置きの「12/06〜07 の回は (i) の commentCount の読み直しだけを足す」の範囲（12/06〜07 の回）には当たらない。規則の文・数・候補の順は変えず、事実だけを足す
+- この追記は 12/05 夕（カード t_66a61add）に足すもので、§10 の前置きの「12/06〜07 の回は、(i) の commentCount を読み直して、新しい回答の有無だけを足す。」の範囲（12/06〜07 の回）には当たらない。規則の文・数・候補の順は変えず、事実だけを足す
 - **版 2 の commit run は ERROR**: kernel `taichiiiii/casmi26-ttp-ownfp-lgbm` の version 2（400 分子の commit run の版、凍結 `ba1ce76d…`）は、凍結のセル 50 `_e004_postflight` の 37 行目 `assert not meta.get('errors') …` で落ちた。ICE・GL の meta の `errors` に Sn を含む SMILES の却下 3 件（`n_bad_smiles: 3`）。34〜38 行目は `if not full:`（`full = bool(scope['IS_RERUN'])`）の中で、採点の再実行では動かない（推論。再実行では確かめていない）。セル 49 までは終わり、B5 = 12,220.3 s は落ちた時点までの値（#317 issuecomment-7430849511）
-- **版 1 は kernel の version 1 を `-v 1` で提出する道**: version 1（smoke の commit run は COMPLETE、ノート sha256 `966b2efa…`、凍結 `73309f8a…`）を作り直さずにそのまま出す。7357885632 (b)・7358191092 §2 の「版 2 のバイトのまま」とぶつかるので、事前登録の追補を #317 に書いた（issuecomment-7434962026、訂正 7435038072、独立レビュー PASS 7435073548）。版 1 と版 2 の違いは凍結の内側の commit だけの 3 行と FROZEN_SHA256・FROZEN_B64 だけで、3 行とも再実行では値が同じ（追補 §0）。帯は §5 のまま（比べる相手 T、0.431）
-- 提出: ref 59382970（2026-12-05 08:41:14 UTC、`kaggle competitions submissions` で PENDING を確かめた）。結果は #317 に書く。この文書では Public を読まない（§5）
+- **版 1 は kernel の version 1 を `-v 1` で提出する道**: version 1（smoke の commit run は COMPLETE、ノート sha256 `966b2efa…`、凍結 `73309f8a…`）を作り直さずにそのまま出す。7357885632 (b)「この 400 分子の commit run の版（凍結の sha256 を記録したもの）のバイトのまま提出する」と 7358191092 §2（どちらも版 2 を指す。追補 7434962026 §1 の要約では「版 2 のバイトのまま」）とぶつかるので、事前登録の追補を #317 に書いた（issuecomment-7434962026、訂正 7435038072、独立レビュー PASS 7435073548）。版 1 と版 2 の違いは凍結の内側の commit だけの 3 行と FROZEN_SHA256・FROZEN_B64 だけで、3 行とも再実行では値が同じ（追補 §0）。帯は §5 のまま（比べる相手 T、0.431）
+- 提出: ref 59382970（2026-12-05 08:41:14 UTC、`kaggle competitions submissions` で PENDING を確かめた。`-v 1` を付けたコマンドの記録は #317 issuecomment-7435079301。submissions の一覧には version の列が無い）。結果は #317 に書く。この文書では Public を読まない（§5）
 - この道は §3.1 の「ERROR・時間切れのときの出し直し」を使っていない（version 1 は ERROR の版ではなく、提出もこれが初回）。V1 の出し直しの回数（候補ごとに 1 回、全体で 2 回）は残ったまま（こちらの読み。追補 7434962026 の「ERROR・時間切れ」の扱いと同じ向き）
 
 ## 4. 2 本目（「再現性の要件を満たす構成」の枠）の規則
@@ -558,7 +558,7 @@ T・V1 の依存の内訳。
 
 ### (i) 回答待ちの題の一覧（最後に確かめた日時: 2026-12-05 18:10〜18:12 JST〈765140・765106・750330・763617・763883 は `topics show`、ほかは `topics list -s recent` の 1 ページ目の commentCount〉。12/04 18:04〜18:05 JST の取得の後の変化は下の「12/05 夕 追記」）
 
-確かめ方: `kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id> --format json` で各題を読み、`topics list -s recent --format json` の 1 ページ目（20 題）で新しい題・新しい返信を探した。主催者（Marie Killian・David Healey）の新しい返信は、12/04 01:31 JST の前回の取得の後には 1 件も無かった。
+確かめ方（この段落と下の 764288〜761272 の各行は 12/04 18:04〜18:05 JST の取得のまま。12/05 の取得の結果は下の「12/05 夕 追記」）: `kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id> --format json` で各題を読み、`topics list -s recent --format json` の 1 ページ目（20 題）で新しい題・新しい返信を探した。主催者（Marie Killian・David Healey）の新しい返信は、12/04 01:31 JST の前回の取得の後には 1 件も無かった。
 
 - 764288（名指しの 6 データセット、§1.1）: commentCount 0。当たる候補: T・版 1・S
 - 764475（公開の重み・事前学習済みのモデル・ライセンスの無い資産・MIST、§8.3）: commentCount 0。当たる候補: T・版 1・S
