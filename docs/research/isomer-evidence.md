@@ -268,7 +268,8 @@ ranker_v4b.json の features の順。「一定でない群」の分母は式の
 - 今回の確認: 開いて確かめた。arXiv HTML v3 を取得し、§2.5、§4.2 の特徴の表、Data/Code Availability を読んだ
 - 使う入力: 2D のグラフ（元素・次数・水素数・混成など）。立体・配座・3D 座標は使わない（本文「do not include any stereochemical, conformer, or 3D coordinate information」）
 - 異性体についての記述（主張）
-  - CASMI 2016 の正イオン 124 照会（ChemSpider の候補）で、top-1 は FP .34、CFM .25。本文によると MassFormer はほかの指標ではおおむね首位だが、CASMI の top-1 だけは FP より下
+  - CASMI 2016 の正イオン 124 照会で、top-1 は FP .34、CFM .25。本文によると MassFormer はほかの指標ではおおむね首位だが、CASMI の top-1 では FP より下（同じ表の pCASMI の top-1 でも FP .19 が MassFormer より上）
+  - この候補は主催者が ChemSpider から質量の近い化合物を引いたもので、同じ式の異性体だけの集合ではない
   - pCASMI では候補の立体を除き、立体異性体をまとめた
 - 規則上の危険: 学習データは NIST20 なので、配布の重みは**危険（不可）**。コードは BSD-2-Clause（本文の Code Availability）
 - 自前で学び直せるか: 可能性はある（train だけで学ぶ GPU 学習）。凍結 12/12 までの計画は無い
@@ -369,7 +370,7 @@ ranker_v4b.json の features の順。「一定でない群」の分母は式の
 
 - (a) 160 列のうち、同じ式の候補どうしで一度も値が変わらない列は 37、割合が 1% 未満の列は 38。99% 以上の群で値が変わる列は 33
 - (b) #399 の 164 照会のうち、1 位と正解が同じ式の照会は 156。そのうち、どの照会でも 1 位と正解が同じ値の列は 37、どの照会でも違う値の列は 32
-- 文献: 同じ式の候補を分ける順方向の予測（ICEBERG・FraGNNet・MassFormer・SCARF）のうち、規則で使えると確かめられている重みは ICEBERG の MassSpecGym 版だけ。ほかは train からの学び直しが要る
+- 文献: 同じ式の候補を分ける順方向の予測のうち、規則で使えると確かめられている重みは ICEBERG と GLACIER の MassSpecGym 版だけ（§2.2）。表の 4 本（ICEBERG・FraGNNet・MassFormer・SCARF）のうち ICEBERG 以外は、train からの学び直しが要る
 - **この測定に基づく族は今週作らない。次に族を作って同じ dev の CV で判定するときは、この 164 照会の数え（dev の正解を使った）を見たことを開示する**
 
 ## 5. 再現
