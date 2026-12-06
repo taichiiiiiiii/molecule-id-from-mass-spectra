@@ -4,15 +4,16 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 
 ## 作り方と数（2026-12-06 朝、origin/main 08b608b の docs/research）
 
-- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **114 行**（12/06 昼に 5 行を足した。下の追記）
+- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **116 行**（12/06 昼に 5 行、12/06 夕に 2 行を足した。下の追記）
   - 計画の 17 本（既読 11・① の新着 3・範囲外 3）＋ docs/research の出典の grep で見つかった論文
 - 集め方: `scripts/research/papers_index_check.py`（arXiv 番号・DOI〈`10.48550/arXiv.*` は arXiv 番号に、bioRxiv の版の `v1` などは外して寄せる〉・PMC 番号を docs/research/*.md から拾い、この表に全部あるかを確かめる。無いものがあれば終了コード 1）
 - 番号（arXiv・DOI・PMC）の無い出典は grep で拾えない。docs を目視して読んだ記録のある技術報告 1 本（Burges MSR-TR-2010-82）を足した。SIMBA（bioRxiv、analog-search-metric.md:59）は docs に番号が無く、本文の記録は未マージの PR #389 側にあるので、この表には入れていない
 - 題名: arXiv は arXiv API、DOI は Crossref API、PMC 番号は NCBI ID Converter で DOI に直してから Crossref で取った（12/06 朝）。docs の書き方と違う題は理由の欄に書いた
 - 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し。独立レビュー 1 回目 PASS の指摘も反映）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
-- 読んだ範囲の内訳: 全文 36・一部 41・序論まで 3・要旨のみ 20・読めず 9・記録なし 5
-- 採否の内訳: 採 8・不採 35・保留 21・範囲外 7・参照 43
+- 読んだ範囲の内訳: 全文 36・一部 41・序論まで 3・要旨のみ 22・読めず 9・記録なし 5
+- 採否の内訳: 採 8・不採 36・保留 21・範囲外 8・参照 43
 - 追記（2026-12-06 昼、計画 2026-12-06 昼 項目 3）: ① の report Q5 の 5 本（110〜114）を足した。arXiv 番号・DOI・題名の 3 つで既存の行に無いことを grep で確かめた（0 件）。題名は arXiv API（110）と Crossref API（111〜114）で取った。読んだ範囲・採否・理由は report Q5 と `flare-fine-grained.md` に書かれたことだけから付けた
+- 追記（2026-12-06 夕、計画 2026-12-06 夕 項目 2、#411）: ① の report Q4 の bioRxiv 2 本（115・116）を足した。DOI・題名で既存の行と origin/main の全体に無いことを `git grep` で確かめた（0 件。arXiv 番号はどちらも無い）。題名は Crossref API で取った。読んだ範囲・採否・理由は `step-edit-distance.md` に書いたことだけから付けた
 
 採否の印:
 - 採: 方法・考え方を自前で実装した、または採用中の部品に入っている
@@ -141,6 +142,8 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 | 112 | — | 10.26434/chemrxiv.15012961/v2 | MARINA: Multimodal Annotation and Retrieval for Identification of Natural Products | https://doi.org/10.26434/chemrxiv.15012961/v2 | 要旨のみ（検索結果の要旨。12/06 昼 ① report Q5） | 範囲外 | MS/MS は ICEBERG 2.1 の予測スペクトルだけで学習・評価（実測に効くかは不明と著者）、NMR が中心 | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
 | 113 | — | 10.26434/chemrxiv.15000101/v1 | Aligning Mass Spectrometry with Molecular Representations for Guiding de novo Structure Prediction | https://doi.org/10.26434/chemrxiv.15000101/v1 | 要旨のみ（12/06 昼 ① report Q5） | 不採 | de novo 生成。de novo は却下済みで新しい根拠なし。report の呼び名 DeniMS（Crossref の題には名前なし） | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
 | 114 | — | 10.1021/jacsau.6c01423 | MS2Forge: Bayesian Flow Network for De Novo Molecular Structure Generation from Tandem Mass Spectra | https://doi.org/10.1021/jacsau.6c01423 | 読めず（検索結果の断片だけ。12/06 昼 ① report Q5） | 不採 | de novo 生成。de novo は却下済みで新しい根拠なし | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
+| 115 | — | 10.64898/2026.05.06.723373 | Predicting Discrete Structural Transformations in Small Molecules from Tandem Mass Spectrometry | https://www.biorxiv.org/content/10.64898/2026.05.06.723373 | 要旨のみ（bioRxiv・Crossref の API。本文・PDF・JATS は Cloudflare の確認で開けず、12/06 夕） | 不採 | STEP / MT-GEM。スペクトルの組から「1 回の構造の変化か」を予測（著者の AP 48.4%）。CH2 の親の選び直しに合う形だが、公開のコード・重みが見つからず（GitHub は 404）、論文は All rights reserved、fold-safe の学び直しが12/11に間に合わないので研究の記録だけ | step-edit-distance.md:1 | ① 新着 12/06 夕 |
+| 116 | — | 10.64898/2026.11.25.769360 | Capturing human expertise for AI-assisted molecular structure annotation | https://www.biorxiv.org/content/10.64898/2026.11.25.769360 | 要旨のみ（bioRxiv の API、12/06 夕） | 範囲外 | 胆汁酸の構造決定の専門家の推論を LLM の道具にしたもの。候補の検索・並べ替えの学習手法ではない。論文は CC BY-NC-ND 4.0 | step-edit-distance.md:16 | ① 新着 12/06 夕 |
 
 ## 除外した出典（論文でない DOI）
 
