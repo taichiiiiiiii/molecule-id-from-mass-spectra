@@ -4,14 +4,15 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 
 ## 作り方と数（2026-12-06 朝、origin/main 08b608b の docs/research）
 
-- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **109 行**
+- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **114 行**（12/06 昼に 5 行を足した。下の追記）
   - 計画の 17 本（既読 11・① の新着 3・範囲外 3）＋ docs/research の出典の grep で見つかった論文
 - 集め方: `scripts/research/papers_index_check.py`（arXiv 番号・DOI〈`10.48550/arXiv.*` は arXiv 番号に、bioRxiv の版の `v1` などは外して寄せる〉・PMC 番号を docs/research/*.md から拾い、この表に全部あるかを確かめる。無いものがあれば終了コード 1）
 - 番号（arXiv・DOI・PMC）の無い出典は grep で拾えない。docs を目視して読んだ記録のある技術報告 1 本（Burges MSR-TR-2010-82）を足した。SIMBA（bioRxiv、analog-search-metric.md:59）は docs に番号が無く、本文の記録は未マージの PR #389 側にあるので、この表には入れていない
 - 題名: arXiv は arXiv API、DOI は Crossref API、PMC 番号は NCBI ID Converter で DOI に直してから Crossref で取った（12/06 朝）。docs の書き方と違う題は理由の欄に書いた
 - 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し。独立レビュー 1 回目 PASS の指摘も反映）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
-- 読んだ範囲の内訳: 全文 36・一部 39・序論まで 3・要旨のみ 18・読めず 8・記録なし 5
-- 採否の内訳: 採 8・不採 32・保留 20・範囲外 6・参照 43
+- 読んだ範囲の内訳: 全文 36・一部 41・序論まで 3・要旨のみ 20・読めず 9・記録なし 5
+- 採否の内訳: 採 8・不採 35・保留 21・範囲外 7・参照 43
+- 追記（2026-12-06 昼、計画 2026-12-06 昼 項目 3）: ① の report Q5 の 5 本（110〜114）を足した。arXiv 番号・DOI・題名の 3 つで既存の行に無いことを grep で確かめた（0 件）。題名は arXiv API（110）と Crossref API（111〜114）で取った。読んだ範囲・採否・理由は report Q5 と `flare-fine-grained.md` に書かれたことだけから付けた
 
 採否の印:
 - 採: 方法・考え方を自前で実装した、または採用中の部品に入っている
@@ -135,6 +136,11 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 | 107 | — | 10.64898/2026.10.28.762558 PMC:PMC13780521 | DEEPNET-LLM: Highly accurate structure prediction of unknown metabolites from mass spectra via their molecular neighborhoods | https://doi.org/10.64898/2026.10.28.762558 | 一部（Results・Methods の近傍構築の節、Table 3、Data/code access） | 保留 | LLM API・NIST が要り方法は使えず、2ホップの考えのみ M5 案に（未測定） | two-hop-network.md:28、two-hop-network.md:23 | docs の grep |
 | 108 | — |  openreview:Ut1vF_q_vC | Are Neural Rankers still Outperformed by Gradient Boosted Decision Trees? | https://openreview.net/forum?id=Ut1vF_q_vC | 一部（§1・§2.2・§3 表1/2・§4.1/4.2.1・付録一部） | 参照 | GBDT は学習と推論で同じ変換なら尺度に強いという考え方のみ使う | upstream-swap-robust-features.md:61、upstream-swap-robust-features.md:26 | docs の grep |
 | 109 | — | —（技術報告 MSR-TR-2010-82） | From RankNet to LambdaRank to LambdaMART: An Overview | https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/MSR-TR-2010-82.pdf | 一部（§1〜§2.1・§7.1。§3〜§7 の式の展開は読み飛ばし） | 参照 | LambdaRank 系の損失は同じクエリ内の点の差だけで決まる→流れの間で点を足さず順位でまとめる根拠。§7.1 の重みを選ぶまとめ方は採らない | fold-bagging-rank-fusion.md:34、fold-bagging-rank-fusion.md:10、fold-bagging-rank-fusion.md:77 | docs の目視（番号なし） |
+| 110 | 2609.35649 | 10.48550/arXiv.2609.35649 | Transferable Mass Spectrum Prediction via Reference-Guided Test-time Specialization | https://arxiv.org/abs/2609.35649 | 一部（§1〜§5.3・§6。12/06 昼 ① report Q5 の記録） | 不採 | 評価はスペクトル再現のcosineだけで検索の評価なし。本文にコードのリンクなし（githubのgrep 0件）、論文はCC BY-NC-ND 4.0、照会ごとの学習で12/11に間に合わない。report の呼び名 SPARC | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
+| 111 | — | 10.64898/2026.01.27.702086 PMC:PMC12873900 | FLARE: Fine-grained Learning for Alignment of spectra-molecule REpresentation Enhances Metabolite Annotation | https://pmc.ncbi.nlm.nih.gov/articles/PMC12873900/ | 一部（要旨・§1・§2の一部・表1・§3・§4.1〜§4.3、Hugging Face の Space のコードの該当行。補遺は未読） | 保留 | 分子式の候補で rank@1 22.66%（MVP 11.10%）と c2 に当たる設定で強い。コードと重みは公開だが LICENSE の本体が無く、fold-safe の学び直しが要り12/11に間に合わないので研究の記録だけ | flare-fine-grained.md:1、gems-isomer-search.md:84、stage3-candidate-relative-features.md:39 ほか 3 か所 | ① 新着 12/06 昼 |
+| 112 | — | 10.26434/chemrxiv.15012961/v2 | MARINA: Multimodal Annotation and Retrieval for Identification of Natural Products | https://doi.org/10.26434/chemrxiv.15012961/v2 | 要旨のみ（検索結果の要旨。12/06 昼 ① report Q5） | 範囲外 | MS/MS は ICEBERG 2.1 の予測スペクトルだけで学習・評価（実測に効くかは不明と著者）、NMR が中心 | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
+| 113 | — | 10.26434/chemrxiv.15000101/v1 | Aligning Mass Spectrometry with Molecular Representations for Guiding de novo Structure Prediction | https://doi.org/10.26434/chemrxiv.15000101/v1 | 要旨のみ（12/06 昼 ① report Q5） | 不採 | de novo 生成。de novo は却下済みで新しい根拠なし。report の呼び名 DeniMS（Crossref の題には名前なし） | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
+| 114 | — | 10.1021/jacsau.6c01423 | MS2Forge: Bayesian Flow Network for De Novo Molecular Structure Generation from Tandem Mass Spectra | https://doi.org/10.1021/jacsau.6c01423 | 読めず（検索結果の断片だけ。12/06 昼 ① report Q5） | 不採 | de novo 生成。de novo は却下済みで新しい根拠なし | —（12/06 昼 ① report Q5。docs/research には未記載） | ① 新着 12/06 昼 |
 
 ## 除外した出典（論文でない DOI）
 
