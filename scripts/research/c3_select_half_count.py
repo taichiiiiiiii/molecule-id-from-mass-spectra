@@ -23,6 +23,12 @@
   $PY scripts/research/c3_select_half_count.py m1 --limit 20   # 20 照会で秒を測る（§4）→ 全体は --limit 0
   $PY scripts/research/c3_select_half_count.py m23
   $PY scripts/research/c3_select_half_count.py report
+
+確かめる半分（#392 事前登録 issuecomment-7440651645 §2。1 回だけ・判定には使わない）:
+  --half ver を全段に付ける（段の名前の前: `c3_select_half_count.py --half ver prep`。既定は sel で、出力・項目は従来どおり）。出力は outputs/local_eval/c3select_ver に分ける。
+  `report --half ver` は R_parent（§1 の親の規則〈P0 ＋ 枠の残り〉の親に近い構造がある照会の数）を、同じ 1 回の中で
+  両方の半分について数える（選ぶ半分は既定の置き場所の出力を読むだけ）。`--half sel` の走りは R_parent を数えず、
+  確かめる半分の照会を一切読まない。--out は選ぶ半分の回し直しを既存の出力と別の置き場所に書くためのもの。
 """
 from __future__ import annotations
 
@@ -49,7 +55,9 @@ FOLDQ = CLONE / 'outputs/local_eval/own_scorer_qfold/models/foldq'
 FOLDQ_SHA256 = '641bba0ec497747b5b8fa9c549874bd7ebd870516ff2f50713796615bcadffdf'   # final_model.pt（#352 ownsc_build と同じ）
 KIT_CACHE = CLONE / 'outputs/local_eval/own_scorer_qfold/cache_v80'
 KIT_STRUCTS = CLONE / 'outputs/local_eval/own_scorer_qfold/folds/structures.parquet'
-OUT = CLONE / 'outputs/local_eval/c3select'
+OUT_BY_HALF = {'sel': CLONE / 'outputs/local_eval/c3select', 'ver': CLONE / 'outputs/local_eval/c3select_ver'}
+OUT = OUT_BY_HALF['sel']    # main() が --half・--out で置き換える
+HALF = 'sel'
 
 N_ALL, N_SEL, N_VER = 3527, 1766, 1761
 FOLDS = ('np', 'nplib', 'syn', 'plusk')
@@ -59,6 +67,7 @@ METRICS = ('M0', 'M1', 'M2', 'M3', 'M0uM2', 'M0uM3')
 CANDIDATES = ('M1', 'M2', 'M3', 'M0uM2', 'M0uM3')
 ALPHA = 0.05
 RSS_LIMIT = 3 * 1024 ** 3   # peak < 3 GiB（越えたら自分で止まる）
+GEN_MIN_SIM, GEN_N_ANALOG = 0.3, 6   # engine.py 43〜44 行（EngineCfg.gen_min_sim・gen_n_analog）。新しい定数ではない
 
 
 # ---------------------------------------------------------------- 純粋な関数（tests/test_c3_select_half_count.py）
@@ -153,6 +162,42 @@ def missing_excluded(keys, excluded: set) -> list:
     return sorted({str(k) for k in keys if str(k) not in excluded})
 
 
+def parents_rule(an_sid, an_sim, alias: set, m2, min_sim=GEN_MIN_SIM, n_par=GEN_N_ANALOG, n_list=100):
+    """#392 事前登録 §1 の親の規則（決めたこと 1）を数えのスクリプトの一覧に当てる（§2）。
+    P0 = an_sid・an_sim から正解・別名を除き（M0 = drop_alias）、an_sim ≥ 0.3 の先頭 6。
+    枠の残り 6 − |P0| = interleave(M0, M2, 100) に入った構造のうち an_sid（ctx の 100 件）に無いもの、併合の順に先頭から。
+    返り値 (P0, 足した親)。"""
+    assert len(an_sid) == len(an_sim)
+    p0 = [int(s) for s, v in zip(an_sid, an_sim) if int(s) not in alias and float(v) >= min_sim][:n_par]
+    an_set = {int(s) for s in an_sid}
+    merged = interleave(drop_alias(an_sid, alias), m2, n_list)
+    extra = [s for s in merged if s not in an_set][:n_par - len(p0)]
+    return p0, extra
+
+
+def r_parent_counts(keys, an: dict, m0: dict, m2: dict, near: dict, fold: dict, leak: dict) -> dict:
+    """R_parent（P0 ＋ 足した親に近い構造がある照会の数）と、記録として R_P0（P0 だけ）。全体・fold ごと・漏れの照会を除いた数。
+    an[k] = (an_sid, an_sim)、m0[k] = drop_alias(an_sid, 別名)（prep の出力）。別名のうち an_sid にあるものは an_sid − M0 で、
+    M2 は別名を全部除いてあるので（m23 の 570 行）、枠の残りの決まり方はこれで同じ。"""
+    rows = []
+    n_extra_used = 0
+    for k in keys:
+        a_sid = [int(s) for s in an[k][0]]
+        alias = set(a_sid) - set(int(s) for s in m0[k])
+        assert drop_alias(a_sid, alias) == [int(s) for s in m0[k]], k
+        p0, extra = parents_rule(a_sid, an[k][1], alias, m2[k])
+        nr = near[k]
+        n_extra_used += int(len(extra) > 0)
+        rows.append((fold[k], int(leak[k] > 0), int(any(s in nr for s in p0)), int(any(s in nr for s in p0 + extra))))
+    out = dict(n=len(rows), n_queries_with_added_parent=n_extra_used)
+    groups = {'all': rows}
+    for f in FOLDS:
+        groups[f] = [r for r in rows if r[0] == f]
+    groups['all_no_leak'] = [r for r in rows if r[1] == 0]
+    out['by_group'] = {g: dict(n=len(rs), R_P0=sum(r[2] for r in rs), R_parent=sum(r[3] for r in rs)) for g, rs in groups.items()}
+    return out
+
+
 # ---------------------------------------------------------------- 入出力
 def sha256_file(p) -> str:
     h = hashlib.sha256()
@@ -177,15 +222,18 @@ def load_c3():
     return C
 
 
-def load_sel():
-    """選ぶ半分の照会だけを返す（確かめる半分は行数だけ assert）。"""
+def load_sel(which=None):
+    """which（既定 HALF）の半分の照会だけを返す（もう一方の半分は行数だけ assert し、返さない）。"""
     import pandas as pd
+    which = HALF if which is None else which
+    assert which in ('sel', 'ver')
     pq = pd.read_csv(PERQ, usecols=['shard', 'gid', 'sid', 'fold'])
     assert len(pq) == N_ALL and pq.sid.is_unique
     h = pq.sid.map(half)
     assert int((h == 'sel').sum()) == N_SEL and int((h == 'ver').sum()) == N_VER
-    sel = pq[h == 'sel'].sort_values(['shard', 'gid']).reset_index(drop=True)
+    sel = pq[h == which].sort_values(['shard', 'gid']).reset_index(drop=True)
     del pq
+    assert len(sel) == (N_SEL if which == 'sel' else N_VER) and (sel.sid.map(half) == which).all()
     return sel
 
 
@@ -253,7 +301,7 @@ def cmd_prep(a):
     OUT.mkdir(parents=True, exist_ok=True)
     C = load_c3()
     sel = load_sel()
-    sel_path = OUT / 'sel_queries.csv'
+    sel_path = OUT / f'{HALF}_queries.csv'
     sel.to_csv(sel_path, index=False)
     st = structs(C)
     keys = st.key.values; smiles = st.smiles.values; mass = st.mass.values
@@ -287,7 +335,7 @@ def cmd_prep(a):
         return sc_cache[s]
 
     pos, neg, qmode_all = struct_modes()
-    with open(OUT / 'sel_meta.pkl', 'wb') as fh:      # m1・m23 は ctx を読み直さない
+    with open(OUT / f'{HALF}_meta.pkl', 'wb') as fh:      # m1・m23 は ctx を読み直さない
         import pickle
         pickle.dump(dict(meta=meta, an=an), fh, protocol=5)
     perq = pd.read_csv(PERQ, usecols=['shard', 'gid', 'sid', 'n_near_an', 'leak_an'])
@@ -342,6 +390,7 @@ def cmd_prep(a):
     with open(OUT / 'prep_lists.json', 'w') as fh:
         json.dump({f'{k[0]}_{k[1]}': dict(near=near_out[k], M0=m0_out[k]) for k in near_out}, fh)
     rec = dict(n_sel=len(df), sel_queries_sha256=sha256_file(sel_path), rdkit=rdBase.rdkitVersion, numpy=np.__version__,
+               half=HALF, script_sha256=sha256_file(__file__),
                seconds=round(time.time() - t0, 1), max_rss_gib=round(rss_guard('prep end') / 2 ** 30, 3),
                inputs=dict(per_query_csv=sha256_file(PERQ), c3_decompose=C3_DECOMPOSE_SHA256,
                            train_structs=sha256_file(C.ST_PATH), train_fp_sel=sha256_file(C.FP_PATH),
@@ -378,19 +427,22 @@ def cmd_kitfp(a):
             pass
     OUT.mkdir(parents=True, exist_ok=True)
     np.savez(OUT / 'kitfp_missing.npz', sid=miss, fp=F, ok=ok)
-    print(json.dumps(dict(n_missing=int(len(miss)), n_ok=int(ok.sum()), rdkit=rdBase.rdkitVersion)))
+    print(json.dumps(dict(n_missing=int(len(miss)), n_ok=int(ok.sum()), rdkit=rdBase.rdkitVersion, half=HALF,
+                          script_sha256=sha256_file(__file__))))
 
 
-def load_sel_meta():
+def load_sel_meta(out=None, which=None):
     import pickle
-    with open(OUT / 'sel_meta.pkl', 'rb') as fh:
+    out = OUT if out is None else out; which = HALF if which is None else which
+    with open(out / f'{which}_meta.pkl', 'rb') as fh:
         return pickle.load(fh)
 
 
-def load_prep():
+def load_prep(out=None):
     import pandas as pd
-    df = pd.read_csv(OUT / 'prep_per_query.csv')
-    lists = json.loads((OUT / 'prep_lists.json').read_text())
+    out = OUT if out is None else out
+    df = pd.read_csv(out / 'prep_per_query.csv')
+    lists = json.loads((out / 'prep_lists.json').read_text())
     return df, lists
 
 
@@ -448,7 +500,8 @@ def cmd_m1(a):
     (OUT / f'm1_lists{tag}.json').write_text(json.dumps(out_lists))
     rec = dict(n=done, sec_per_query_mean=round(float(np.mean(times)), 3), sec_per_query_max=round(float(np.max(times)), 3),
                projected_full_min=round(float(np.mean(times)) * N_SEL / 60, 1), seconds=round(time.time() - t0, 1),
-               max_rss_gib=round(rss_guard('m1 end') / 2 ** 30, 3), n_reps={int(md): int(len(v)) for md, v in rep_by_mode.items()})
+               max_rss_gib=round(rss_guard('m1 end') / 2 ** 30, 3), n_reps={int(md): int(len(v)) for md, v in rep_by_mode.items()},
+               half=HALF, script_sha256=sha256_file(__file__))
     (OUT / f'm1_run{tag}.json').write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec))
 
@@ -464,7 +517,8 @@ def cmd_m23(a):
     excluded = set(open(FOLDQ / 'excluded_keys.txt').read().split())
     tk = [keys[s] for s in sel.sid] + [rawkeys[s] for s in sel.sid]
     miss = missing_excluded(tk, excluded)
-    rec = dict(excluded_keys_n=len(excluded), sel_truth_keys_checked=len(set(tk)), missing=miss)
+    rec = dict(excluded_keys_n=len(excluded), sel_truth_keys_checked=len(set(tk)), missing=miss, half=HALF,
+               script_sha256=sha256_file(__file__))
     if miss:
         (OUT / 'm23_run.json').write_text(json.dumps(rec, indent=1))
         raise SystemExit(f'[stop] excluded_keys に無い正解の鍵 {len(miss)} 個 → M2・M3 は測らない')
@@ -509,7 +563,7 @@ def cmd_m23(a):
 
     # 照会のスペクトル（train.parquet の qidx の行、kit の peaks/metadata）
     need = np.unique(np.concatenate([meta[(int(r.shard), int(r.gid))]['qidx'] for r in sel.itertuples(index=False)]))
-    qpath = OUT / 'sel_query_rows.parquet'
+    qpath = OUT / f'{HALF}_query_rows.parquet'
     if not qpath.exists():
         sys.path.insert(0, str(POLLERS / 's3ownsc/src/scripts/train'))
         import ownsc_build as OB   # noqa: E402  #352 の extract_query_rows（流し読み）を使う
@@ -635,17 +689,46 @@ def cmd_report(a):
     res['mcnemar_R100_vs_M0'] = stats
     res['choice'] = choose(stats) if not res['missing'] else 'incomplete（全指標がそろうまで選ばない）'
     res['leak_an_queries'] = int((df.leak_an > 0).sum())
+    if HALF == 'ver':
+        # §2: R_parent は確かめる半分の 1 回の走りの中でだけ、両方の半分について数える（判定には使わない）
+        res['half'] = 'ver'
+        res['script_sha256'] = sha256_file(__file__)
+        res['R_parent'] = dict(ver=r_parent_from(OUT, 'ver', df, lists, L['M2']),
+                               sel=r_parent_from(OUT_BY_HALF['sel'], 'sel'))
+        res['R_parent']['note'] = '記録だけ・判定には使わない（#392 事前登録 §2）。R_P0 は対照の親だけの参考値'
     df.to_csv(OUT / 'report_per_query.csv', index=False)
     (OUT / 'report.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
     print(json.dumps(res, indent=1, ensure_ascii=False))
 
 
+def r_parent_from(out: Path, which: str, df=None, lists=None, m2=None) -> dict:
+    """out の置き場所の which の半分の出力（prep・m23・meta）から R_parent を数える。"""
+    if df is None:
+        df, lists = load_prep(out)
+        m2 = json.loads((out / 'm23_lists.json').read_text())['M2']
+    assert (df.sid.map(half) == which).all(), which
+    meta = load_sel_meta(out, which)['an']
+    keys = [f'{s}_{g}' for s, g in zip(df.shard, df.gid)]
+    an = {f'{k[0]}_{k[1]}': v for k, v in meta.items()}
+    assert set(an) == set(keys) == set(m2) == set(lists), which
+    res = r_parent_counts(keys, an, {k: lists[k]['M0'] for k in keys}, m2, {k: set(lists[k]['near']) for k in keys},
+                          dict(zip(keys, df.fold)), dict(zip(keys, df.leak_an)))
+    res['out'] = str(out)
+    return res
+
+
 def main(argv=None):
+    global OUT, HALF
     ap = argparse.ArgumentParser()
+    ap.add_argument('--half', choices=('sel', 'ver'), default='sel')
+    ap.add_argument('--out', default=None, help='出力の置き場所（既定は半分ごとの置き場所）')
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('prep'); sub.add_parser('kitfp'); sub.add_parser('m23'); sub.add_parser('report')
     p1 = sub.add_parser('m1'); p1.add_argument('--limit', type=int, default=20)
     a = ap.parse_args(argv)
+    HALF = a.half
+    OUT = Path(a.out) if a.out else OUT_BY_HALF[a.half]
+    assert not (a.half == 'sel' and OUT.resolve() == OUT_BY_HALF['ver'].resolve()), '選ぶ半分を確かめる半分の置き場所に書かない'
     dict(prep=cmd_prep, kitfp=cmd_kitfp, m1=cmd_m1, m23=cmd_m23, report=cmd_report)[a.cmd](a)
 
 

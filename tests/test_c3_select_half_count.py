@@ -82,3 +82,122 @@ def test_cli_has_commands(cmd):
     import argparse  # noqa: F401
     src = P.read_text()
     assert f"'{cmd}'" in src or f"add_parser('{cmd}')" in src
+
+
+# ---------------------------------------------------------------- --half と R_parent（#392 事前登録 issuecomment-7440651645 §2）
+def test_parents_rule_p0_then_fill_from_interleave():
+    an_sid = [10, 11, 12, 13, 14, 15, 16, 17]
+    an_sim = [0.9, 0.2, 0.8, 0.31, 0.3, 0.1, 0.05, 0.0]
+    # P0 = an_sim ≥ 0.3 の先頭 6（別名 12 は除く）→ [10, 13, 14]。枠の残り 3
+    # 併合 interleave(M0=[10,11,13,14,15,16,17], M2=[20,10,21,22,23]) = [10,20,11,21,13,22,14,23,15,16]…
+    p0, extra = S.parents_rule(an_sid, an_sim, {12}, [20, 10, 21, 22, 23])
+    assert p0 == [10, 13, 14]
+    assert extra == [20, 21, 22]
+    # P0 が 6 そろえば足さない
+    p0, extra = S.parents_rule(list(range(8)), [0.9] * 8, set(), [100, 101])
+    assert p0 == list(range(6)) and extra == []
+    # 併合の 100 件に入らなかった M2 の後ろ側は使わない（n_list で切る）
+    p0, extra = S.parents_rule([1, 2, 3], [0.0, 0.0, 0.0], set(), [7, 8, 9, 10], n_list=4)
+    assert p0 == [] and extra == [7, 8]
+    # an_sid にある構造は M2 から来ても足さない（M0 の 100 件に無いものだけ）
+    p0, extra = S.parents_rule([1, 2], [0.0, 0.0], set(), [2, 1, 5])
+    assert extra == [5]
+    assert (S.GEN_MIN_SIM, S.GEN_N_ANALOG) == (0.3, 6)
+
+
+def test_r_parent_counts_groups():
+    keys = ['0_1', '0_2', '0_3']
+    an = {'0_1': ([1, 2], [0.9, 0.9]), '0_2': ([3, 4], [0.1, 0.1]), '0_3': ([5, 6], [0.5, 0.1])}
+    m0 = {'0_1': [1, 2], '0_2': [3, 4], '0_3': [6]}          # 0_3 は 5 が別名（漏れ）
+    m2 = {'0_1': [7], '0_2': [8, 9], '0_3': []}
+    near = {'0_1': {2}, '0_2': {8}, '0_3': {5}}               # 0_2 は足した親 8 で届く。0_3 の 5 は別名なので P0 に入らない
+    fold = {'0_1': 'np', '0_2': 'syn', '0_3': 'syn'}
+    leak = {'0_1': 0, '0_2': 0, '0_3': 1}
+    r = S.r_parent_counts(keys, an, m0, m2, near, fold, leak)
+    assert r['by_group']['all'] == dict(n=3, R_P0=1, R_parent=2)
+    assert r['by_group']['syn'] == dict(n=2, R_P0=0, R_parent=1)
+    assert r['by_group']['all_no_leak'] == dict(n=2, R_P0=1, R_parent=2)
+    assert r['n_queries_with_added_parent'] == 2
+
+
+def _perq(tmp_path, monkeypatch):
+    import pandas as pd
+    sids = list(range(40))
+    h = [S.half(s) for s in sids]
+    df = pd.DataFrame(dict(shard=0, gid=range(40), sid=sids, fold='np'))
+    p = tmp_path / 'perq.csv'; df.to_csv(p, index=False)
+    monkeypatch.setattr(S, 'PERQ', p)
+    monkeypatch.setattr(S, 'N_ALL', 40)
+    monkeypatch.setattr(S, 'N_SEL', h.count('sel'))
+    monkeypatch.setattr(S, 'N_VER', h.count('ver'))
+    return df
+
+
+def test_load_sel_returns_only_the_chosen_half(tmp_path, monkeypatch):
+    df = _perq(tmp_path, monkeypatch)
+    ver_sids = {s for s in df.sid if S.half(s) == 'ver'}
+    sel = S.load_sel('sel')
+    assert set(sel.sid).isdisjoint(ver_sids) and len(sel) == S.N_SEL      # 選ぶ半分は確かめる半分の sid を返さない
+    monkeypatch.setattr(S, 'HALF', 'sel')
+    assert list(S.load_sel().sid) == list(sel.sid)                         # 既定は sel
+    ver = S.load_sel('ver')
+    assert set(ver.sid) == ver_sids
+
+
+def _fake_half_outputs(out, which, sids):
+    import pickle
+    import pandas as pd
+    out.mkdir(parents=True, exist_ok=True)
+    keys = [(0, int(s)) for s in sids]
+    rows, lists, an, m2 = [], {}, {}, {}
+    for (sh, g), s in zip(keys, sids):
+        k = f'{sh}_{g}'
+        a = [1000 + s, 2000 + s]
+        an[(sh, g)] = (np.array(a), np.array([0.1, 0.1]))          # P0 は空 → 足した親が全部
+        lists[k] = dict(near=[3000 + s], M0=a)
+        m2[k] = [3000 + s]                                           # 足した親が近い構造 → R_parent = 全部、R_P0 = 0
+        rows.append(dict(shard=sh, gid=g, sid=s, fold='np', C_win=1, C_all=1, leak_an=0, M0_R100=0, M0_R6=0))
+    pd.DataFrame(rows).to_csv(out / 'prep_per_query.csv', index=False)
+    (out / 'prep_lists.json').write_text(json.dumps(lists))
+    (out / 'm23_lists.json').write_text(json.dumps(dict(M2=m2, M3=m2)))
+    (out / 'm1_lists.json').write_text(json.dumps(m2))
+    with open(out / f'{which}_meta.pkl', 'wb') as fh:
+        pickle.dump(dict(meta={}, an=an), fh)
+
+
+import json  # noqa: E402
+
+REPORT_KEYS_SEL = {'n', 'complete', 'missing', 'by_fold', 'ceiling_exit', 'mcnemar_R100_vs_M0', 'choice', 'leak_an_queries'}
+
+
+def test_report_sel_unchanged_and_never_touches_ver(tmp_path, monkeypatch):
+    sel_sids = [s for s in range(40) if S.half(s) == 'sel']
+    sel_dir = tmp_path / 'sel'; ver_dir = tmp_path / 'ver_never_created'
+    _fake_half_outputs(sel_dir, 'sel', sel_sids)
+    monkeypatch.setattr(S, 'OUT_BY_HALF', {'sel': sel_dir, 'ver': ver_dir})
+    S.main(['report'])                                   # 既定 = sel、置き場所 = OUT_BY_HALF['sel']
+    res = json.loads((sel_dir / 'report.json').read_text())
+    assert set(res) == REPORT_KEYS_SEL                   # 既定 sel の report.json の項目は従来どおり（R_parent なし）
+    assert not ver_dir.exists()
+    with pytest.raises(AssertionError):                  # 選ぶ半分を確かめる半分の置き場所に書かない
+        S.main(['--out', str(ver_dir), 'report'])
+
+
+def test_report_ver_counts_r_parent_for_both_halves(tmp_path, monkeypatch):
+    sel_sids = [s for s in range(40) if S.half(s) == 'sel']
+    ver_sids = [s for s in range(40) if S.half(s) == 'ver']
+    sel_dir = tmp_path / 'sel'; ver_dir = tmp_path / 'ver'
+    _fake_half_outputs(sel_dir, 'sel', sel_sids)
+    _fake_half_outputs(ver_dir, 'ver', ver_sids)
+    monkeypatch.setattr(S, 'OUT_BY_HALF', {'sel': sel_dir, 'ver': ver_dir})
+    S.main(['--half', 'ver', 'report'])
+    res = json.loads((ver_dir / 'report.json').read_text())
+    assert set(res) == REPORT_KEYS_SEL | {'half', 'script_sha256', 'R_parent'}
+    assert res['half'] == 'ver' and len(res['script_sha256']) == 64
+    rp = res['R_parent']
+    assert rp['ver']['by_group']['all'] == dict(n=len(ver_sids), R_P0=0, R_parent=len(ver_sids))
+    assert rp['sel']['by_group']['all'] == dict(n=len(sel_sids), R_P0=0, R_parent=len(sel_sids))
+    assert not (sel_dir / 'report.json').exists()        # 選ぶ半分の置き場所には書かない
+    # 確かめる半分の出力を選ぶ半分として読むと止まる
+    with pytest.raises(AssertionError):
+        S.r_parent_from(ver_dir, 'sel')
