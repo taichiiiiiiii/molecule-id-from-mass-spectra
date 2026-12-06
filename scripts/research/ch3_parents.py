@@ -7,7 +7,7 @@
   部品（データを読まない純粋な関数。tests/test_ch3_parents.py）
     rec_view(rec)                       : 生成関数に渡す rec の写し（an_sid・an_sim・key_gen だけ。#369 3f (5)）
     parents_of(rv, cfg)                 : P0 = an_sim ≥ gen_min_sim の先頭 gen_n_analog（engine.py 178 行と同じ）
-    interleave(a, b, n)                 : c3_select_half_count.py 84〜97 行の写し（M0 が先、重複を飛ばす）
+    interleave(a, b, n)                 : c3_select_half_count.py（main、ee1ff3c4…）75〜88 行の写し（M0 が先、重複を飛ばす）
     extra_parents(an_sid, m2, n_p0, cfg): 枠の残り gen_n_analog − |P0| を、interleave(an_sid, M2, n_analog) に入った M2 由来
                                           （an_sid に無い）構造で併合の順に埋める（§1 の親の規則 2）
     struct_set(...)                     : 「並べる構造の集合」（Engine.analogs 139〜151・157 行と同じマスクと極性）
@@ -77,7 +77,7 @@ def parents_of(rv, cfg):
 
 
 def interleave(a, b, n):
-    """M0 ∪ Mx: a と b を 1 件ずつ交互に（a が先）、重複を飛ばして n 件まで（c3_select_half_count.py 84〜97 行の写し）。"""
+    """M0 ∪ Mx: a と b を 1 件ずつ交互に（a が先）、重複を飛ばして n 件まで（c3_select_half_count.py〈main〉75〜88 行の写し）。"""
     out, seen = [], set()
     ia = ib = 0
     turn = 0
@@ -408,7 +408,7 @@ class M2Tools:
         assert sha256_file(S.FOLDQ / 'final_model.pt') == S.FOLDQ_SHA256
         assert json.loads((S.FOLDQ / 'fold_audit.json').read_text())['fold'] == 'q'
         pkg = '_ch3_foldq'; p = types.ModuleType(pkg); p.__path__ = [str(S.FOLDQ)]; sys.modules[pkg] = p
-        for name in ('features', 'model'):                     # c3_select_half_count.py 532〜540 行と同じ読み方
+        for name in ('features', 'model'):                     # c3_select_half_count.py〈main〉478〜486 行と同じ読み方
             spec = importlib.util.spec_from_file_location(f'{pkg}.{name}', S.FOLDQ / f'{name}.py')
             mod = importlib.util.module_from_spec(spec); sys.modules[spec.name] = mod; spec.loader.exec_module(mod)
         self.feat = sys.modules[f'{pkg}.features']
@@ -417,7 +417,7 @@ class M2Tools:
         ck = torch.load(S.FOLDQ / 'final_model.pt', map_location='cpu', weights_only=True)
         model.load_state_dict(ck['state_dict']); model.eval()
         self.model = model; self.torch = torch
-        # 構造の指紋（kit の cache、無いものは c3select の kitfp の出力）→ 埋め込み（c3_select_half_count.py 542〜586 行と同じ）
+        # 構造の指紋（kit の cache、無いものは c3select の kitfp の出力）→ 埋め込み（c3_select_half_count.py〈main〉488〜532 行と同じ）
         rows = S.kit_rows(st)
         kfp = np.load(S.KIT_CACHE / 'fingerprints.npy', mmap_mode='r')
         mz_ = np.load(C3SEL_DIR / 'kitfp_missing.npz')
@@ -467,7 +467,7 @@ class M2Tools:
         return np.stack([self._cache[int(s)] for s in sids]) if len(sids) else np.zeros((0, self.mcfg['embedding']), np.float32)
 
     def qspec_of(self, qrows, qidx):
-        """照会のスペクトル（train.parquet の qidx の行）を foldq の入力に（c3_select_half_count.py 596〜605 行と同じ）。"""
+        """照会のスペクトル（train.parquet の qidx の行）を foldq の入力に（c3_select_half_count.py〈main〉542〜551 行と同じ）。"""
         recs = []
         for row in qrows.loc[list(qidx)].itertuples(index=False):
             try:
