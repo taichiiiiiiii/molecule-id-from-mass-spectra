@@ -427,3 +427,16 @@ def test_count_calls_load_sel_like_its_signature():
         n_args = len([x for x in c.split(',') if x.strip()])
         assert n_args <= n_params, (c, n_params)
     assert "(sel.sid.map(S.half) == 'sel').all()" in src
+
+
+def test_smoke_mode_guards_and_never_judges_truth():
+    """--smoke: 既定の出力先・負の値を拒む。正解の判定（truth_flags）は smoke でない側でだけ呼び、smoke の記録は秒・peak・件数だけ。"""
+    for argv in (['count', '--smoke', '1'], ['count', '--smoke', '-1', '--out', '/nonexistent/x']):
+        with pytest.raises(SystemExit):
+            M.main(argv)
+    src = inspect.getsource(M.cmd_count)
+    i_flag = src.index('truth_flags(')
+    assert 'if a.smoke else' in src[src.rindex('fl = ', 0, i_flag):i_flag]
+    smoke = src[src.index('if a.smoke:  '):src.index("df.to_csv(out / 'count_per_query.csv'")]
+    assert 'return' in smoke and 'new' not in smoke.replace('n_extra', '') and 'in_added' not in smoke
+    assert "'smoke_report.json'" in smoke and 'count_report.json' not in smoke

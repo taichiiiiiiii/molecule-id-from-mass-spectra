@@ -672,9 +672,13 @@ def main(argv=None):
     p.add_argument('--smoke', type=int, default=0, help='試し: 先頭 N 照会だけ、正解の判定をせず秒・peak・件数だけ（既定の出力先には書かない）')
     a = ap.parse_args(argv)
     if a.cmd == 'count':
-        assert not (a.smoke and Path(a.out).resolve() == OUT_DEFAULT.resolve()), '試しは既定の出力先に書かない'
+        if a.smoke < 0:
+            raise SystemExit('--smoke は 0 以上')
+        if a.smoke and Path(a.out).resolve() == OUT_DEFAULT.resolve():
+            raise SystemExit('試しは既定の出力先に書かない')
         if Path(a.out).resolve() == OUT_DEFAULT.resolve():
-            assert not (OUT_DEFAULT / 'count_report.json').exists(), 'n_new は 1 回だけ数える（既に count_report.json がある）'
+            if (OUT_DEFAULT / 'count_report.json').exists():
+                raise SystemExit('n_new は 1 回だけ数える（既に count_report.json がある）')
         cmd_count(a)
 
 
