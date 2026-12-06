@@ -33,7 +33,28 @@
 
 ### 状態
 
-12/06 朝〜昼の事実を最初に書く（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
+12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
+
+12/06 昼〜12/07 朝の事実（12/07 06:2x JST に確かめた）:
+
+- **版 1 ＋ CH2 の提出 59431552 は COMPLETE、Public 0.468**: 12-06 08:30:35 UTC に `taichiiiii/casmi26-ttp-ownfp-lgbm-ch2` の version 1 を `-v 1` で提出した。
+  12-07 00:41 JST の poller の投稿で COMPLETE・Public **0.468**（[#387 issuecomment-7460070103](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7460070103)）。
+  帯 (d)（相手 = 版 1 59382970 の 0.473 − 0.08 = 0.393）の判定は「壊れていない」で、記録だけ。CH2 を採る・外すを Public で決めない。#387 (f) の線 0.431 も満たす（既定を V1 ＋ CH2 にする条件の 1 つ。確定は 12/12 の Q0 でオーナー）
+- **提出**: 12-07 06:2x JST の `kaggle competitions submissions` で、新しい順に 59431552（0.468）・59382970（0.473）・59130845（0.499）・59069840（0.511）。12/07 の提出 0
+- **マージした docs の PR**: #366（最終 2 本の選び方・§11・12/7 の追記、12-07 00:13 JST に MERGED、head 4401841 → merge cbd5f88、レビューの記録 [#366 issuecomment-7459661053](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/366#issuecomment-7459661053)）、
+  #416（公開ノートの表の作り直し、Fixes #415、12-07 00:51 JST に MERGED、head 1dc63a3 → merge 2c8ae93、レビューの記録 [#416 issuecomment-7460212752](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/416#issuecomment-7460212752)）、
+  #418（同じ式の異性体を分ける証拠の調べ、#417、12-07 06:22 JST に MERGED、head 7c07bc0 → merge 7dc99ad）
+- **族 cons（#413、draft PR #414 head c19bac2）は不採**: 判定の走りを事前登録どおり 1 回だけ起動した（12-07 05:17:26 JST 起動、rc 0、1410 s）。
+  照会 fold CV の差の 95% 区間は c1 [−0.0018, +0.0019]・c2 [−0.0010, +0.0026]・c3 [−0.0015, +0.0014] で、下限 > 0 の型が無い（any_pos = False）ので `cons-prereg.md` §5 により不採
+  （[#413 issuecomment-7464609929](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/413#issuecomment-7464609929)）。PR #414 は draft のまま。
+  §7 の不採の後の原因分析は [issuecomment-7464727350](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/413#issuecomment-7464727350)（別の族の定義を同じ週に作り直さない）
+- **jointmol（#399）・CH3（#392）は不採のまま**（判定は 12/06 朝〜昼の節）。jointmol の PR #401 は棚卸しで 12-06 20:04 JST に閉じた（ブランチは残す、
+  [#401 issuecomment-7456319327](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/401#issuecomment-7456319327)）。CH3 の PR #407・#408 は draft のまま
+- **V2（版 2 の FPNet）**: 12/7 12:00 JST の打ち切りの前の時点で、照会 fold CV は回っていない（#315 の最後のコメントは 2026-12-01 22:52 UTC で V2 の CV の結果は無い。
+  `docs/research/final-selection-rule.md` §12 (4)、merge cbd5f88）。打ち切りの記録（§3 のとおり候補から外れるかどうか）は 12:00 の後の昼の回が書く
+- **open の PR**: 12-07 06:2x JST の時点で 20 本（すべて draft、`gh pr list --state open --limit 500`）
+
+12/06 朝〜昼の事実（12/06 13:2x JST に確かめた）:
 
 - **版 1 ＋ CH2 の 400 分子 commit run（#387）は COMPLETE**: `taichiiiii/casmi26-ttp-ownfp-lgbm-ch2` の version 1 を 12-06 05:20:15 JST に push した（PR #391 の head e2e3410 から、push 直後は QUEUED、
   [#387 issuecomment-7444746016](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7444746016)、push 前の条件の読み直し [7444731275](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7444731275)、レビュー PASS [7444760109](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/387#issuecomment-7444760109)）。
