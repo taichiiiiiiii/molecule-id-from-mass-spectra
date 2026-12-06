@@ -203,8 +203,11 @@ def test_report_ver_counts_r_parent_for_both_halves(tmp_path, monkeypatch):
     assert set(rp['sel']['inputs_sha256']) == {'prep_per_query.csv', 'prep_lists.json', 'm23_lists.json', 'sel_meta.pkl'}
     with pytest.raises(AssertionError):                  # 確かめる半分は 1 回だけ（2 回目の report は止まる）
         S.main(['--half', 'ver', 'report'])
-    with pytest.raises(AssertionError):                  # 確かめる半分の m1 は --limit 0 だけ
-        S.main(['--half', 'ver', 'm1'])
+    fresh = tmp_path / 'ver_fresh'; fresh.mkdir()
+    with pytest.raises(AssertionError, match='--limit 0'):   # 確かめる半分の m1 は --limit 0 だけ（出力の無い置き場所で）
+        S.main(['--half', 'ver', '--out', str(fresh), 'm1'])
+    with pytest.raises(AssertionError, match='既に回した'):   # 出力がある置き場所では 2 回目を止める
+        S.main(['--half', 'ver', 'm1', '--limit', '0'])
     with pytest.raises(AssertionError):                  # 確かめる半分を選ぶ半分の置き場所に書かない
         S.main(['--half', 'ver', '--out', str(sel_dir), 'report'])
     # 確かめる半分の出力を選ぶ半分として読むと止まる

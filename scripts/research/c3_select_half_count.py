@@ -736,7 +736,7 @@ def main(argv=None):
     assert not (a.half == 'ver' and OUT.resolve() == OUT_BY_HALF['sel'].resolve()), '確かめる半分を選ぶ半分の置き場所に書かない'
     if a.half == 'ver':
         # 確かめる半分は 1 回だけ数える: 各段の出力が既にあれば止まる（上書きしない）。m1 は全照会（--limit 0）だけ
-        done = dict(prep='ver_queries.csv', kitfp='kitfp_missing.npz', m1='m1_lists.json', m23='m23_lists.json', report='report.json')
+        done = dict(prep='prep_run.json', kitfp='kitfp_missing.npz', m1='m1_lists.json', m23='m23_lists.json', report='report.json')
         assert not (OUT / done[a.cmd]).exists(), f'確かめる半分の {a.cmd} は既に回した（{OUT / done[a.cmd]}）。2 回目は回さない'
         assert a.cmd != 'm1' or a.limit == 0, '確かめる半分の m1 は --limit 0 だけ'
     dict(prep=cmd_prep, kitfp=cmd_kitfp, m1=cmd_m1, m23=cmd_m23, report=cmd_report)[a.cmd](a)
