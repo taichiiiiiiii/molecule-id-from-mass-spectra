@@ -58,6 +58,8 @@ def data(W):
     for rec in recs:
         m = mi[(int(rec['shard']), int(rec['gid']))]
         sid = int(m.sid)
+        if m.regime == 'c3' and W['S'].half(sid) != 'sel':      # 確かめる半分の c3 照会には触れない（c1・c2 はそのまま）
+            continue
         q = dict(sid=sid, regime=str(m.regime), qlib=int(m.qlib), truth_pid=int(P.key2pid[ctx.skey[sid]]))
         rows.append((rec, m, q, ctx.args(q)))
     need = np.unique(np.concatenate([np.asarray(m.qidx, np.int64) for _, m, _, _ in rows]))
@@ -217,6 +219,6 @@ def test_4_6_every_query_counts_frags_and_full_p0(W, data):
         assert all(len(set(x['key'] for x in out[p])) == len(out[p]) for p in ('add_i', 'add_ii'))
         keys_all = [x['key'] for x in out['control_ch2'] + out['add_i'] + out['add_ii']] + list(rec['key_gen'])
         assert len(keys_all) == len(set(keys_all))                  # 重複除去（key_gen・対照の CH2・(i)・(ii) の間）
-    mg = meta[meta.gid.isin([int(r[1].gid) for r in rows])]
+    mg = meta[meta.gid.isin([int(r[1].gid) for r in rows])]       # rows（選ぶ半分の c3 に絞った後）の meta と一致
     assert called == {r: int((mg.regime == r).sum()) for r in called}
     assert n_full >= 1

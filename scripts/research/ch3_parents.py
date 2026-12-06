@@ -138,7 +138,7 @@ def m2_list_and_gen_sim(qspec, spectra, target, exclude, exclude_sid, exclude_li
     ridx, rmass, rmode, rsid = struct_set(X.rep, target, exclude, exclude_sid, exclude_lib, modes, cfg.search.analog_win)
     allowed = np.unique(rsid)
     zbar = X.embed(qspec)
-    info = dict(n_allowed=int(len(allowed)), no_usable_spectrum=zbar is None, gen_sim_none=0)
+    info = dict(n_allowed=int(len(allowed)), no_usable_spectrum=zbar is None, gen_sim_none=0, gen_sim_none_sids=[])
     if zbar is None or len(allowed) == 0:
         m2 = []
     else:
@@ -171,7 +171,7 @@ def m2_list_and_gen_sim(qspec, spectra, target, exclude, exclude_sid, exclude_li
                 if best is None or v > best:
                     best = v
             if best is None:                                    # 点が計算できない（同じ極性の前処理済みの照会が無い）
-                info['gen_sim_none'] += 1
+                info['gen_sim_none'] += 1; info['gen_sim_none_sids'].append(s)
                 best = 0.0                                      # 窓の候補の gen_sim と同じ 0（記録して開示する）
             gsim[s] = best
     return m2, gsim, info
@@ -560,8 +560,8 @@ def cmd_count(a):
     X = M2Tools(S, st, R['E'], L, cfg, R['spmod'], R['merge_spectra'])
     t_setup = time.time() - t0
     # 選ぶ半分の c3（1,766）: 照会の一覧・ctx の記録・meta・照会のスペクトルの行
-    sel = S.load_sel('sel')
-    assert len(sel) == S.N_SEL
+    sel = S.load_sel()                                           # main の load_sel は選ぶ半分に固定（引数なし）
+    assert len(sel) == S.N_SEL and (sel.sid.map(S.half) == 'sel').all()
     want = set(zip(sel.shard.astype(int), sel.gid.astype(int)))
     meta, recs = {}, {}
     for shard, meta_p, glob_p in shard_specs():
@@ -586,6 +586,8 @@ def cmd_count(a):
     per = []
     t1 = time.time()
     for i, r in enumerate(sel.itertuples(index=False)):
+        if a.smoke and i >= a.smoke:
+            break
         k = (int(r.shard), int(r.gid)); m = meta[k]; x = recs[k]
         R['H']._COMBO.clear()                                    # hooks_v1.reset と同じ（照会ごと）
         sid = int(m.sid)
@@ -605,12 +607,14 @@ def cmd_count(a):
         leak = any(int(s) in alias for s in x['an_sid'])
         assert int(leak) == int(prep.loc[k].leak_an > 0), k
         tkey = ctx.skey[sid]
-        fl = truth_flags(res, rv, control_window_keys(float(m.target), drop, P, cfg), tkey)
+        fl = (dict(in_control=False, in_added=False, new=False) if a.smoke else    # 試しでは正解を見ない
+              truth_flags(res, rv, control_window_keys(float(m.target), drop, P, cfg), tkey))
         added = res['add_i'] + res['add_ii']
         per.append(dict(shard=k[0], gid=k[1], fold=str(r.fold), leak=int(leak), n_p0=info['n_p0'], n_extra=info['n_extra'],
                         n_add_i=info['n_add_i'], n_add_ii=info['n_add_ii'], n_control_ch2=info['n_control_ch2'],
                         n_key_gen=len(rv['key_gen']), n_m2=len(m2), no_usable_spectrum=int(minfo['no_usable_spectrum']),
-                        gen_sim_none=minfo['gen_sim_none'],
+                        gen_sim_none_head=minfo['gen_sim_none'],
+                        gen_sim_none_added=sum(1 for s_ in res['extra'] if s_ in minfo['gen_sim_none_sids']),
                         extra_gen_sim=[round(float(gsim[s]), 6) for s in res['extra']],
                         n_added_gen_sim_lt_min=sum(1 for c in added if c['sim'] < cfg.gen_min_sim),
                         n_add_i_combo_none=sum(1 for c in res['add_i'] if c['combo'] is None),
@@ -621,6 +625,14 @@ def cmd_count(a):
             print(f'[count] {i + 1} queries {time.time() - t1:.0f}s maxrss '
                   f'{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**30:.2f} GiB', flush=True)
     df = pd.DataFrame(per)
+    if a.smoke:                                                  # 試し: 秒・peak・件数だけ（正解の判定は計算していない）
+        sm = dict(status='smoke', n_queries=int(len(df)), seconds_setup=round(t_setup, 1),
+                  seconds_loop=round(time.time() - t1, 1), max_rss_gib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 30, 3),
+                  n_extra_queries=int((df.n_extra > 0).sum()), n_add_i=int(df.n_add_i.sum()), n_add_ii=int(df.n_add_ii.sum()),
+                  script_sha256=rec['script_sha256'])
+        (out / 'smoke_report.json').write_text(json.dumps(sm, indent=1))
+        print(json.dumps(sm, indent=1))
+        return
     df.to_csv(out / 'count_per_query.csv', index=False)
     nl = df[df.leak == 0]
     n_sel = int(len(nl)); n_new = int(nl.new.sum())
@@ -637,7 +649,9 @@ def cmd_count(a):
             added_candidates_gen_sim_lt_0_3=int(df.n_added_gen_sim_lt_min.sum()),
             add_i_combo_none=int(df.n_add_i_combo_none.sum()),
             mask_list_equals_approx=int(df.mask_list_equals_approx.sum()),
-            no_usable_spectrum=int(df.no_usable_spectrum.sum()), gen_sim_not_computable_parents=int(df.gen_sim_none.sum()),
+            no_usable_spectrum=int(df.no_usable_spectrum.sum()),
+            gen_sim_not_computable_added_parents=int(df.gen_sim_none_added.sum()),
+            gen_sim_not_computable_head_structures=int(df.gen_sim_none_head.sum()),
             truth_in_control_no_leak=int(nl.in_control.sum()), truth_in_added_no_leak=int(nl.in_added.sum()),
             new_by_fold_no_leak={f: int(nl[nl.fold == f].new.sum()) for f in S.FOLDS},
             skey_equals_struct_key=int(df.skey_equals_struct_key.sum())),
@@ -655,8 +669,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('count'); p.add_argument('--out', default=str(OUT_DEFAULT))
+    p.add_argument('--smoke', type=int, default=0, help='試し: 先頭 N 照会だけ、正解の判定をせず秒・peak・件数だけ（既定の出力先には書かない）')
     a = ap.parse_args(argv)
     if a.cmd == 'count':
+        assert not (a.smoke and Path(a.out).resolve() == OUT_DEFAULT.resolve()), '試しは既定の出力先に書かない'
         if Path(a.out).resolve() == OUT_DEFAULT.resolve():
             assert not (OUT_DEFAULT / 'count_report.json').exists(), 'n_new は 1 回だけ数える（既に count_report.json がある）'
         cmd_count(a)

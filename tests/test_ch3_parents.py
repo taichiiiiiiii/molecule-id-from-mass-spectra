@@ -414,3 +414,16 @@ def test_leak_queries_removed_from_denominator():
     src = inspect.getsource(M.cmd_count)
     assert "nl = df[df.leak == 0]" in src and "n_sel = int(len(nl)); n_new = int(nl.new.sum())" in src
     assert "n_new * 0.877 / n_sel" in src and "value >= 0.0238" in src
+
+
+def test_count_calls_load_sel_like_its_signature():
+    """count が数えのスクリプト（main）の load_sel を引数の数どおりに呼ぶ（レビュー 1 回目の minor）。"""
+    import re
+    src = inspect.getsource(M.cmd_count)
+    calls = re.findall(r'S\.load_sel\(([^)]*)\)', src)
+    assert calls, 'load_sel is not called'
+    n_params = len(inspect.signature(S.load_sel).parameters)
+    for c in calls:
+        n_args = len([x for x in c.split(',') if x.strip()])
+        assert n_args <= n_params, (c, n_params)
+    assert "(sel.sid.map(S.half) == 'sel').all()" in src
