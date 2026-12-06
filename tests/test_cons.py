@@ -200,3 +200,15 @@ def test_trial_compare_stop_rule_ii():
     ex2 = {"near": (F[:, 0] * 2 + 1e-4 * rng.normal(size=50)).astype(np.float32)}  # |r| ≥ 0.99（NaN の行は除く）
     r = cons_trial.compare(F, ex2)
     assert r[3] and r[1]["cons"] == cons.NAMES[0] and r[1]["other"] == "near"
+
+
+def test_run_cons_stops_when_input_column_missing(tmp_path):
+    arm = make_arm(tmp_path / "arm")
+    z = dict(np.load(arm / "rows/rows_0.npz"))
+    z["features"] = np.array([("lib_gapX" if n == "lib_gap" else n) for n in z["features"]])
+    np.savez(arm / "rows/rows_0.npz", **z)
+    assert run_cons.run(arm, tmp_path / "out")[0] == 4
+    arm2 = make_arm(tmp_path / "arm2")
+    for f in (arm2 / "feats/fragnet").glob("*.npz"):
+        z = dict(np.load(f)); z["names"] = np.array(["fn_gapX", "fn_score"]); np.savez(f, **z)
+    assert run_cons.run(arm2, tmp_path / "out2")[0] == 4

@@ -52,6 +52,7 @@ def existing_160(arm: Path, ctx: str, ugs, ns):
         z = np.load(f, allow_pickle=True)
         nm = [str(x) for x in z["features"]]
         names = names or nm
+        assert nm == names, f
         shard = int(pd.read_parquet(str(f).replace(".npz", "_meta.parquet"), columns=["shard"])["shard"].iloc[0])
         ug_all.append(shard * 10_000_000 + z["g"].astype(np.int64)); X_all.append(z["X"])
     ug_all = np.concatenate(ug_all); X_all = np.concatenate(X_all)

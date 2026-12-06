@@ -38,6 +38,10 @@ def sha256_file(p) -> str:
     return h.hexdigest()
 
 
+class MissingInput(Exception):
+    """7 つの差の列のどれかが rows / feats に無い（止める規則 (i)）。"""
+
+
 def load_base(arm: Path):
     """rows の 6 列を ug で整列して返す: (ug, G6, files)。y は読まない。"""
     files = sorted(f for f in (arm / "rows").glob("rows_*.npz"))
@@ -46,7 +50,10 @@ def load_base(arm: Path):
     for f in files:
         z = np.load(f, allow_pickle=True)
         nm = [str(x) for x in z["features"]]
-        idx = [nm.index(c) for c in BASE6]          # 無ければ ValueError（止める規則 (i)）
+        miss = [c for c in BASE6 if c not in nm]
+        if miss:
+            raise MissingInput(f"{f.name} に {miss} が無い")
+        idx = [nm.index(c) for c in BASE6]
         m = pd.read_parquet(str(f).replace(".npz", "_meta.parquet"), columns=["shard"])
         shard = int(m["shard"].iloc[0])
         assert (m["shard"] == shard).all()
@@ -69,7 +76,11 @@ def max_is_zero(G, st, en):
 
 def run(arm: Path, out: Path, only_ctx=None):
     t0 = time.time()
-    ug, G6, files = load_base(arm)
+    try:
+        ug, G6, files = load_base(arm)
+    except MissingInput as e:
+        print(f"STOP rule (i): {e}", flush=True)
+        return 4, []
     gu, st, en = cons.group_bounds(ug)
     pos = {int(u): (int(a), int(b)) for u, a, b in zip(gu, st, en)}
     fdir = arm / "feats" / "fragnet"
@@ -83,6 +94,9 @@ def run(arm: Path, out: Path, only_ctx=None):
         t1 = time.time()
         z = np.load(cf, allow_pickle=True)
         names = [str(x) for x in z["names"]]
+        if FN not in names:
+            print(f"STOP rule (i): {cf.name} に {FN} が無い", flush=True)
+            return 4, summ
         fcol = names.index(FN)
         ugs = z["ug"].astype(np.int64); ns = z["n"].astype(np.int64)
         Ffn = z["F"][:, fcol].astype(np.float64)
