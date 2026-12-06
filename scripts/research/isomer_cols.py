@@ -73,6 +73,80 @@ def nonconstant_cols(B: np.ndarray) -> np.ndarray:
     return (anyn & ~alln) | (mx != mn)
 
 
+def load_family_lean(fdir):
+    """R.load_family と同じ値。ただし F をファイルごとに 1 回だけ読み、群ごとにコピーする。
+    （R.load_family は群ごとに z["F"] を読み直し、各スライスがファイル全体の配列を握るので、run2 の CV の腕では
+    peak footprint が 44.6 GB になった〈#417 の 1 回目の走り〉。）"""
+    d, names = {}, None
+    for f in sorted(Path(fdir).glob("*.npz")):
+        z = np.load(f, allow_pickle=True)
+        nm = [str(x) for x in z["names"]]
+        names = names or nm
+        assert nm == names, f
+        off = np.r_[0, np.cumsum(z["n"])]
+        F = z["F"]
+        for i, u in enumerate(z["ug"]):
+            assert int(u) not in d, (f, int(u))
+            d[int(u)] = np.array(F[off[i]:off[i + 1]], copy=True)
+        del F
+    return d, names or []
+
+
+def load_rows_lean(rows, family_dir, fams, only):
+    """R.load_rows(rows, family_dir, fams, only) と同じ (X, y, ug, names, meta)。族は load_family_lean で読む。"""
+    Xs, ys, us, metas, names = [], [], [], [], None
+    for f in rows:
+        z = np.load(f, allow_pickle=True)
+        nm = [str(x) for x in z["features"]]
+        names = names or nm
+        assert nm == names, f
+        m = pd.read_parquet(str(f).replace(".npz", "_meta.parquet"))
+        shard = int(m["shard"].iloc[0]) if "shard" in m else 0
+        g = z["g"].astype(np.int64)
+        Xs.append(z["X"]); ys.append(z["y"]); us.append(shard * 10_000_000 + g)
+        m = m.copy(); m["ug"] = shard * 10_000_000 + m["gid"].astype(np.int64)
+        metas.append(m)
+    X = np.concatenate(Xs).astype(np.float32); y = np.concatenate(ys).astype(np.float32); ug = np.concatenate(us)
+    del Xs
+    meta = pd.concat(metas, ignore_index=True)
+    assert meta.ug.is_unique
+    o = np.argsort(ug, kind="mergesort"); X, y, ug = X[o], y[o], ug[o]
+    gu, st, en = R.group_bounds(ug)
+    onl = set(only or ())
+    blocks = []
+    for fam in fams:
+        d, nm = load_family_lean(Path(family_dir) / fam)
+        sel = [j for j, n in enumerate(nm) if not onl or f"{fam}:{n}" in onl or n in onl]
+        missing = [int(u) for u in gu if int(u) not in d]
+        assert not missing, f"family {fam} lacks {len(missing)} groups"
+        B = np.empty((len(ug), len(sel)), np.float32)
+        for u, a0, b0 in zip(gu, st, en):
+            blk = d[int(u)]
+            assert blk.shape[0] == b0 - a0, (fam, int(u))
+            B[a0:b0] = blk[:, sel]
+        blocks.append(B)
+        names = names + [f"{fam}__{nm[j]}" for j in sel]
+        del d
+    X = np.concatenate([X] + blocks, 1)
+    meta = meta.set_index("ug").sort_index()
+    assert np.array_equal(gu, meta.index.values), "meta / rows groups differ"
+    assert np.array_equal(en - st, meta.n_cand.values), "n_cand differs from rows"
+    return X, y, ug, names, meta
+
+
+def lifetime_max_footprint():
+    """macOS proc_pid_rusage(RUSAGE_INFO_V4) の ri_lifetime_max_phys_footprint（/usr/bin/time -l の peak memory footprint）。"""
+    try:
+        import ctypes
+        import os
+        lib = ctypes.CDLL("/usr/lib/libproc.dylib")
+        buf = (ctypes.c_uint64 * 64)()
+        r = lib.proc_pid_rusage(ctypes.c_int(os.getpid()), ctypes.c_int(4), ctypes.byref(buf))
+        return int(buf[2 + 28]) if r == 0 else None
+    except OSError:
+        return None
+
+
 def formulas_for(pids, gen_smiles, pool_smiles, cache):
     from rdkit import Chem
     from rdkit.Chem.rdMolDescriptors import CalcMolFormula
@@ -109,7 +183,7 @@ def main(argv=None):
         raise SystemExit(f"ranker_v4b.json の features が 160 列でない: {len(expect)}")
     rows = sorted((arm / "rows").glob("rows_[0-9].npz"))
     assert [p.name for p in rows] == [f"rows_{i}.npz" for i in range(4)], rows   # v3 の rows_1xx は読まない
-    X, y, ug, names, meta = R.load_rows(rows, family_dir=str(arm / "feats"), fams=fams, only=only)
+    X, y, ug, names, meta = load_rows_lean(rows, arm / "feats", fams, only)
     if names != expect:
         raise SystemExit(f"列の名前・順が ranker_v4b.json と違う（{len(names)} 列）")
     gu, st, en = R.group_bounds(ug)
@@ -120,9 +194,10 @@ def main(argv=None):
     for f in sorted((arm / "feats/ids").glob("ctx_s*_c*.npz")):
         w = np.load(f, allow_pickle=True)
         off = np.r_[0, np.cumsum(w["n"])]
+        F0 = w["F"][:, 0].astype(np.int64)   # 1 回だけ読む（群ごとに w["F"] を読み直さない）
         for i, u in enumerate(w["ug"]):
             assert int(u) not in ids
-            ids[int(u)] = (f.name.replace(".npz", ".pkl"), w["F"][off[i]:off[i + 1], 0].astype(np.int64))
+            ids[int(u)] = (f.name.replace(".npz", ".pkl"), F0[off[i]:off[i + 1]])
     assert all(int(u) in ids for u in gu)
     pool = pd.read_parquet(a.pool, columns=["smiles", "formula", "pid"])
     assert (pool["pid"].to_numpy() == np.arange(len(pool))).all()
@@ -241,6 +316,7 @@ def main(argv=None):
         columns=cols,
         seconds=round(time.time() - t0, 1),
         peak_rss_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+        peak_footprint_bytes=lifetime_max_footprint(),
     )
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1))
