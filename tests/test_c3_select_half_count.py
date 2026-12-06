@@ -175,6 +175,7 @@ def test_report_sel_unchanged_and_never_touches_ver(tmp_path, monkeypatch):
     sel_dir = tmp_path / 'sel'; ver_dir = tmp_path / 'ver_never_created'
     _fake_half_outputs(sel_dir, 'sel', sel_sids)
     monkeypatch.setattr(S, 'OUT_BY_HALF', {'sel': sel_dir, 'ver': ver_dir})
+    monkeypatch.setattr(S, 'HALF', S.HALF); monkeypatch.setattr(S, 'OUT', S.OUT)   # main() が書き換える global を後で戻す
     S.main(['report'])                                   # 既定 = sel、置き場所 = OUT_BY_HALF['sel']
     res = json.loads((sel_dir / 'report.json').read_text())
     assert set(res) == REPORT_KEYS_SEL                   # 既定 sel の report.json の項目は従来どおり（R_parent なし）
@@ -190,6 +191,7 @@ def test_report_ver_counts_r_parent_for_both_halves(tmp_path, monkeypatch):
     _fake_half_outputs(sel_dir, 'sel', sel_sids)
     _fake_half_outputs(ver_dir, 'ver', ver_sids)
     monkeypatch.setattr(S, 'OUT_BY_HALF', {'sel': sel_dir, 'ver': ver_dir})
+    monkeypatch.setattr(S, 'HALF', S.HALF); monkeypatch.setattr(S, 'OUT', S.OUT)
     S.main(['--half', 'ver', 'report'])
     res = json.loads((ver_dir / 'report.json').read_text())
     assert set(res) == REPORT_KEYS_SEL | {'half', 'script_sha256', 'R_parent'}
@@ -198,6 +200,13 @@ def test_report_ver_counts_r_parent_for_both_halves(tmp_path, monkeypatch):
     assert rp['ver']['by_group']['all'] == dict(n=len(ver_sids), R_P0=0, R_parent=len(ver_sids))
     assert rp['sel']['by_group']['all'] == dict(n=len(sel_sids), R_P0=0, R_parent=len(sel_sids))
     assert not (sel_dir / 'report.json').exists()        # 選ぶ半分の置き場所には書かない
+    assert set(rp['sel']['inputs_sha256']) == {'prep_per_query.csv', 'prep_lists.json', 'm23_lists.json', 'sel_meta.pkl'}
+    with pytest.raises(AssertionError):                  # 確かめる半分は 1 回だけ（2 回目の report は止まる）
+        S.main(['--half', 'ver', 'report'])
+    with pytest.raises(AssertionError):                  # 確かめる半分の m1 は --limit 0 だけ
+        S.main(['--half', 'ver', 'm1'])
+    with pytest.raises(AssertionError):                  # 確かめる半分を選ぶ半分の置き場所に書かない
+        S.main(['--half', 'ver', '--out', str(sel_dir), 'report'])
     # 確かめる半分の出力を選ぶ半分として読むと止まる
     with pytest.raises(AssertionError):
         S.r_parent_from(ver_dir, 'sel')

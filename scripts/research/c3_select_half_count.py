@@ -695,7 +695,10 @@ def cmd_report(a):
         res['script_sha256'] = sha256_file(__file__)
         res['R_parent'] = dict(ver=r_parent_from(OUT, 'ver', df, lists, L['M2']),
                                sel=r_parent_from(OUT_BY_HALF['sel'], 'sel'))
-        res['R_parent']['note'] = '記録だけ・判定には使わない（#392 事前登録 §2）。R_P0 は対照の親だけの参考値'
+        res['R_parent']['note'] = ('記録だけ・判定には使わない（#392 事前登録 §2）。R_P0 は対照の親だけの参考値。'
+                                   'P0 は §2 のとおり数えのスクリプトの M0 = drop_alias(an_sid, 別名) の上で an_sim ≥ 0.3 の先頭 6 を取る'
+                                   '（engine の対照の親は別名を除かないので、漏れの照会〈leak_an > 0〉では §1 の実装と違いうる。'
+                                   'all_no_leak はその照会を除いた数）')
     df.to_csv(OUT / 'report_per_query.csv', index=False)
     (OUT / 'report.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
     print(json.dumps(res, indent=1, ensure_ascii=False))
@@ -714,6 +717,7 @@ def r_parent_from(out: Path, which: str, df=None, lists=None, m2=None) -> dict:
     res = r_parent_counts(keys, an, {k: lists[k]['M0'] for k in keys}, m2, {k: set(lists[k]['near']) for k in keys},
                           dict(zip(keys, df.fold)), dict(zip(keys, df.leak_an)))
     res['out'] = str(out)
+    res['inputs_sha256'] = {f: sha256_file(out / f) for f in ('prep_per_query.csv', 'prep_lists.json', 'm23_lists.json', f'{which}_meta.pkl')}
     return res
 
 
@@ -729,6 +733,12 @@ def main(argv=None):
     HALF = a.half
     OUT = Path(a.out) if a.out else OUT_BY_HALF[a.half]
     assert not (a.half == 'sel' and OUT.resolve() == OUT_BY_HALF['ver'].resolve()), '選ぶ半分を確かめる半分の置き場所に書かない'
+    assert not (a.half == 'ver' and OUT.resolve() == OUT_BY_HALF['sel'].resolve()), '確かめる半分を選ぶ半分の置き場所に書かない'
+    if a.half == 'ver':
+        # 確かめる半分は 1 回だけ数える: 各段の出力が既にあれば止まる（上書きしない）。m1 は全照会（--limit 0）だけ
+        done = dict(prep='ver_queries.csv', kitfp='kitfp_missing.npz', m1='m1_lists.json', m23='m23_lists.json', report='report.json')
+        assert not (OUT / done[a.cmd]).exists(), f'確かめる半分の {a.cmd} は既に回した（{OUT / done[a.cmd]}）。2 回目は回さない'
+        assert a.cmd != 'm1' or a.limit == 0, '確かめる半分の m1 は --limit 0 だけ'
     dict(prep=cmd_prep, kitfp=cmd_kitfp, m1=cmd_m1, m23=cmd_m23, report=cmd_report)[a.cmd](a)
 
 
