@@ -4,17 +4,18 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 
 ## 作り方と数（2026-12-06 朝、origin/main 08b608b の docs/research）
 
-- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **117 行**（12/06 昼に 5 行、12/06 夕に 2 行、12/07 夜に 1 行を足した。下の追記）
+- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **122 行**（12/06 昼に 5 行、12/06 夕に 2 行、12/07 夜に 1 行、12/07 朝に 5 行を足した。下の追記）
   - 計画の 17 本（既読 11・① の新着 3・範囲外 3）＋ docs/research の出典の grep で見つかった論文
 - 集め方: `scripts/research/papers_index_check.py`（arXiv 番号・DOI〈`10.48550/arXiv.*` は arXiv 番号に、bioRxiv の版の `v1` などは外して寄せる〉・PMC 番号を docs/research/*.md から拾い、この表に全部あるかを確かめる。無いものがあれば終了コード 1）
 - 番号（arXiv・DOI・PMC）の無い出典は grep で拾えない。docs を目視して読んだ記録のある技術報告 1 本（Burges MSR-TR-2010-82）を足した。SIMBA（bioRxiv、analog-search-metric.md:59）は docs に番号が無く、本文の記録は未マージの PR #389 側にあるので、この表には入れていない
 - 題名: arXiv は arXiv API、DOI は Crossref API、PMC 番号は NCBI ID Converter で DOI に直してから Crossref で取った（12/06 朝）。docs の書き方と違う題は理由の欄に書いた
 - 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し。独立レビュー 1 回目 PASS の指摘も反映）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
-- 読んだ範囲の内訳: 全文 36・一部 41・序論まで 3・要旨のみ 23・読めず 9・記録なし 5
-- 採否の内訳: 採 8・不採 37・保留 21・範囲外 8・参照 43
+- 読んだ範囲の内訳: 全文 36・一部 45・序論まで 3・要旨のみ 23・読めず 10・記録なし 5（12/07 朝の 5 行を含む）
+- 採否の内訳: 採 8・不採 38・保留 21・範囲外 8・参照 47（12/07 朝の 5 行を含む）
 - 追記（2026-12-06 昼、計画 2026-12-06 昼 項目 3）: ① の report Q5 の 5 本（110〜114）を足した。arXiv 番号・DOI・題名の 3 つで既存の行に無いことを grep で確かめた（0 件）。題名は arXiv API（110）と Crossref API（111〜114）で取った。読んだ範囲・採否・理由は report Q5 と `flare-fine-grained.md` に書かれたことだけから付けた
 - 追記（2026-12-06 夕、計画 2026-12-06 夕 項目 2、#411）: ① の report Q4 の bioRxiv 2 本（115・116）を足した。DOI・題名で既存の行と origin/main の全体に無いことを `git grep` で確かめた（0 件。arXiv 番号はどちらも無い）。題名は Crossref API で取った。読んだ範囲・採否・理由は `step-edit-distance.md` に書いたことだけから付けた
 - 追記（2026-12-07 夜、計画 2026-12-06 夜 項目 3、#415）: 12/06 夜 ① の report Q4 の bioRxiv 1 本（117、UltraMS）を足した。DOI（`10.64898/2026.11.14.766667`・`766667`）・題名（`Deciphering Molecular Language`）・呼び名（`UltraMS`）で origin/main の全体を `git grep -i` して、台帳の行は 0 件（`final-selection-rule.md` の 765106 の行に、参加者の開示の投稿が挙げた名前として「UltraMS」が 1 回出るだけ）。arXiv 番号は無い。題名・公開日・ライセンスは Crossref API で取った。読んだ範囲・採否・理由は report Q4 に書かれたことだけから付けた
+- 追記（2026-12-07 朝、計画 2026-12-07 朝 項目 4、#417）: `isomer-evidence.md` の 5 本（118〜122）を足した。arXiv 番号・DOI・題名・呼び名（MassFormer・SCARF・3DMolMS・FIORA・Kreutzer）で origin/main の docs 全体を `git grep -i` して、台帳の行は 0 件（MassFormer・SCARF はほかの論文の表の数値として名前が出るだけ）。題名は arXiv API（118・119 の arXiv 版）と Crossref API（118 の掲載版・120〜122）、PMC 番号は NCBI ID Converter で DOI に直して取った。読んだ範囲・採否・理由は `isomer-evidence.md` §2.1 に書いたことだけから付けた
 
 採否の印:
 - 採: 方法・考え方を自前で実装した、または採用中の部品に入っている
@@ -146,6 +147,11 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 | 115 | — | 10.64898/2026.05.06.723373 | Predicting Discrete Structural Transformations in Small Molecules from Tandem Mass Spectrometry | https://www.biorxiv.org/content/10.64898/2026.05.06.723373 | 要旨のみ（bioRxiv・Crossref の API。本文・PDF・JATS は Cloudflare の確認で開けず、12/06 夕） | 不採 | STEP / MT-GEM。スペクトルの組から「1 回の構造の変化か」を予測（著者の AP 48.4%）。CH2 の親の選び直しに合う形だが、公開のコード・重みが見つからず（GitHub は 404）、論文は All rights reserved、fold-safe の学び直しが12/11に間に合わないので研究の記録だけ | step-edit-distance.md:1 | ① 新着 12/06 夕 |
 | 116 | — | 10.64898/2026.11.25.769360 | Capturing human expertise for AI-assisted molecular structure annotation | https://www.biorxiv.org/content/10.64898/2026.11.25.769360 | 要旨のみ（bioRxiv の API、12/06 夕） | 範囲外 | 胆汁酸の構造決定の専門家の推論を LLM の道具にしたもの。候補の検索・並べ替えの学習手法ではない。論文は CC BY-NC-ND 4.0 | step-edit-distance.md:16 | ① 新着 12/06 夕 |
 | 117 | — | 10.64898/2026.11.14.766667 | Deciphering Molecular Language for Spectral Interpretation with a Foundation Model Pretrained on Repository-Wide Metabolomics Data | https://doi.org/10.64898/2026.11.14.766667 | 要旨のみ（bioRxiv の API、本文は取得できず。12/06 夜 ① report Q4） | 不採 | UltraMS。正負両方の 1.6 億超のスペクトルで自己教師ありの事前学習をした基盤モデル（要旨の主張、数値は未確認）。規模で自前の学び直しができない・fold-safe か不明・凍結 12/12 に間に合わないので記録だけ。論文は CC BY-NC-ND 4.0（Crossref）。重み・コードの公開は未確認 | —（12/06 夜 ① report Q4。docs/research には未記載。名前は final-selection-rule.md の 765106 の行に出る） | ① 新着 12/06 夜 |
+| 118 | 2111.04824 | 10.48550/arXiv.2111.04824, 10.1038/s42256-024-00816-8 | Tandem mass spectrum prediction for small molecules using graph transformers | https://arxiv.org/abs/2111.04824 | 一部（arXiv HTML v3 の §2.5・§4.2 の特徴の表・Data/Code Availability） | 参照 | MassFormer。2D グラフのみ（立体・3D なし）。学習は NIST20 で重みは不可。コード BSD-2-Clause。題名は arXiv では「MassFormer: Tandem Mass Spectrum Prediction for Small Molecules using Graph Transformers」、掲載版（Crossref）は左 | isomer-evidence.md（§2.1） | 調査 #417 |
+| 119 | 2303.06470 | 10.48550/arXiv.2303.06470 | Prefix-Tree Decoding for Predicting Mass Spectra from Molecules | https://arxiv.org/abs/2303.06470 | 一部（arXiv HTML v3 の §4.1・§4.3 Retrieval） | 参照 | SCARF。同じ式の Tanimoto の高い異性体 49 を偽物にした NIST20 の検索 top-1 18.7%（主張）。主な重みは NIST20 で不可 | isomer-evidence.md（§2.1） | 調査 #417 |
+| 120 | — | 10.1093/bioinformatics/btad354 PMC:PMC10281859 | 3DMolMS: prediction of tandem mass spectra from 3D molecular conformations | https://doi.org/10.1093/bioinformatics/btad354 | 一部（Europe PMC の全文 XML の要旨・データの表・Availability） | 参照 | 3D 配座を入力。学習は NIST20・Agilent PCDL で重みは不可。本文に isomer の語は 0 回。論文 CC BY 4.0 | isomer-evidence.md（§2.1） | 調査 #417 |
+| 121 | — | 10.1038/s41467-025-57422-4, 10.1101/2024.04.22.590551 | FIORA: Local neighborhood-based prediction of compound mass spectra from single fragmentation events | https://doi.org/10.1038/s41467-025-57422-4 | 読めず（Crossref の題名・ライセンス〈CC BY 4.0〉だけ。本文は開いていない） | 参照 | 異性体の区別の数値・学習データ・重みの規則上の扱いは未確認 | isomer-evidence.md（§2.1） | 調査 #417 |
+| 122 | — | 10.1007/s00216-025-06303-2 PMC:PMC12909378 | Molecular networking, conformal predictions and revised fingerprint-based models for discovering endocrine disruptors in mixtures | https://doi.org/10.1007/s00216-025-06303-2 | 一部（序論と結論。12/07 朝 ① report Q5。#417 で全文 XML を取得し、キーワード〈Untargeted screening・Machine learning・Toxicity・Hazard〉と序論の冒頭を確かめた） | 不採 | Kreutzer 2026。毒性の優先づけの論文で、構造の同定・順位づけの手法ではない（report Q5） | isomer-evidence.md（§2.1） | ① 新着 12/07 朝 |
 
 ## 除外した出典（論文でない DOI）
 
