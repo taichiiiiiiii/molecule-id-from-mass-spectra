@@ -1,0 +1,69 @@
+# 公開ノートの表（点・足した手法・学び直せるか・規則上の危険）
+
+Issue #415（親 #3）。オーナー 12/06「公開ノートの表（点・足した手法・学び直せるか・規則上の危険）を docs/research に維持する」に応える表。前の表 `top-notebooks-2026-11-12.md` は 11/14 の追記で止まっている。**次の回からは、この文書の末尾に「取得 YYYY-MM-DD」の節を足していく**（前の節は書き換えない）。
+
+この文書のためにしたこと: 公開ノートを `kaggle kernels pull -m` で scratch に取り、セルを比べ、ノートのページの点をヘッドレスのブラウザで読んだ。ノートの実行・Kaggle への push・提出・学習は 0。点（MRR）は 1 つも計算していない。
+
+## 書き方の決まり
+
+- **点**: ノートのページの `document.body.innerText` の「Public Score」（ページが表示している版の点）と「Best Score」（作者の最良の版の点）。どちらもページに無ければ「未確認」。題や markdown に書かれた点は作者の申告で、この欄には入れない
+- **比べる相手**: 10 本すべてが baseline T（`taichiiiii/casmi26-ttp-baseline` v1、.ipynb sha256 `1ce6058f…`、24 セル）とセル単位で 1 つも一致しない（T の 24 セルのどれとも sha1 が違う。V66AG の系統はセルを lzma + base85 で詰め直しているため。`k520-overlay-ice-gl-diff.md` の §「T と V66AG はほぼ全部の段で違う」と同じ）。そこで、10 本がそろって土台にしている **L = omerfarukmerey「CASMI26 LB 0.524 | Rerank only where it helps」**（版 2、.ipynb sha256 `bc7284ff…`、45 セル）を中間の基準にした。「足した手法」は L からの差。L 自身の T からの差は下の §L に書く
+- **差の取り方**: 各セルのソースを連結した文字列の sha1（先頭 10 桁）を L のセルの集合と比べ、L に無いセルの先頭行を読んだ（`public-notebooks-table/diff_vs_L.py`、出力 `public-notebooks-table/diff_vs_L_20261207.txt`）。そのうえで、足されたセルのコメントとコードの要所を読んで 1 行にまとめた
+- **構造か定数か**（`top-notebooks-2026-11-12.md` と同じ言葉）: 構造 = 新しい候補源・証拠の経路・並べ替えの規則・公開コードで学習し直したモデル。定数 = 既存の重み・しきい値・切り替えを動かしただけ。**定数の写しは案にしない**（ハイパラ調整の禁止）
+- **学び直せるか**: その手法を私たちが自前のコードで作り直せるか。「規則（学習なし）」は自前で書き直せる。学習した部品は、学習のコードと許可データが公開されているかで分ける
+- **規則上の危険**: `final-selection-rule.md` §0〜§1（#365）の分類 = 可 / 可〈条件つき〉/ 危険〈説明だけ〉/ 危険〈不可〉/ 未確認。**ノート全体の判定**は、読み込む部品のいちばん悪いもので決める。10 本はどれも L を通して T の 15 データセット＋ `popwenman/casmi26-scorer-train-v80` をすべて読むので、**ノート全体はどれも T と同じ危険〈不可〉**（T の内訳は `final-selection-rule.md` §1: taeyangg4 の 2 件・F の 8/9 など）。表の欄には、**足した部品だけ**の判定を書く
+- **読んだ範囲**: 「markdown だけ」/「コードの差分まで」（L に無いセルのコードを読んだ）/「metadata まで」
+
+## 取得 2026-12-07（12/06 15:15〜15:36 UTC = 12/07 00:15〜00:36 JST）
+
+- 一覧: `kaggle kernels list --competition enveda-CASMI26-molecule-id-mass-spectra --sort-by scoreDescending --page-size 30 --csv`（12/06 15:15:18 UTC）の上位 10 本。並びは Kaggle のまま（点数の列は無い）
+- 取得: `kaggle kernels pull <ref> -p <scratch>/pull/<owner>__<slug> -m`（15:16 UTC）。版は Kaggle API の `get_kernel` の `current_version_number`（pull は最新の版を取る）。L と V66AG（josepedrosolano/casmi26-v66ag 版 1、sha256 `e9e35c49…`、`c3-candidate-generation-sources.md` §2.1 の記録と一致）も同じ時刻に取った
+- ページの点: ヘッドレスのブラウザ、1 ページごとに 60 s 以上あけた（15:16:58〜15:35:17 UTC）。読んだテキストに題が入っていることを確かめた行だけを使った（取得の途中で、時間切れになった前の呼び出しが裏で動き続け、2 行が別のページの中身を記録した。その 2 行は捨てて取り直した）
+- **系統の重複**: 10 本を 1 本にまとめてはいないが、次の重なりがある
+  - ozertuu 版 228 の .ipynb は jnliang e160 版 2 と**バイト一致**（sha256 `373dbb42…`）。ozertuu の最新の版は e160 の写し
+  - alexchilton 版 18 のコードは L と全部一致（L の 45 セルがすべてそのまま入り、足したのは markdown 3 セルだけ）
+  - e159 は e160 とセル 36 だけ違う（GLACIER の入力が AS355 か H1N1 か）。dennis6886 は e160 に yunlong の定数 1 つを足したもの
+  - したがって**中身が違う手法の数は 7**（e160/e159 の 6 経路の融合、yunlong・dennis6886 の近傍の数、Spectral Parallax、rishabh の FCLC と ICE/GL の範囲、banany338 の AN2 challenger、davutkursun の R1R と AN2W）、新しい手法の無いもの 1（alexchilton）、写し 1（ozertuu 版 228）
+
+### 表
+
+| # | ノート（版） | 点（ページ） | L から足した手法 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
+|---|---|---|---|---|---|---|---|
+| 1 | jnliang「CASMI e160 0524 STRAT KEEP1 6P H1N1」（版 2、sha256 `373dbb42…`）https://www.kaggle.com/code/jnliang/casmi-e160-0524-strat-keep1-6p-h1n1 | Public 0.526（ページが表示した版 1）、Best 0.526 V1。版 2 は作者の申告で「説明の markdown を足しただけ、コード 39/39 セル同じ」（版 1 は取っていないので未確認） | セル 36 が L の後段 3 セル（範囲の決まった並べ替え・AN2・ICE+GL v2）を 1 つに置き換え（ほかに L と違うコードはセル 32〈analog チャネル。コメントと 1 つの print の引数だけ違い、処理は同じ〉とセル 39〈`import csv as _v66ag_csv…` の 1,186 字〉。セル 39 は読んでいない）: 式の合意の overlay ＋ AN2 ＋ **同じ式の異性体を 6 つの順方向の採点器で融合**（ICEBERG 0.25・GLACIER〈H1N1〉0.25・jnliang V10 0.22・V9 0.10・V7 0.10・V11 0.08、負イオンは V10/V9/V7/V11 だけの別の重み）＋ 1 位を固定（`FUSE_KEEP1`）。STRAT（弱い分子は前のリストに戻す）はそのまま | 構造（新しい証拠の経路 4 本: jnliang の自作の順方向スペクトル予測 V7・V9・V10・V11）。融合の重みは作者の定数 | V7/V9/V10/V11 の重みと推論の kit（`*_kit.py`、模型・損失・自己テスト）は CC0 で公開。kit に学習のループは見つからない（`for epoch`・`optim.` の grep 0 件。`loss.backward()` は自己テストの中だけ）。jnliang の CASMI のカーネル一覧にも学習のノートは見つからない → **学習コードは未確認**。作者の markdown は「train.parquet の CV 学習」と書く | 未確認（V7〜V11 の重みの生成コードが見つからない。753662・756893 の一般則〈再現できない中間物は不可〉に当たりうる）。ICEBERG・GLACIER（ahmedberatozer）は L と同じ | コードの差分まで（セル 0・36 の先頭、kit 4 本の先頭と grep） |
+| 2 | jnliang「CASMI e159 0524 STRAT KEEP1 6P AS355」（版 1、`6b96a1ca…`）https://www.kaggle.com/code/jnliang/casmi-e159-0524-strat-keep1-6p-as355 | Public 0.526、Best 0.526 V1 | e160 と同じ。違いはセル 36 で GLACIER の入力が AS355 | 1 と同じ（AS355/H1N1 の差は定数） | 1 と同じ | 1 と同じ | コードの差分まで（セル 36 の先頭行） |
+| 3 | yunlong「casmi26 v111 v524 nb12」（版 2、`99b050ca…`）https://www.kaggle.com/code/yunlong/casmi26-v111-v524-nb12 | Public は版 2 の表示に無し、Best 0.525 V1 | analog チャネルの `TOP_NEIGHBOURS` 8 → 12。コードで L と違うのはセル 33 だけで、その中の埋め込みの `analog_core.py`（lzma + base85）を解凍して比べると、違いは 27 行目の `TOP_NEIGHBOURS = 8` → `12` の 1 行だけ（埋め込みの sha256 の assert も解凍した中身と一致） | **定数** | 該当なし（定数） | 該当なし（L と同じ部品） | コードの差分まで（セル 33 の埋め込みを解凍して diff） |
+| 4 | romantamrazov「CASMI 2026 \| Spectral Parallax」（版 31、`3f16b828…`）https://www.kaggle.com/code/romantamrazov/casmi-2026-spectral-parallax | Public 0.524（版 31）、Best 0.524 V30 | 最後にセル 41 を 1 本足す（L の 45 セルのうちコードは全部そのまま）: 弱い分子（`SP524_LIBRARY_GATE = 0.825`）で、analog チャネルの上位 5 と仮想 NP 層（VT）の上位 5 のどちらか・両方が推す構造を、1 位と同じ式の参照が 2 つ以上あるときだけ候補にし、ICEBERG と GLACIER の両方が同じ式の参照より差（両方が推すとき 0.045、片方 0.085）をつけて推せば 2〜5 位へ差し込む。1 位は動かさない | 構造（新しい並べ替えの規則: analog × VT × 順方向 2 つの合意）。しきい値・差し込む順位は作者の定数 | 規則（学習なし）→ 自前で書き直せる。ただし入力の analog チャネル（`analog_ranker3.txt`）は学習コードが開けない（765140 の問い、`final-selection-rule.md` §8.4） | 規則そのものは可。入力の analog ranker が未確認〜危険（765140 は回答なし） | コードの差分まで（セル 41 の `_sp524_*` の関数） |
+| 5 | ozertuu「👑 0.524+ CASMI26 Dual-Neural & Physical Isomer」（版 228、`373dbb42…`）https://www.kaggle.com/code/ozertuu/0-524-casmi26-dual-neural-physical-isomer | Public 0.524（ページが表示した版 226）、Best 0.524 V225。版 228 の点はページに無く未確認 | 版 228 は 1（e160 版 2）とバイト一致。版 226 の中身は取っていない | 1 と同じ | 1 と同じ | 1 と同じ | sha256 の一致まで |
+| 6 | alexchilton「CASMI26 0.524 \| What Moved the Board: 79 Arms」（版 18、`7b2ba8f5…`）https://www.kaggle.com/code/alexchilton/casmi26-0-524-what-moved-the-board-79-arms | Public 0.524、Best 0.524 V18 | **無し**（コードは L と全部一致。足したのは markdown 3 セル: 作者の 226 提出・79 の「1 つだけ変えた試し」の記録） | 新しい手法なし | 該当なし | 該当なし | markdown だけ（12/06 夜 ① の report Q3 で読んだ。今回はセルの一致を確かめた） |
+| 7 | rishabhbafnaiiitd「CASMI26 \| Skip Weak Sims, Guard the Leader」（版 10、`265e4e27…`）https://www.kaggle.com/code/rishabhbafnaiiitd/casmi26-skip-weak-sims-guard-the-leader | Public 0.524、Best 0.524 V10 | (i) 弱い分子の群を後段の前に 1 回だけ計算して共有（`weak_group.json`）、(ii) ICE+GL の順方向の計算を弱くない分子だけにする（STRAT が弱い分子の結果を捨てるので、時間の節約。採点の再実行で 1,500 s の上限・8.75 h の関門に当たらないため、と作者）、(iii) **FCLC**: 弱くない分子で、2〜3 位の異性体を ICEBERG と GLACIER の両方が差をつけて推し、library の一致が弱く、Engine 1 がどれかのスペクトルで 1 位にしていれば 1 位へ上げる（作者は「公開の FCLC のセルと同じ関門」と書く）、(iv) 最後に形式の確認 | (i)(ii) 実行の仕組み（点を変えない設計）、(iii) 構造（1 位の差し替えの規則。関門の値は作者・他のノートの定数）、(iv) 確認 | 規則（学習なし）→ 自前で書き直せる | 規則そのものは可。入力は L と同じ | コードの差分まで（セル 0・40 の markdown、セル 42・45〜48 の見出し） |
+| 8 | banany338「CASMI26 \| v66ag explained, public inputs only」（版 22、`d0943357…`）https://www.kaggle.com/code/banany338/casmi26-v66ag-explained-public-inputs-only | Public 0.522（版 22）、Best 0.524 V20 | セル 40「AN2 challenger」: ICE/GL の融合で 1 位を固定（jiyuhao1213 v214 の考え）、ただし AN2 が 2 位に入れた類縁構造だけは、固定しない融合が 1 位にすれば 1 位、しなければ 25 位へ。**版 22 の metadata には ICEBERG・GLACIER のデータセットが無い**（L から 2 件減）。markdown の版の表は版 21 までで、版 22 で ICE/GL の段がどう動いたかは未確認 | 構造（1 位の固定の例外の規則）。作者の markdown の版の表に、ICE/GL の重みの 2 倍・半分などの定数の試しが並ぶ（どれも下がった、作者の申告） | 規則（学習なし）→ 自前で書き直せる | 規則そのものは可。入力は L から ICEBERG・GLACIER を除いたもの | コードの差分まで（セル 0 の markdown、セル 40 の先頭のコメント） |
+| 9 | dennis6886「CASMI26 Candidate Rank Stability」（版 12、`92ae2324…`）https://www.kaggle.com/code/dennis6886/casmi26-candidate-rank-stability | Public は版 12 の表示に無し、Best 0.524 V8 | 1（e160）に 3 の `TOP_NEIGHBOURS` 8 → 12 を足し、セル 41 で analog のファイルの sha256 などを記録 | **定数**（e160 の上で） | 該当なし（定数） | 1 と同じ | markdown とセル 41 の先頭まで |
+| 10 | davutkursun「CASMI26 V66AG + guarded overlay cell」（版 10、`d971c33a…`）https://www.kaggle.com/code/davutkursun/casmi26-v66ag-guarded-overlay-cell | Public は表示した版 8 に無し、Best 0.524 V4。版 7〜10 は作者の表でも「pending」 | L の後段を作者のヘッダつきで写し（各セルに元のセルの sha256 を記録）、STRAT の後に 3 つ: (v7) **R1R** = 弱い分子は 1 位だけ後段の前の値に戻し、2〜25 位は後段の結果を残す、(v8/v10) **AN2W** = 弱い分子のリストで、類縁チャネルの上位 3（v10 は 5、点の下限 −0.5 → −1.5）を 1 位のすぐ下に入れる、(v9) R1R を負イオンの分子にも広げる。overlay の自作セル（セル 37）は `EXPERIMENT = 'none'` で切ってある | R1R・AN2W は構造（規則）。v10 の上位 3 → 5・下限の変更は定数 | 規則（学習なし）→ 自前で書き直せる。AN2W の入力は analog ranker（4 と同じ問題） | 規則そのものは可。analog ranker は 4 と同じ | コードの差分まで（セル 1 の markdown、セル 33・37〜46 の見出し） |
+
+### L（10 本の共通の土台）と T の差
+
+- L = omerfarukmerey 版 2（Public 0.524、Best 0.524 V1）https://www.kaggle.com/code/omerfarukmerey/casmi26-lb-0-524-rerank-only-where-it-helps
+- L の 45 セルのうち 11 セルが V66AG 版 1（33 セル）と sha1 一致。T とは 0 セル一致
+- L の入力 = T の 15 データセット ＋ kernel `popwenman/casmi26-scorer-train-v80`（T と同じ）＋ `ahmedberatozer/casmi26-glacier`・`ahmedberatozer/casmi26-iceberg`・`ishankarnick/casmi26-vtpid`（T に無い 3 件）
+- L が T に足した段（作者・前の文書の記録から。今回の差分では T とセルが 1 つも一致しないので、段ごとの対応はとっていない）: V66AG の analog チャネル（`c3-candidate-generation-sources.md` §2.1）、式の合意の overlay、AN2（analog の 1 位を 2 位へ）、ICE+GL の異性体の並べ替え（`k520-overlay-ice-gl-diff.md`）、STRAT（弱い分子 = library の最大 cosine < 0.825・外部ライブラリの段が 1 位を変えていない・正イオンだけ、は後段の前のリストに戻す）
+- 規則上の危険: T と同じ部品をすべて読むので危険〈不可〉。加えて analog ranker（`analog_ranker3.txt`）は学習コードが開けない（765140、回答なし）
+
+### この回の読み（自前の次の手の材料）
+
+- **上位 10 本に、T 以降の新しい学習済みの部品として入ったのは jnliang の順方向の採点器 4 本（V7・V9・V10・V11）だけ**。ほかは規則（R1R・AN2W・FCLC・Spectral Parallax・AN2 challenger）か定数（近傍の数 8 → 12）。規則はどれも「1 位を守り、弱い分子／弱くない分子で後段の効く場所を分ける」方向にそろっている（STRAT の系統）
+- 点の差: 0.524 → 0.526 は +0.002。Public 約 124 分子では 1 分子が 2 位から 1 位に動く量（約 0.004）にも届かず、Public の 1 SE（約 0.035〜0.04）より 1 桁小さい。**Public の差では何も決めない**（オーナーの規則）
+- 自前の系統（版 1 ＋ CH2 の段 3 ランカー）への含み（案だけ。この回は何も測っていない）:
+  - 順方向の採点器の点を**段 3 ランカーの特徴として入れる**形は、#361（ICEBERG / GLACIER の族 `fwgl`）ですでに設計済み。jnliang の V7〜V11 は学習コードが見つからないので、そのまま入れると規則上の危険が増える。使うなら自前で学習し直す道（kit の模型・損失は CC0）だが、凍結 12/12 に間に合わない見込み（推定）
+  - 「弱い分子だけ後段を外す」型（STRAT・R1R・FCLC）は、照会単位の「経路の合意」をランカーの特徴にする #413（族 cons）と向きが近い。規則のしきい値（0.825 など）を写すのは定数の写しなので案にしない
+- 前の表（`top-notebooks-2026-11-12.md`）の 6 本と同じ ref は、今回の上位 10 本に無い。同じ作者は ozertuu だけ（slug は `0-500-…` から `0-524-…` に変わっていて、同じカーネルの改名かは未確認。今の版 228 は e160 の写し）
+
+### 再現のコマンド
+
+```
+S=~/.hermes/profiles/massspec/cache/scratch/t989
+kaggle kernels list --competition enveda-CASMI26-molecule-id-mass-spectra --sort-by scoreDescending --page-size 30 --csv
+kaggle kernels pull jnliang/casmi-e160-0524-strat-keep1-6p-h1n1 -p $S/pull/jnliang__casmi-e160-0524-strat-keep1-6p-h1n1 -m   # ほかの 9 本と L・V66AG・T も同様
+python docs/research/public-notebooks-table/diff_vs_L.py $S/pull > diff_vs_L.txt
+kaggle datasets files jnliang/casmi26-scorer-v10-fwdfrag --page-size 50   # v11-isomercross・v7-crossphys・v9-fwdfrag・v7-xinst も同様
+kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.py -p $S/kits   # 学習ループの grep 用
+```
