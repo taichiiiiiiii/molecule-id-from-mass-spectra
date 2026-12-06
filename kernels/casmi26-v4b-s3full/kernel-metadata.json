@@ -1,0 +1,28 @@
+{
+  "id": "taichiiiii/casmi26-v4b-s3full",
+  "title": "casmi26 v4b s3full",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "chemistry"
+  ],
+  "dataset_sources": [
+    "ahmedberatozer/casmi26-training-code",
+    "ahmedberatozer/casmi26-spec-cache",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v4b-models",
+    "dmitriigluzdov/casmi26-identity-disjoint-validation-folds"
+  ],
+  "kernel_sources": [
+    "taichiiiii/casmi26-v4b-s1full-k0",
+    "taichiiiii/casmi26-v4b-s1full-k1",
+    "taichiiiii/casmi26-v4b-s1full-k2"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}
