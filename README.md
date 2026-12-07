@@ -35,6 +35,17 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
+12/07 夕の事実（#431 で足した。12/07 23:2x JST に各 PR・コメントの原文を `gh` で取って確かめた）:
+
+- **中性損失の一致（swx7ppj）は段 3 の特徴にしても検出できない大きさの見込み**（PR #426、Fixes #425、12-07 17:40 JST に MERGED、head bf93715 → merge 02f062f）。
+  比べる相手は候補自身の参照で、既存の lib_* と同じ情報源。c2 の選ぶ半分 2,353 照会で、天井（上にいる参照つきの偽物を全部落とす）は MRR 0.92107 → 0.94140（+0.0203）。
+  判定の区間の半幅（#413、c2 0.0018〜0.0020）を超えるには天井の約 9〜10% が要り、3 族の c2 の観測は天井の 4.1%・4.5%・−7.2%。実装・判定はしていない
+- **L の時刻の関門 15 箇所に「超えたときの動き」を足した**（[#421 issuecomment-7477023619](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/421#issuecomment-7477023619)、読むだけ・記録だけ）。
+  最大のしきい値は c25 の E180X **8.80 h = 31,680 s** で、採点の再実行の上限 9 h（32,400 s）との差 720 s、commit run の 12 h（43,200 s）との差 11,520 s。
+  c13（`PROVENANCE = False` が先に当たる）と c16（`SESSION_START` がノートのどこにも定義されていない）の 2 箇所は実際には効かない。各段の所要時間は未確認（実測なし）
+- **実験表を第 2 版にした**（PR #430、Fixes #429、12-07 18:11 JST に MERGED、head 1fc8431 → merge a42d862）。`docs/research/experiment-ledger.md` に 1-15〜1-20 の 6 行
+  （判定 3: #392 CH3・#399 jointmol・#413 cons、提出 2: 59382970・59431552、打ち切り 1: #315 版 2）。範囲の外が残るので #195 の B6 はチェックしない（§0 の決まり）
+
 12/07 昼の事実（#423）: **V2（版 2 の FPNet）は 12/7 12:00 JST の打ち切りで 1 本目の候補から外れた**（12:00 の後に版 2 の段 1・CV のプロセスが無く、CV の判定もどこにも無いことを確かめた記録: [#365 issuecomment-7470413464](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7470413464)）。
 
 12/06 昼〜12/07 朝の事実（12/07 06:2x JST に確かめた）:
