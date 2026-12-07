@@ -35,6 +35,15 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
+12/07 夜の事実（#433 で足した。12/08 05:4x JST に 3 つのコメントの原文を `gh api` で取って確かめた。どれも記録だけで、提出・PR の操作はしていない）:
+
+- **主催者の発言を全題で数えた**（[#365 issuecomment-7486579743](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7486579743)）。題の総数 254、commentCount ≥ 1 の題 158 を全部開いて失敗 0。
+  主催者の発言は計 126 件（コメント 123・題の本文 3）、2026-12-07 以降（UTC）は 2 件（762314 comment 3565261・764288 comment 3565256、どちらも夕に記録済み）。
+  開示やチーム統合の義務・期限を新しく求める主催者の発言は、その範囲では見つからない。この記録では何も決めていない
+- **#195 の B1〜B13・C1〜C5（18 項目）の状態表**（[#195 issuecomment-7486773305](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7486773305)）。チェックしたのは C5 の 1 つだけ。
+  凍結後: B4・B12（12/12 の Q0 の後）。記録すれば閉じる: B13。凍結までに閉じうるが計画に無い: B6・B9・B5・B11。見送り・閉じない見込み: B1・B2・B3・B7・B10・C1・C2・C3・C4。B8 はチェックの基準が無い
+- **open の draft PR 21 本の棚卸し表**（[#3 issuecomment-7487076989](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/3#issuecomment-7487076989)、読むだけの表）。推奨はマージ候補 0、閉じる候補 4（#414・#358・#349・#338）、凍結後まで保留 17
+
 12/07 夕の事実（#431 で足した。12/07 23:2x JST に各 PR・コメントの原文を `gh` で取って確かめた）:
 
 - **中性損失の一致（swx7ppj）は段 3 の特徴にしても検出できない大きさの見込み**（PR #426、Fixes #425、12-07 17:40 JST に MERGED、head bf93715 → merge 02f062f）。
