@@ -11,13 +11,13 @@ Issue #425（親 #3）。計画 2026-12-07 夕 項目 1（カード t_852cbdee�
 - `kaggle kernels pull swx7ppj/casmi26-neutral-loss-rrf-535 -p <scratch>/nlpull -m`（2026-12-07 17:19 JST）
   - `casmi26-neutral-loss-rrf-535.ipynb` sha256 `73d46a3dd20109af4cca83c2ea352b6ada3331c2d77bcc7604670ec427476a90`（962,926 B、53 セル）
   - `kernel-metadata.json` sha256 `20220e03cdf532a0522c122a989b58b08c761c9158c8a3640724cb1a5224770d`（データセット 17、kernel_sources `popwenman/casmi26-scorer-train-v80`、docker `fc720c15…`、T4）
-- **省かれていた文字列**: セル 10 の 32 行 `FROZEN_B64 = 'eyJjZW...owMC`（凍結の 0.465 のノート本体）は pull の写しで省かれていた。中性損失のコードはその外の `MODULES['neutral_loss.py']`（セル 10 の 13 行）にあり、こちらは省かれていなかった: 文字列を `ast.parse` で取り出した sha256 は `c8e2ec1806925c126f6b4b27fcde29489a9a8270f24a51039595477374fac192` で、ノート自身の `MODULE_SHA256["neutral_loss.py"]`（セル 10 の 15 行）と一致した
+- **長い文字列は省かれていなかった**: セル 10 の 32 行 `FROZEN_B64`（凍結の 0.465 のノート本体、498,308 字）は pull の写しで完全で、base64 を戻した 373,731 B の sha256 は `d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88` = セル 10 の 31 行 `FROZEN_SHA256`（レビューの指摘で確かめ直した。最初の稿はツールの出力の伏せ字 `eyJjZW...` を省略と取り違えて「省かれていた」と書いた）。中性損失のコードは `MODULES['neutral_loss.py']`（セル 10 の 13 行）にあり、文字列を `ast.parse` で取り出した sha256 は `c8e2ec1806925c126f6b4b27fcde29489a9a8270f24a51039595477374fac192` で、ノート自身の `MODULE_SHA256["neutral_loss.py"]`（セル 10 の 15 行）と一致した
 - 引用の行番号: 「セル i の n 行」はセル（0 始まり）の source を連結して `\n` で分けた 1 始まりの行。「neutral_loss.py:n」は上の文字列を取り出したファイルの 1 始まりの行
 - ライセンス: ノートのページにライセンスの記載は見ていない（未確認）。この文書はコードを写さず、考え方だけを読む
 
 ### 1.2 文献
-1. ◎ **Aisporna A, Benton HP, Chen A, Derks, Galano JM, Giera M, Siuzdak G（著者の並びは Crossref。PMC の頁の著者欄は Derks の無い 6 名）. "Neutral Loss Mass Spectral Data Enhances Molecular Similarity Analysis in METLIN." *J Am Soc Mass Spectrom* 33(3): 530–534 (2022).** doi:10.1021/jasms.1c00343、PMC10131246（著者原稿。本文を通して読んだ。図は説明文だけ）
-   - 開いて確かめたこと: METLIN の約 86 万の標準品の MS2 を「前駆体 − 断片」（Δm/z、強度は断片の強度のまま）に変えた METLIN-NL と変換器（github `masspec/MS2ToNLConverter`）を作った。断片どうしの差の版も別に持つ。効き目の例は 3 組だけ（16-B1-PhytoP と 16-keto 体〈質量差 2 Da〉、ジメチルスフィンゴシンと C20 スフィンゴシン〈同じ組成〉、ロスバスタチンと脱メチル体〈14 Da〉）で、どれも「**別の構造**で前駆体の質量が違うと断片は重ならないが、中性損失は重なる」ことを図で示す
+1. ◎ **Aisporna A, Benton HP, Chen A, Derks RJE, Galano JM, Giera M, Siuzdak G（著者の並びは Crossref。PMC の頁の著者欄は Derks の無い 6 名）. "Neutral Loss Mass Spectral Data Enhances Molecular Similarity Analysis in METLIN." *J Am Soc Mass Spectrom* 33(3): 530–534 (2022).** doi:10.1021/jasms.1c00343、PMC10131246（著者原稿。本文を通して読んだ。図は説明文だけ）
+   - 開いて確かめたこと: METLIN の約 86 万の標準品の MS2 を「前駆体 − 断片」（Δm/z、強度は断片の強度のまま）に変えた METLIN-NL と変換器（github `masspec/MS2ToNLConverter`）を作った。断片どうしの差の版も別に持つ。例は 3 組だけ。16-B1-PhytoP と 16-keto 体（質量差 2 Da）、ロスバスタチンと脱メチル体（14 Da）の 2 組は「**別の構造**で前駆体の質量が違うと断片はほとんど重ならないが、中性損失は重なる」ことを図で示す。ジメチルスフィンゴシンと C20 スフィンゴシン（同じ組成）は MS2 も NL も重なる例（両方が補い合う、の例）
    - 数の評価（何件中何件が当たるか、など）は無い。「NL の方が類似を示すのに効く」は 3 例からの主張である
    - この競技への読み: 中性損失が効くのは「**前駆体の質量が違う近い構造**」（類縁体の検索、c3 の近傍の探し方）で、「同じ構造の参照との一致」（ライブラリの同定）ではない
 2. ○ Bittremieux W ほか 2022（doi:10.1021/jasms.2c00153、台帳 61、既読・要旨のみ。この回は開き直していない）: cosine・modified cosine・neutral loss の比べで modified cosine がどの場合も最良（`analog-search-metric.md` 49〜51 行の記録）。neutral loss だけの検索は近傍の指標の候補から既に外している
@@ -40,7 +40,7 @@ Issue #425（親 #3）。計画 2026-12-07 夕 項目 1（カード t_852cbdee�
 - 入力（読むだけ）: `pollers/c3stage3/out/run2/control/rows/rows_[0-3].npz`・`_meta.parquet`（段 3 の行の表、4 シャード、94 列。variant は読まない）と、同じ control の照会 fold CV の OOF の点 `pollers/c3stage3/out/run2/judge/control/fold_[0-4].npz`・`per_query.csv`
   - 行の並べ替えは `s3ownsc_judge.load_rows_lean` と同じ（ug = shard·10⁷ + gid の安定な並べ替え）。OOF の点から出した rr は `per_query.csv` の rr と選ぶ半分の全照会で一致（不一致 0）
 - 選ぶ半分: #380・`analog-search-metric.md` 77 行の定義（`sha256(str(sid))` の整数が偶数）を、**c3 用に作られた定義のまま c1・c2 の照会にも同じ形で当てた**。照会数 c1 1,135 / 2,251、**c2 2,353 / 4,691**（1,787 構造）、c3 1,766 / 3,527。後で判定をするなら全部の照会を使うので、この半分の守りはこの数えにだけ効く
-- 参照の有無の列: `lib_hit`（lib_max > 0）、`lib_nspec`（参照の数の log1p）、`lib_same_adduct`（同じアダクトの参照での最大）。どれも engine の L 段（照会と同じ極性、target の ppm 窓、照会の構造のスペクトルは `exclude` で隠す）で、**候補自身の参照との一致**である（`s1local/a/work/analysis/v1fe/code/casmi/engine.py` 261〜305 行）
+- 参照の有無の列: `lib_hit`（lib_max > 0）、`lib_nspec`（参照の数を照会のスペクトルの数で割った値の log1p）、`lib_same_adduct`（同じアダクトの参照での最大）。どれも engine の L 段（照会と同じ極性、target の ppm 窓、照会の構造のスペクトルは `exclude` で隠す）で、**候補自身の参照との一致**である（`s1local/a/work/analysis/v1fe/code/casmi/engine.py` 261〜305 行）
 
 ### (a) 候補の中で参照を持つ候補の割合（照会ごと、c2 の選ぶ半分 2,353 照会）
 - lib_hit > 0: 平均 0.362、中央値 0.301、p10 0.016・p25 0.091・p75 0.630・p90 0.808、最大 0.977
@@ -70,7 +70,7 @@ Issue #425（親 #3）。計画 2026-12-07 夕 項目 1（カード t_852cbdee�
 ## 5. 採否と v3 で測る案（もし作るなら。決めていない）
 
 - 採否は照会 fold CV（`final-selection-rule.md` 22 行「規則: 組 c1・c2・c3 のすべてで 95% 区間の下限 ≥ −0.02、かつ 1 つ以上で下限 > 0」。構造 sid 単位の paired bootstrap 2,000 回・seed 0）。全照会（選ぶ半分に限らない）で 1 回だけ
-- v3 は `analog-search-metric.md` §3.4（100〜102 行）と README 152 行の形:
+- v3 は `analog-search-metric.md` §3.4（100〜102 行）の定義（README 152 行は同じ C1・C2 で版 1・A′ の判定をした結果の行）:
   - C1 = v3_c1 で in-pool の害（MRR の差の 95% 区間の下限 ≥ −0.02）
   - C2 = v3_c2。比べ方は #369 の事前登録 [issuecomment-7372638901](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/369#issuecomment-7372638901) の原文「**C2** = v3_c2 で正解が上位 25 に入る分子の数が変種 ≥ 対照」。v3_c2 は窓に正解が無い（`bde-table-source.md` 162 行。cons の判定でも `judge_report.json` の v3_c2 `n_rank_changed` 0〈sha256 `a1d014ca…b42f`〉）ので、段 3 の特徴を足しても**差は定義から 0 の見込みで、0 を確かめるだけ**
   - 読み方の制約（README 153〜154 行）: A′ は v3 の正解を学習で見ている（v3_c1 193/200・v3_c2 197/200）ので、C1・C2 は「同じ模型を使う 2 腕の間の害の点検」としてだけ読む
