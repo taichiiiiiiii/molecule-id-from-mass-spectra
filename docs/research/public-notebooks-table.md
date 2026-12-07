@@ -67,3 +67,16 @@ python docs/research/public-notebooks-table/diff_vs_L.py $S/pull > diff_vs_L.txt
 kaggle datasets files jnliang/casmi26-scorer-v10-fwdfrag --page-size 50   # v11-isomercross・v7-crossphys・v9-fwdfrag・v7-xinst も同様
 kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.py -p $S/kits   # 学習ループの grep 用
 ```
+
+## 取得 2026-12-07 昼（12/07 03:13 UTC = 12:13 JST）
+
+- 計画 2026-12-07 昼 項目 3（#423）。12/07 昼 ① の report Q4 が挙げた新しい上位ノート 1 本だけを足す（上位 10 本の取り直しはしていない）。前の節は書き換えない
+- 一覧: `kaggle kernels list --competition enveda-CASMI26-molecule-id-mass-spectra --sort-by scoreDescending --page-size 15 --csv`（03:13:22 UTC）の 2 番目。題は report Q4 の「CASMI26 | LB 0.527 | Analog Neighbours 12」から「CASMI26 LB[0.527] 6-Scorer Fusion + Analog N12」に変わっていた（ref は同じ）
+- 取得: `kaggle kernels pull <ref> -p <scratch>/koz -m`、比べる相手の jnliang e160 も同じ時刻に取り直した（.ipynb sha256 `373dbb42…`、前の節の 1 番と同じ版 2）
+- ページの点: ヘッドレスのブラウザで 1 ページだけ読んだ（03:13:43 UTC）。読んだテキストに題が入っていることを確かめた
+
+| # | ノート（版） | 点（ページ） | e160 から足した手法 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
+|---|---|---|---|---|---|---|---|
+| 11 | kozykappa「CASMI26 LB[0.527] 6-Scorer Fusion + Analog N12」（版 36、sha256 `cc4a041c…`）https://www.kaggle.com/code/kozykappa/casmi26-lb-0-527-6-scorer-fusion-analog-n12 | Public 0.527（ページが表示した版 36）、Best 0.527 V36 | e160（前の節の 1 番、版 2）と 40 セルを比べて、違うのはセル 0 の markdown とセル 32 だけ。セル 32 の違いは 2 行の追加（`ac.TOP_NEIGHBOURS = 12` と、その値を出す print）。analog チャネルの近傍の数 8 → 12（前の節の 3 番 yunlong・9 番 dennis6886 と同じ変更）。kernel-metadata は id・title・code_file・id_no のほかは同じ（データセット 23 件も同じ） | **定数**（e160 の上で） | 該当なし（定数） | 該当なし（e160 と同じ部品）。ノート全体は e160 と同じ（前の節の 1 番） | コードの差分まで（e160 版 2 とのセルごとの diff と metadata の比べ） |
+
+- 読み: 定数の写しなので案にしない（ハイパラ調整の禁止）。baseline の乗り換えの材料にもしない（Public の +0.001〈0.526 → 0.527〉は 1 SE 約 0.035〜0.04 より 1 桁以上小さい）
