@@ -4,19 +4,20 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 
 ## 作り方と数（2026-12-06 朝、origin/main 08b608b の docs/research）
 
-- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **128 行**（12/06 昼に 5 行、12/06 夕に 2 行、12/07 夜に 1 行、12/07 朝に 5 行、12/07 昼に 6 行を足した。下の追記）
+- 行 = 論文 1 本（プレプリントと掲載版、arXiv と掲載 DOI、PMC 番号は同じ行にまとめた）。合計 **129 行**（12/06 昼に 5 行、12/06 夕に 2 行、12/07 夜に 1 行、12/07 朝に 5 行、12/07 昼に 6 行、12/07 夕に 1 行を足した。下の追記）
   - 計画の 17 本（既読 11・① の新着 3・範囲外 3）＋ docs/research の出典の grep で見つかった論文
 - 集め方: `scripts/research/papers_index_check.py`（arXiv 番号・DOI〈`10.48550/arXiv.*` は arXiv 番号に、bioRxiv の版の `v1` などは外して寄せる〉・PMC 番号を docs/research/*.md から拾い、この表に全部あるかを確かめる。無いものがあれば終了コード 1）
 - 番号（arXiv・DOI・PMC）の無い出典は grep で拾えない。docs を目視して読んだ記録のある技術報告 1 本（Burges MSR-TR-2010-82）を足した。SIMBA（bioRxiv、analog-search-metric.md:59）は docs に番号が無く、本文の記録は未マージの PR #389 側にあるので、この表には入れていない
 - 題名: arXiv は arXiv API、DOI は Crossref API、PMC 番号は NCBI ID Converter で DOI に直してから Crossref で取った（12/06 朝）。docs の書き方と違う題は理由の欄に書いた
 - 読んだ範囲・採否・理由: その論文を引く docs の行（と前後・結論の節）に書かれていることだけから付けた（3 つの子エージェントで 34 行ずつ下書き → 依頼主が見直し。独立レビュー 1 回目 PASS の指摘も反映）。docs に範囲の記述が無いものは「記録なし」とし、推測で埋めていない
-- 読んだ範囲の内訳: 全文 37・一部 45・序論まで 3・要旨のみ 28・読めず 10・記録なし 5（12/07 昼の 6 行を含む）
-- 採否の内訳: 採 8・不採 42・保留 22・範囲外 9・参照 47（12/07 昼の 6 行を含む）
+- 読んだ範囲の内訳: 全文 38・一部 45・序論まで 3・要旨のみ 28・読めず 10・記録なし 5（12/07 夕の 1 行を含む）
+- 採否の内訳: 採 8・不採 42・保留 22・範囲外 9・参照 48（12/07 夕の 1 行を含む）
 - 追記（2026-12-06 昼、計画 2026-12-06 昼 項目 3）: ① の report Q5 の 5 本（110〜114）を足した。arXiv 番号・DOI・題名の 3 つで既存の行に無いことを grep で確かめた（0 件）。題名は arXiv API（110）と Crossref API（111〜114）で取った。読んだ範囲・採否・理由は report Q5 と `flare-fine-grained.md` に書かれたことだけから付けた
 - 追記（2026-12-06 夕、計画 2026-12-06 夕 項目 2、#411）: ① の report Q4 の bioRxiv 2 本（115・116）を足した。DOI・題名で既存の行と origin/main の全体に無いことを `git grep` で確かめた（0 件。arXiv 番号はどちらも無い）。題名は Crossref API で取った。読んだ範囲・採否・理由は `step-edit-distance.md` に書いたことだけから付けた
 - 追記（2026-12-07 夜、計画 2026-12-06 夜 項目 3、#415）: 12/06 夜 ① の report Q4 の bioRxiv 1 本（117、UltraMS）を足した。DOI（`10.64898/2026.11.14.766667`・`766667`）・題名（`Deciphering Molecular Language`）・呼び名（`UltraMS`）で origin/main の全体を `git grep -i` して、台帳の行は 0 件（`final-selection-rule.md` の 765106 の行に、参加者の開示の投稿が挙げた名前として「UltraMS」が 1 回出るだけ）。arXiv 番号は無い。題名・公開日・ライセンスは Crossref API で取った。読んだ範囲・採否・理由は report Q4 に書かれたことだけから付けた
 - 追記（2026-12-07 朝、計画 2026-12-07 朝 項目 4、#417）: `isomer-evidence.md` の 5 本（118〜122）を足した。arXiv 番号・DOI・題名・呼び名（MassFormer・SCARF・3DMolMS・FIORA・Kreutzer）で origin/main の docs 全体を `git grep -i` して、台帳の行は 0 件（MassFormer・SCARF はほかの論文の表の数値として名前が出るだけ）。題名は arXiv API（118・119 の arXiv 版）と Crossref API（118 の掲載版・120〜122）、PMC 番号は NCBI ID Converter で DOI に直して取った。読んだ範囲・採否・理由は `isomer-evidence.md` §2.1 に書いたことだけから付けた
 - 追記（2026-12-07 昼、計画 2026-12-07 昼 項目 3、#423）: 12/07 昼 ① の report Q3 の 7 件を 6 行（123〜128）で足した。arXiv 2601.06289 と J Cheminform 10.1186/s13321-026-01234-1 は同じ論文（arXiv 版と掲載版）なので、この表の決まり（プレプリントと掲載版は同じ行）どおり 125 の 1 行にまとめた。足す前に arXiv 番号・DOI・題名（の語）・呼び名（MBGen）で origin/main の docs 全体を `git grep -i` して、7 件に当たる行は 0 件（題の語「AI-Assisted Molecular Structure」が 116〈Capturing human expertise…、別の論文〉と step-edit-distance.md:16 に当たっただけ）。題名は arXiv API（123〜125）と Crossref API（125 の掲載版・126〜128）で取った。123 は本文を読んで `formula-vs-structure-2601.00941.md` を書いた。124・125 は arXiv API の要旨を読んだ。126〜128 の読んだ範囲・採否・理由は report Q3 に書かれたことだけから付けた
+- 追記（2026-12-07 夕、計画 2026-12-07 夕 項目 1、#425）: `neutral-loss-match.md` の文献 1 本（129、Aisporna 2022 METLIN-NL）を足した。DOI（`jasms.1c00343`）・PMC（`10131246`）・題名の語（`Neutral Loss Mass Spectral`・`METLIN-NL`）・著者（`Aisporna`）で origin/main（712f058）を `git grep -i` して 0 件。題名・巻・頁は Crossref API、PMC 番号は NCBI ID Converter で取った。読んだ範囲・採否・理由は `neutral-loss-match.md` §1.2 に書いたことだけから付けた
 
 採否の印:
 - 採: 方法・考え方を自前で実装した、または採用中の部品に入っている
@@ -159,6 +160,7 @@ Issue #405（親 #3）。論文調査の既読の照合を **arXiv 番号・DOI�
 | 126 | — | 10.26434/chemrxiv.15008135/v3, 10.1021/acs.analchem.6c06136 | Fragment-Grounded Neural Simulation of Electron Ionization Mass Spectra at Library Scale | https://doi.org/10.26434/chemrxiv.15008135/v3 | 要旨のみ（12/07 昼 ① report Q3） | 不採 | EI（電子イオン化）のスペクトルの順方向の模型で、この競技の ESI の MS/MS ではない。同じ式の異性体 50 個までで正解 43.0%（report Q3 の要旨の写し、未検証）。Crossref の relation に掲載版 10.1021/acs.analchem.6c06136 がある（掲載版の題は未確認）。考え方は #361 の fwgl と同じ向き | —（12/07 昼 ① report Q3） | ① 新着 12/07 昼 |
 | 127 | — | 10.26434/chemrxiv.15013323/v1 | Decoupling Ranking and Abstention in Formula-Constrained Raman–IR Retrieval | https://doi.org/10.26434/chemrxiv.15013323/v1 | 要旨のみ（12/07 昼 ① report Q3） | 範囲外 | Raman–IR のスペクトルの検索で、質量分析ではない（report Q3 は「不採」と書いたが、この表の印では範囲外） | —（12/07 昼 ① report Q3） | ① 新着 12/07 昼 |
 | 128 | — | 10.3390/ijms272110012 | AI-Assisted Molecular Structure Prediction from Tandem Mass Spectra: Reliability and Validation | https://doi.org/10.3390/ijms272110012 | 要旨のみ（12/07 昼 ① report Q3） | 不採 | IJMS 27(21) 10012（2026-11）。MS/MS からの構造予測の信頼性の総説で、新しい方法・部品は無い（report Q3）。CC BY 4.0（Crossref） | —（12/07 昼 ① report Q3） | ① 新着 12/07 昼 |
+| 129 | — | 10.1021/jasms.1c00343 PMC:PMC10131246 | Neutral Loss Mass Spectral Data Enhances Molecular Similarity Analysis in METLIN | https://doi.org/10.1021/jasms.1c00343 | 全文（PMC の著者原稿。図は説明文だけ） | 参照 | METLIN-NL（MS2 を前駆体−断片に変えた約86万標準品）。効き目は質量の違う近い構造3例の図だけで、数の評価は無い。swx7ppj の「同じ構造の参照との鏡映の一致」とは効く場面が違う根拠 | neutral-loss-match.md:19 | 12/07 夕 #425 |
 
 ## 除外した出典（論文でない DOI）
 
