@@ -80,3 +80,16 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 | 11 | kozykappa「CASMI26 LB[0.527] 6-Scorer Fusion + Analog N12」（版 36、sha256 `cc4a041c…`）https://www.kaggle.com/code/kozykappa/casmi26-lb-0-527-6-scorer-fusion-analog-n12 | Public 0.527（ページが表示した版 36）、Best 0.527 V36 | e160（前の節の 1 番、版 2）と 40 セルを比べて、違うのはセル 0 の markdown とセル 32 だけ。セル 32 の違いは 2 行の追加（`ac.TOP_NEIGHBOURS = 12` と、その値を出す print）。analog チャネルの近傍の数 8 → 12（前の節の 3 番 yunlong・9 番 dennis6886 と同じ変更）。kernel-metadata は id・title・code_file・id_no のほかは同じ（データセット 23 件も同じ） | **定数**（e160 の上で） | 該当なし（定数） | 該当なし（e160 と同じ部品）。ノート全体は e160 と同じ（前の節の 1 番） | コードの差分まで（e160 版 2 とのセルごとの diff と metadata の比べ） |
 
 - 読み: 定数の写しなので案にしない（ハイパラ調整の禁止）。baseline の乗り換えの材料にもしない（Public の +0.001〈0.526 → 0.527〉は 1 SE 約 0.035〜0.04 より 1 桁以上小さい）
+
+## 取得 2026-12-07 夕（12/07 08:48〜08:49 UTC = 17:48〜17:49 JST）
+
+- 計画 2026-12-07 夕 項目 3（#427）。12/07 夕 ① の report Q3 が挙げた新しい公開ノート 1 本だけを足す（上位の一覧の取り直しはしていない）。前の節は書き換えない
+- 一覧: `kaggle kernels list --competition enveda-CASMI26-molecule-id-mass-spectra --user swx7ppj --csv`（08:49 UTC）で ref・題・lastRunTime 2026-12-07 05:17:36 UTC を確かめた
+- 取得と中身: `kaggle kernels pull -m`（12/07 17:19 JST）と中性損失のコードの読みは `neutral-loss-match.md` §1.1・§2（#425）のとおり。この節のために取り直していない
+- ページの点: ヘッドレスのブラウザで 1 ページだけ読んだ（08:48:33 UTC）。読んだテキストに題「Neutral Loss RRF」が入っていることを確かめた。テキストに「Score」の語は無く（「Public Score」「Best Score」とも無い）、「Version 1 of 1」「42m 29s · GPU T4 x2」だった
+
+| # | ノート（版） | 点（ページ） | 足した手法 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
+|---|---|---|---|---|---|---|---|
+| 12 | swx7ppj「CASMI26 Neutral Loss RRF 535」（版 1、.ipynb sha256 `73d46a3d…6a90`〈`neutral-loss-match.md` §1.1〉）https://www.kaggle.com/code/swx7ppj/casmi26-neutral-loss-rrf-535 | **表示なし**（Public Score・Best Score ともページに無い。題の 535 は作者の申告で、この欄には入れない） | 中性損失の一致の RRF 票: 照会の各スペクトルを前駆体の周りで鏡映（2P − f、0.01 Da の bin）し、候補自身の参照（train.parquet の全装置、前駆体 ±20 ppm）との最大の cosine を照会の中で順位にして、3 本目の RRF の票（`NEUTRAL_LOSS_WEIGHT = 0.5`、`RRF_OFFSET = 3.0`）にする（`neutral-loss-match.md` §2）。土台は L ではなく「0.509+ SOTA Sovereign Apex」系統（最初のセルの見出し。L とのセルの比べはしていない） | 票の経路は**構造**（新しい証拠の経路）。重み 0.5 は作者の定数で、写すなら定数の写し（案にしない）。情報源は既存の lib_* と同じ（`neutral-loss-match.md` §2・§3 (c)） | 規則（学習なし）なので自前で書き直せる。ただし凍結 12/12 までに段 3 の特徴として入れて判定する予定は無い（report Q3） | 足した部品は train.parquet だけを読む規則なので、それ自体は可（自前で書き直す場合）。ノート全体は T の系統と同じ型の入力（fold-safe FPNet・fr3to25・scorer v80 など 17 データセット、report Q3）を読むので、T と同じ型の危険〈不可〉 | コードの差分まで（中性損失のモジュールとその票のセル。ノート全体のセルの比べはしていない） |
+
+- 読み: 点が表示されていないので、乗り換えの材料にしない（オーナーの規則では表示されていても Public の差では決めない）。考え方は `neutral-loss-match.md`（#425）で「同じ構造の参照との一致」で既存の lib_* と同じ情報源と読んだ

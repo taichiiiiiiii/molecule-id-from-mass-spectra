@@ -53,7 +53,7 @@
 - **jointmol（#399）・CH3（#392）は不採のまま**（判定は 12/06 朝〜昼の節）。jointmol の PR #401 は棚卸しで 12-06 20:04 JST に閉じた（ブランチは残す、
   [#401 issuecomment-7456319327](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/401#issuecomment-7456319327)）。CH3 の PR #407・#408 は draft のまま
 - **V2（版 2 の FPNet）**: 12/7 12:00 JST の打ち切りの前の時点で、照会 fold CV は回っていない（#315 の最後のコメントは 2026-12-01 22:52 UTC で V2 の CV の結果は無い。
-  `docs/research/final-selection-rule.md` §12 (4)、merge cbd5f88）。打ち切りの記録（§3 のとおり候補から外れるかどうか）は 12:00 の後の昼の回が書く
+  `docs/research/final-selection-rule.md` §12 (4)、merge cbd5f88）。打ち切りの記録は [#365 issuecomment-7470413464](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7470413464)
 - **open の PR**: 12-07 06:2x JST の時点で 20 本（すべて draft、`gh pr list --state open --limit 500`）
 
 12/06 朝〜昼の事実（12/06 13:2x JST に確かめた）:
