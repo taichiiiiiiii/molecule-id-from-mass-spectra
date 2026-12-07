@@ -113,7 +113,7 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 - 計画 2026-12-08 朝 項目 3（#433）。12/08 朝 ① の report Q2 が挙げた、スコア順の上位に新しく出た 2 本だけを足す（上位の一覧の取り直しはしていない）。前の節は書き換えない
 - 取得: `kaggle kernels pull <ref> -p <scratch>/nb1208m/{miz,ban} -m`（12/08 05:3x JST）。.ipynb の sha256 は 2 本とも ① の取得（`nb1208d/`、04:09 JST）と一致
 - ページの点: **この節のためには読んでいない**。12/08 朝 ① の記録（headless、04:1x JST）: mizeroluckygall は Public 0.531・Best 0.531 V2、banany338 は Public 0.531・Best 0.531 V24（題の 0.522 は作者の申告で、採点と違う）。pull した版がページの採点の版かは確かめていない
-- セルの比べ方: 前の節の 13 番（sanpier 版 2、.ipynb sha256 `266918c6…d5e9`）と、各セルのソースの sha256 の列を `difflib.SequenceMatcher`（autojunk なし）で並べた。コードセルだけの列と全セルの列の両方。`dataset_sources`・`kernel_sources`・`competition_sources` は JSON で比べて一致
+- セルの比べ方: 前の節の 13 番（sanpier 版 2、.ipynb sha256 `266918c6…d5e9`）と、各セルのソースの sha256 の列を `difflib.SequenceMatcher`（autojunk なし）で並べた。コードセルだけの列と全セルの列の両方。`dataset_sources`・`kernel_sources`・`competition_sources` は JSON で比べて一致（`docker_image` は mizeroluckygall だけ sanpier と違う〈① の report Q2 の記録と同じ〉。下の表の「同じ入力」はこの 3 つの sources の意味）
 
 | # | ノート（版） | 点（ページ） | sanpier 0.531 版 2 との差 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
 |---|---|---|---|---|---|---|---|
