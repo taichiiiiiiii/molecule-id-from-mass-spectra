@@ -209,3 +209,24 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 - コード: abs ページに GitHub などのコードへのリンクは無かった（`curl` で `github.com` を探して 0 件）。コードの公開の有無は本文を読んでいないので【未確認】
 - 使う場合に要るもの（要旨から）: 事前学習したスペクトルの符号器と、採点頭の学習データ。競技の規則（外部データは公開・無料で全参加者が使えること、`rules-and-deps.md`）に合う符号器と学習データを選ぶ必要がある。train だけで学習し直すなら自前の部品になる
 - 上の (q2) が MDE を超えない限り、本文を読む・作る段には進まない
+
+## 検索の記録（2026-12-08 朝）
+
+計画 2026-12-08 朝 項目 3（#433）。12/08 朝 ① の report Q3（arXiv の新着 25 件中 23 件既読、台帳に無い 2 件は範囲外）が見ていない bioRxiv・ChemRxiv を、c2（同じ式の異性体、誤りの 156/164、#399）に効く入力・特徴の観点で見た。取得は 2026-12-08 05:3x JST。**新規の範囲内は 0 件**で、この回に足した行は無い。
+
+- 範囲の条件（両方の出典で同じ。大文字小文字を区別しない正規表現で、題 ＋ 要旨に対して）: A = `tandem mass|MS/MS|MS2\b|MSn\b` と B = `structur|fingerprint|isomer|annotat` の両方を含む。当たった物を目で見て、小分子のスペクトルから構造を当てる話かどうかで「範囲内」を決めた
+- 既読の照合: 当たった物の DOI（版の付かない形）・題名の一部で origin/main 全体を `git grep -i`（arXiv 番号はどれにも無い）
+- **bioRxiv**: `https://api.biorxiv.org/details/biorxiv/2026-11-24/2026-12-08/<cursor>` を cursor 0 から最後まで（102 頁、API の total 3,037 行 = 取得 3,037 行、版ごとの行。DOI で 2,900 本、日付は 2026-11-24〜2026-12-07）。条件に当たったのは **8 本**（DOI で重複なし）
+  - 範囲内 **1 本・既読 1・新規 0**: `10.64898/2026.11.14.766667` UltraMS（台帳 117 行、不採）
+  - 範囲外 7 本（ペプチド・タンパク質・糖鎖の話）: `10.64898/2026.10.21.760613`（ナノポアのペプチド）、`2026.11.24.768040`（脂質輸送タンパク質）、`2026.08.26.747419`（ランチペプチド）、`2026.11.18.767015`（ペプチドの種の目印）、`2026.11.30.770331`（海馬のプロテオミクス）、`2026.07.03.736344`（糖鎖付加の検出）、`2026.07.02.736036`（ウイルスのタンパク質）。どれも台帳・docs に 0 件
+- **ChemRxiv**（2 通りで見た）:
+  - web_search `site:chemrxiv.org` の 5 本の問い（`MS/MS structure elucidation`・`tandem mass spectra isomer`・`MS/MS molecular fingerprint prediction`・`tandem mass spectrometry annotation machine learning`〈0 件〉・`MS/MS spectrum structure deep learning 2026`）: 結果 40 行・重複を除いて 33 件。日付の範囲を指定できないので、Crossref の posted の日付を取った 27 件はすべて 2026-11-24 より前（新しいものでも 2026-10-30 MSOne、2026-10-11 FMS2Lib。新しいプラットフォームの DOI は `/v1` の日付）。残り 6 件は旧プラットフォームの article-details の URL で日付を取っていない（題は SEISMiQ・DreaMS 系 2 件・LSM1-MS2・MS2Mol・Spec2Mol）。**範囲の期間内と確かめた物は 0 件**
+  - 期間で区切った一覧（web_search の補い）: Crossref API `prefixes/10.26434/works?filter=from-posted-date:2026-11-24,until-posted-date:2026-12-08,type:posted-content`（cursor で最後まで）: **683 DOI**（版を除くと 641 本、要旨あり 673、posted 2026-11-24〜2026-12-07）。条件に当たったのは **3 本**
+    - 範囲内 **1 本・既読 1・新規 0**: `10.26434/chemrxiv.15012961`（v1 posted 2026-11-29）MARINA（台帳 112 行は v2 の DOI、範囲外の判定）
+    - 範囲外 2 本: `chemrxiv.15013094`（MoS2 の電極。試料名 MS2 に当たった）、`chemrxiv.15013336`（電気化学センサーの総説。LC–MS/MS は比べる相手として出るだけ）
+- 合計: 当たり 11 本（bioRxiv 8・ChemRxiv 3）、範囲内 2（どちらも既読）、**新規 0**。生データは scratch の `nb1208m/`（`biorxiv_raw.json` sha256 `c92a15e9…ef4a`、`chemrxiv_crossref.json` `466c6a27…b436`、`chemrxiv_search.json` `1ca40894…5484`。scratch は 24 h で消える）
+
+### v3 で測る案（新規 0 件なので、台帳で保留中の MS-AGG 2611.40614 から）
+- 案: MS-AGG の候補中心のスペクトルの近傍（族 `nbrref`、`stage3-candidate-relative-features.md` §4 で定義済みの 5 列 = N1 の `nbr_ms_mean`・`nbr_tani_mean` と `nbr_ms_mean` の群の中の相対 3 列）を自前の段 3 の特徴として足し、照会 fold CV の規則（型 c1・c2・c3 のすべてで差の 95% 区間の下限 ≥ −0.02、かつ 1 つ以上で下限 > 0）で採否を決める。同じ MS-AGG 由来の族 `jointmol` は #399 で判定済み（`experiment-ledger.md` 1-16）なので、まだ測っていない `nbrref` を測る
+- 報告に含めるもの: C1 = v3_c1 の in-pool の害（対照との MRR の差の下限 ≥ −0.02）、C2 = v3_c2 の上位 25 の到達（段 3 の特徴は候補を足さないので、到達の数が対照と同じ〈差 0〉ことを確かめるだけ）、答えの出所 × 参照の有無の全組み合わせ（enveda_v1 型を含む）ごとの値
+- **凍結前に採るか: 凍結 12/12 前は採らない。** 生成器（`nbrref_build.py`）も CV のカーネルもまだ無く（`stage3-candidate-relative-features.md` 168 行の期限 12/04 は過ぎて作られていない）、12/8〜12/11 は最終 2 本の確認（B5・B11）に充てる計画のため。測るなら凍結後の記録としてだけ
