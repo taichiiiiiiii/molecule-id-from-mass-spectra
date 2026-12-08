@@ -23,7 +23,7 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 |---|---|---|---|---|
 | R1 | Schymanski ほか「Critical Assessment of Small Molecule Identification 2016: automated methods」J Cheminform 9:22（2017）、DOI 10.1186/s13321-017-0207-1、PMC5368104 | 主催者のまとめの論文 | DOI・PMC・題名とも 0 件 → **この PR で台帳 133 に足した** | **確認**（PMC の全文。Background・Methods・Results・Discussion の clustering の節の前半まで。「Machine learning approaches and training data」「Metadata and consensus identification」の節と補足は読んでいない） |
 | R2 | CASMI 2017 の結果のページ http://casmi-contest.org/2017/results.shtml （主催 Schymanski・Neumann）と、優勝チームの所属の記事 https://bio.informatik.uni-jena.de/2017/11/casmi-2017-results-are-out | 主催者の結果の表（まとめの論文は検索で見つけていない） | URL で 0 件（論文ではないので台帳の対象外） | **確認**（4 部門の表と、Jena の記事の全文。各チームの abstract は開いていない） |
-| R3 | CASMI 2022 の結果のページ https://fiehnlab.ucdavis.edu/resources/revisiting-casmi/results （Fiehn 研） | 主催者の結果の表 | 既読（`np-domain-shift.md` S6。論文ではないので台帳の対象外） | **確認**（4 つの表を開き直した。参加者の方法の抜粋〈Google Drive〉は開いていない） |
+| R3 | CASMI 2022 の結果のページ https://fiehnlab.ucdavis.edu/resources/revisiting-casmi/results （Fiehn 研） | 主催者の結果の表 | 既読（`np-domain-shift.md` S6。論文ではないので台帳の対象外） | **確認**（4 部門の表〈priority・bonus で 8 表〉を開き直した。参加者の方法の抜粋〈Google Drive〉は開いていない） |
 | R4 | MassSpecGym（arXiv:2410.23326）と公開の順位表 https://github.com/pluskal-lab/MassSpecGym/tree/main/results （README の「MassSpecGym leaderboard」節が案内する表。最後の更新 commit da10deaa、2025-10-27） | ベンチマークの論文と公開の順位表 | 2410.23326 は既読（台帳 34「全文・参照」） | **確認**（`results/retrieval_bonus.csv` sha256 4767d3c4…fa4a と `retrieval.csv` e3ed1bb0…6fc28 を開いた。論文は台帳の記録を引く） |
 | R5 | MassSpecGym in the Wild（arXiv:2606.19624v2）の表 3「Updated Retrieval Performance Leaderboard … w/ Bonus (i.e., Chemical Formula Known)」 | 順位表を更新した論文 | 既読（台帳 40「全文・採」、`gems-isomer-search.md` 84〜86 行にも表 3 の一部） | **確認**（arXiv の HTML v2〈sha256 c6de5faf…9578〉から表 3 の全行を取り出した） |
 
@@ -71,11 +71,11 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 | 順方向の予測スペクトル | R5 の GLACIER・ICEBERG（Hit@1 36〜39%）、CASMI 2016 の CFM-ID（Top 10 最多） | 可（MassSpecGym 版、主催者の承認） | **名前の検索では無い**（§2.4）。上流（Engine 2・最終の並べ替え）での使われ方は上の記録のとおり |
 | 規則の断片化 | CASMI 2016 の MS-FINDER（負イオンで最良） | 可（自前で書く） | 入っている（`fr_*`・`frag2__*`・`fragnet__*`） |
 | 複数の予測の合議 | CASMI 2016 の Combined MS/MS（個別の最良より上） | 可 | 族 cons で判定して不採（#413） |
-| 参照の数・DB に載っているか（文献の事前分布） | CASMI 2016 カテゴリ 3（参照の数だけで Top 1 143/208）、R5 の PubChem の並び 49.98% | 可（PubChem の物質数・PubMed 数の表 `data/ext/pop/pool_popularity.csv` は既にある。PubChem の層の候補〈Q〉と生成の候補には値が無い、`ranker-input-features.md` 104 行 F3） | **名前の検索では無い**（`pop`・`prior`・`pub`・`ref` で 0 列。当たった `ap_np` などは天然物の別の列）。縮小版 v3 の prior 段と 0.479 系統の prior の並べ替え（`POOLPOP_MU = 0.15`）にはある（`spectrum-blind-and-np-priors.md` §2.2、`lineage487-foldsafe-eval.md` 39 行） |
+| 参照の数・DB に載っているか（文献の事前分布） | CASMI 2016 カテゴリ 3（参照の数だけで Top 1 143/208）、R5 の PubChem の並び 49.98% | 可（PubChem の物質数・PubMed 数の表 `data/ext/pop/pool_popularity.csv` は既にある。PubChem の層の候補〈Q〉と生成の候補には値が無い、`ranker-input-features.md` 104 行 F3） | **名前の検索では無い**（`pop`・`prior`・`pub`・`ref` で 0 列）。縮小版 v3 の prior 段と 0.479 系統の prior の並べ替え（`POOLPOP_MU = 0.15`）にはある（`spectrum-blind-and-np-priors.md` §2.2、`docs/design/lineage487-foldsafe-eval.md` 39 行） |
 | 保持時間 | CASMI 2016 カテゴリ 3（単独では Top 1 1） | **入力に無い** | — |
 
 読み（数から言えることだけ）:
-- 同じ式の候補の並べでは、過去の大会でもベンチマークでも、**スペクトル以外の事前分布（参照の数・DB への在籍）**が個別のどのスペクトルの方法よりも Top 1 を多く取った（R1 表 5、R5 表 3）。ただし R1 の著者・R5 の著者とも、これは既知物に偏った評価の性質で、未知物では効き目が下がりうると書いている
+- 同じ式の候補の並べでは、過去の大会でもベンチマークでも、**スペクトル以外の事前分布（参照の数・DB への在籍）**が個別のどのスペクトルの方法よりも Top 1 を多く取った（R1 表 5、R5 表 3）。ただし R1 の著者は「真の未知物の同定では、この種のメタデータの効き目は大きく減りうる」と書き、R5 の著者は、正解がよく研究された分子に偏ったベンチではスペクトルを見ない近道が効くと問題視している（R5 の付録 A.4 の Method 4）
 - こちらの記録では、文献 prior（pop）は集合によって向きが逆になった: 縮小版 v3 で score → score+prior が v3_c1 −0.0176、v3_c2n +0.0404。pop だけの並べは v3_c1 0.0222、enveda_v1 0.0208、v3_c2n 0.3787（`spectrum-blind-and-np-priors.md` §2.2、`outputs/local_eval/spectrum_blind_v3.json`）。隠れテストに当たるのは「timsTOF の問い合わせ × 天然物の正解」の組（`np-domain-shift.md` 9 行）で、どちらに近いかは分からない
 
 ## 4. v3 で測る案（凍結 12/12 前は採らない）
@@ -90,14 +90,14 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - **検出できるかの見込み（L62）**: 見込み = 動く照会の割合 × 偏り × 動きの大きさ
   - 前の 3 族（#352・#399・#413）は rr が動いた照会 3.5〜3.7%、上下はほぼ同数（jointmol 205 対 159）、区間の幅は ±0.002 程度（`lessons.md` L62、#413 issuecomment-7464727350）
   - 仮に P1 が同じ 3.6% を動かし、上下が 60 対 40（純の偏り 0.2）、動いた照会の |Δrr| の平均が 0.3 なら、見込みは 0.036 × 0.2 × 0.3 ≈ **+0.002**。区間の幅と同じ大きさで、**検出は境目**。3 つの数はどれも仮の値で、測っていない
-  - 動く割合を先に上限で押さえる方法（正解を使わない）: CV の rows で、同じ式の群の中で pop の値が一定でない群の割合を数える（`isomer-evidence.md` §1 の (a) と同じ数え方）。これが 1% 未満なら判定しない
+  - 動く割合を先に上限で押さえる方法（正解を使わない）: CV の rows で、同じ式の群の中で pop の値が一定でない群の割合を数える（`isomer-evidence.md` §1 の (a) と同じ数え方）。これが小さければ判定しない（案。値は測る回の事前登録で決める）
   - 向きの危険: 縮小版の prior は v3_c1 で負（−0.0176）。段 3 の学習で重みが付くので同じ向きになるとは限らないが、C1 の下限 −0.02 にかかる大きさの記録がある
 - 漏れの点検: pop は外部の表で、dev の正解を見て作った物ではない。ただし R5 の著者の言う近道（文献の多い分子ほど参照スペクトルを持ちやすい）にあたるので、(a) と (d) を分けて書く
 - 費用（見込み、測っていない）: 列を作るスクリプトとテスト 1〜2 h、CV のローカル判定は前の族と同じ程度。GPU 0
 - **凍結前に採るか: 凍結 12/12 前は採らない。** 新しい族の定義・判定は今週しない決まり（cons-prereg.md §7）で、12/8〜12/11 は最終 2 本の確認（B5・B11）に充てる計画のため。測るなら凍結後の記録としてだけ
 
 ### 参考: 前に書いた案との関係
-- 順方向の予測スペクトル（GLACIER・ICEBERG）を段 3 の列にする案は、R5 で同じ式の候補の Hit@1 が一番高い方法の 1 つだが、段 3 の rows の全候補に予測を付ける GPU の時間が要る（`lineage487-foldsafe-eval.md` 114 行: 予算の打ち切りで残りの分子に点が付かない作り）。今回は案にしない
+- 順方向の予測スペクトル（GLACIER・ICEBERG）を段 3 の列にする案は、R5 で同じ式の候補の Hit@1 が一番高い方法の 1 つだが、段 3 の rows の全候補に予測を付ける GPU の時間が要る（`docs/design/lineage487-foldsafe-eval.md` 114 行: 予算の打ち切りで残りの分子に点が付かない作り）。今回は案にしない
 - GLMR（台帳 132）・MS-AGG の近傍（`papers-index.md` の 12/08 朝の節）は、それぞれの行に案がある
 
 ## 5. #195 C3 との関係

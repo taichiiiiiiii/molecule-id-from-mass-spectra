@@ -35,7 +35,7 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
-12/08 朝の事実（#437 で足した。12/08 11:4x JST に 3 つのコメントの原文を `gh api` で、PR #436 を `gh pr view` で取って確かめた。どれも記録・資料だけで、提出はしていない）:
+12/08 朝の事実（#437 で足した。12/08 11:4x JST に 3 つのコメントの原文を `gh api` で、PR #436 を `gh pr view` で取って確かめた。提出はしていない。PR の操作は #3 の 4 本を閉じたことと #436 のマージだけ）:
 
 - **棚卸しの「閉じる候補」4 本を閉じた**（[#3 issuecomment-7494835756](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/3#issuecomment-7494835756)）。#414・#358・#349・#338 を CLOSED（マージなし、ブランチは 4/4 残す）。
   残りの open PR は 21 本 → 17 本で、17 本の state・isDraft・head は前後で一致。戻すときは `gh pr reopen <N>`
