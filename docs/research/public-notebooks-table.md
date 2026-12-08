@@ -122,3 +122,24 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 
 - 計画の文（「2 本ともコードセルの差 0」）との違い: 0 だったのは banany338 だけで、mizeroluckygall は最後の確かめのコードセル 1 つが違う（① の report Q2 の本文にも書かれている）。違いは提出の中身に効かない確かめのセルなので、読みは変わらない
 - 読み: **乗り換えない・候補にしない**。2 本とも sanpier 0.531（13 番）の写しに説明を足したもので、新しい構造（候補源・証拠の経路・学習した部品）は無い。13 番と同じく定数（15・0.825）の写しにもなる
+
+## 取得 2026-12-09 朝（12/08 19:19〜19:24 UTC = 12/09 04:19〜04:24 JST）
+
+- 計画 2026-12-09 朝 項目 3（#446）。12/09 朝 ① の公開ノートの調査（`workspace/casmi_daily/research_dawn/notebooks_1209.md`、リポジトリの外）が pull して比べた 4 本のうち、jnliang（e160 の作者）の 1 本だけを足す。前の節は書き換えない。**この節のために pull・ページの読み取りはしていない**
+- 一覧と取得（① の記録）: `kaggle kernels list --competition enveda-CASMI26-molecule-id-mass-spectra --sort-by scoreDescending --page-size 30`（19:19 UTC）の 8 番目。`kaggle kernels pull jnliang/casmi-e167-verbatim-sanpier-0531-r1swap -p <scratch>/nb1209d/… -m`（19:21 UTC）
+- この節を書くときに確かめたこと（12/09 06:2x JST、scratch に残っていた pull の結果を読んだ）: .ipynb の sha256 `13cd79ffce0594f70a919e751995c4eafba39e9c0b0a21129fac44d8eb156df2`、43 セル（コード 40）、kernel-metadata の `dataset_sources` 23 件・`kernel_sources` 1 件
+- セルの比べ（① の記録。比べた相手 = 前の節の 15 番 banany338 の取得〈sanpier 版 2 とコードセル 40/40 一致〉。各セルのソースの sha256 の列を `difflib.SequenceMatcher(autojunk=False)` で並べた）: **コードセルの差 0（40/40 の sha256 が一致）**。全セルでは markdown だけが違う（先頭 1 → 2 セル、位置 40 に markdown 1 つ）。`dataset_sources`・`kernel_sources`・`competition_sources` も一致。**比べた相手の取得は scratch から消えていて、この節のためには数え直していない**（① の `cmp.json` の `code_diff_ops` が空であることだけ読んだ）
+- ページの点: **未確認**。① の回は、CLI・API のどれにも点の列が無く、ログインしていないブラウザではノートの一覧が描かれなかった（`notebooks_1209.md` 6 行）。版の番号も取っていない（未確認）
+
+| # | ノート（版） | 点（ページ） | sanpier 0.531 版 2（13 番）との差 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
+|---|---|---|---|---|---|---|---|
+| 16 | jnliang「casmi-e167-verbatim-sanpier-0531-r1swap」（版は未確認、.ipynb sha256 `13cd79ff…6df2`）https://www.kaggle.com/code/jnliang/casmi-e167-verbatim-sanpier-0531-r1swap | **未確認**（ページを読んでいない。題の 0531 は作者の申告で、この欄には入れない） | **コードセルの差 0**（40 → 40、すべて sha256 一致。① の記録）。43 セルのうち違うのは markdown だけ。入力の 3 つの sources も同じ | 構造の差なし（写し。定数も変えていない） | 該当なし（新しい部品なし。ノートの中に学習のループは無い: ① が `for epoch`・`optim.`・`loss.backward`・`.fit(`・`train(` を grep して 0 件） | sanpier（13 番）と同じ | コードの差分まで（① のセルの sha256 の並べ。この節では .ipynb の sha256 とセルの数だけ確かめた） |
+
+- 読み: **乗り換えない・候補にしない**（13〜15 番と同じ理由。定数 15・0.825 の写しになり、新しい構造は無い）。e160（1 番）の作者自身が sanpier 0.531 の写しを公開した、という事実の記録
+- ① の回が pull したほかの 3 本（kchuang `casmi26-e367-nb16-on-531` = 近傍の数 12 → 16 の定数、banany338 `casmi26-0-531-explained-small-experiments` = `C2_LIB_GUARD` 0.825 → 0.70 の定数、sachchidanandadaki `casmi26` = 14 番 mizeroluckygall の写し）は、この回は行にしていない。① の記録のまま（数え直していない）
+- 夜の計画（12/08 夜 項目 2）にあった ozertuu `casmi26-public-lb-0-531-neural-rank-1-swap-on`、listenj `casmi26-s2cap30`・`casmi26-s2cap8` の 3 行と、ページの Public Score の読み取りは、この回に入れていない（3 本は pull していない。次の回に渡す、#446）
+
+### LB の 0.531 の同点の塊（2026-12-08T19:23:40 UTC の CSV）
+
+- `kaggle competitions leaderboard … -d` の CSV（ファイル名の時刻 2026-12-08T19:23:40、順位つき 7,151 行）を 12/09 06:2x JST に数え直した: 上位 10% の境目は 715 位（int(7151 × 0.10)）で、その点は **0.531**。**0.531 の同点は 918 チーム（191〜1108 位）で、境目の 715 位は塊の内側**
+- 同点は先にその点に届いた順に並ぶので、いまから 0.531 の写しを出すと塊の末尾（約 1109 位）に並び、Public では銅に入らない（① の読み、#365 issuecomment-7529038113 の事実 5）。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは「写しでは銅に届かない」という位置の記録
