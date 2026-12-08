@@ -35,6 +35,21 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
+12/08 昼の事実（#443 で足した。12/08 17:5x JST に 5 つのコメントの原文を `gh api` で、PR #438・#440 を `gh pr view` で取って確かめた。どれも記録と docs の追記だけで、提出・push はしていない）:
+
+- **締切の後の事実と GPU の待ち行列の遅れの報告の記録**（[#365 issuecomment-7503187576](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7503187576)）。この記録では何も決めていない。
+  チーム統合の公式の締切（2026-12-07 23:59 UTC）はオーナーの返事が無いまま過ぎ、統合はしていない。開示の投稿（公式の締切ではなく、こちらで期限として扱った 12/8 08:59 JST）もしていない。参加者の題 765862・765815 の待ち行列の遅れの報告から、新しい GPU の push には 12 h 以上の余裕を見込む（見積もりで、測っていない）
+- **B5・B11 確認表の「見つけていない」20 セルの追記**（[#365 issuecomment-7503476608](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7503476608)、読むだけ。この記録では何も決めていない）。
+  埋めた 0、一部 4、残る 16（決定性 5・正負イオン別 5・最大メモリ 3・B5 の時間 3）
+- **#195 C3（過去と周りの情報）の前半の記録**（[#195 issuecomment-7503941556](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7503941556)）。C3 はチェックしていない。
+  CASMI の過去回・MassSpecGym の上位解法を、範囲 R1〜R5 を先に固定して 5 つとも開き、`docs/research/past-winning-solutions.md` にまとめた（台帳に足したのは 1、checker の missing 0）
+- **過去の解法の整理と README の追記**（PR [#438](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/438)、Fixes #437、12-08 11:47 JST に MERGED、head 28f6c3e → merge fe8698e）。3 ファイルに追記だけ（+123、削除 0）
+- **#195 B9（2 段目の学習した並べ替え）を段 3 ランカーの記録と照らした**（[#195 issuecomment-7504105920](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7504105920)、読むだけ）。
+  7 つに分けた条件のうち満たす 4・満たさない 1（7: fold-0 の hold を 2 つに分ける文が事前登録に無い）・確かめられない 2（3・6）で、B9 はチェックしない。進めるか・やめるかは決めていない
+- **試したことの台帳 第 4 版**（PR [#440](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/440)、Fixes #439、12-08 12:14 JST に MERGED、head c4e37d5 → merge 40fe046。`docs/research/experiment-ledger.md` に追記だけ +25、削除 0）。
+  第 3 版 §0 の「行なし 15」を行にする 4・行にしない 11 に分け、台帳は 35 行 → 39 行
+- **B6 の範囲の記録**（[#195 issuecomment-7504500811](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7504500811)）。上の PR #440 の範囲と分け方、第 3 版の範囲 (i)〜(iii) の中で行の無いものが 0 になったことの記録
+
 12/08 朝の事実（#437 で足した。12/08 11:4x JST に 3 つのコメントの原文を `gh api` で、PR #436 を `gh pr view` で取って確かめた。提出はしていない。PR の操作は #3 の 4 本を閉じたことと #436 のマージだけ）:
 
 - **棚卸しの「閉じる候補」4 本を閉じた**（[#3 issuecomment-7494835756](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/3#issuecomment-7494835756)）。#414・#358・#349・#338 を CLOSED（マージなし、ブランチは 4/4 残す）。

@@ -715,3 +715,21 @@ T・V1 の依存の内訳。
 ### (4) V2 の 12/7 12:00 JST の打ち切り
 - 事実だけ: 2026-12-07 00:0x JST の時点で、V2 の照会 fold CV は回っていない（このマシンに版 2 の段 1・CV のプロセスは無い〈`ps`〉、見張り 85685 は動いていない、#315 の最後のコメントは 2026-12-01 22:52 UTC で V2 の CV の結果は無い）
 - 12:00 JST の打ち切りの記録（§3 のとおり候補から外れるかどうか）は、12:00 の後の回が書く。ここでは先取りしない
+
+## 13. 12/07 00:07 JST 以降の #365 の記録への参照（2026-12-08 夕、#443、カード t_251b0e99）
+
+この節は参照の一覧だけで、**この記録では何も決めない**。規則の数・§2 の 1〜4 の条件・候補の順は変えず、§0〜§12 の文も変えない。各コメントの中身はここに写さないので、原文を読む。1 行の要約は原文から書いたもので、要約と原文が食い違うときは原文が正しい。
+
+- 範囲: #365 のコメントのうち、このファイルを最後に変えた commit 4401841（2026-12-07 00:07:30 JST）より後に投稿されたもの全部（2026-12-08 17:59 JST に `gh api repos/…/issues/365/comments` で数えて 10 件。投稿者はすべて taichiiiiiiii）
+- 日時は各コメントの `created_at`（UTC）と、それに 9 時間を足した JST。どのコメントも `updated_at` は `created_at` と同じ（編集されていない）
+
+1. 2026-12-06 15:13:40 UTC（2026-12-07 00:13:40 JST）[7459668647](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7459668647): §10 (i) の読み直し（12/05 の取得の後、主催者の新しい回答は無し）、§12 の追記と nit 2 件の直し、PR #366 のマージ（merge cbd5f88）の記録
+2. 2026-12-06 15:13:48 UTC（2026-12-07 00:13:48 JST）[7459670547](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7459670547): 直前のコメント 7459668647 の見出し「12/7 夜 #2」を「12/06 夜 #2」に直す訂正（中身は変わらない）
+3. 2026-12-06 15:56:23 UTC（2026-12-07 00:56:23 JST）[7460289932](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7460289932): 版 1 ＋ CH2（59431552）が COMPLETE・Public 0.468 で帯の内（壊れていない）。#387 7447087103 の条件をすべて満たすので、§11 (2) により 1 本目の V1 の位置の推奨の既定は V1 ＋ CH2（確定は 12/12 の Q0）とした記録
+4. 2026-12-06 21:40:35 UTC（2026-12-07 06:40:35 JST）[7465457981](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7465457981): 12/12 Q0 の下書き（何も決めていない）: 規則が今の事実で出す形、候補ごとの §2 の 1〜4、手元の検証・再現性・Public（参考）の表
+5. 2026-12-07 03:03:43 UTC（2026-12-07 12:03:43 JST）[7470413464](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7470413464): V2 の 12/7 12:00 JST の打ち切りの記録（§12 (4) が「12:00 の後の回が書く」としたもの）: 照会 fold CV は回っておらず、§3 のとおり V2 は 1 本目の候補から外れる
+6. 2026-12-07 08:47:29 UTC（2026-12-07 17:47:29 JST）[7476694262](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7476694262): Q0 の下書きへの追記（決めない）: 候補の順に無い変種「L ＋ 自前の部品（#422）」の行と、主催者 12/07 の回答 2 件（764288 comment 3565256・762314 comment 3565261）の原文
+7. 2026-12-07 15:17:22 UTC（2026-12-08 00:17:22 JST）[7486579743](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7486579743): 主催者の発言を全題で数えた記録（決めない）: 計 126 件（コメント 123・題の本文 3）、2026-12-07 以降（UTC）は 2 件で、どちらも 7476694262 に記録済み
+8. 2026-12-07 20:27:01 UTC（2026-12-08 05:27:01 JST）[7495132142](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7495132142): 最終候補（V1 ＋ CH2・V1・T・S と、候補の順に無い L）ごとの B5（時間）・B11（推論の工学）の確認表（読むだけ、決めない）
+9. 2026-12-08 02:18:32 UTC（2026-12-08 11:18:32 JST）[7503187576](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7503187576): 締切の後の事実（チーム統合の公式の締切 12/7 23:59 UTC を過ぎ統合はしていない、開示は投稿していない）と、参加者の題 765862・765815 の GPU の待ち行列の遅れの報告の記録（決めない）
+10. 2026-12-08 02:29:24 UTC（2026-12-08 11:29:24 JST）[7503476608](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7503476608): 7495132142 の「見つけていない」20 セルの追記（読むだけ、決めない）: 埋めた 0、一部 4、残る 16
