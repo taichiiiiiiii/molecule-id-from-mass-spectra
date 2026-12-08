@@ -35,6 +35,29 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
+12/08 夕〜12/09 朝の事実（#446 で足した。12/09 06:2x JST に 7 つのコメントの原文を `gh api` で、PR #442・#444・#445 を `gh pr view` で取って確かめた。どれも記録と docs の追記で、提出・Kaggle への push・Kaggle の GPU は 0（TC 06 の試走はローカルの MPS）。**いまの最終 2 本はオーナーの回答 (a) の T 59069840 ＋ 59130845**で、下の「12/12 Q0 の伺いの下書き」の推奨（V1 ＋ CH2 と S）はこの回答で置き換わった。Kaggle の画面で 2 本が選ばれているかは未確認）:
+
+- **オーナーの回答 (a)**（[#365 issuecomment-7521032718](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7521032718)、12-09 00:01 JST）。伺った 3 択は (a) T 0.511（59069840）＋ T に自前スコアラーを入れた版 0.499（59130845）／(b) T ＋ 版 1＋CH2（0.468）／(c) 版 1＋CH2 ＋ 版 1。回答の原文は「a」と「再度計画を立てて、進めて下さい」。
+  扱い: いまの手持ちでは (a) の 2 本を最終にする。銅を優先する再計画（上位の公開系統の再現を候補に足すか）は、独立レビューを通してから進める
+- **PR #445 を独立レビュー 3 連続 FAIL で止めた記録と、オーナーへの伺い 1〜4**（[#365 issuecomment-7529038113](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7529038113)、12-09 04:44 JST）。この記録では最終 2 本を決めていない。
+  PR [#445](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/445)（`final-selection-rule.md` に §14 を足す追補と `e160_time_gates.txt` の 2 ファイル。OPEN・未マージ、head 4fcadc2）は独立レビュー 1〜3 回目がすべて FAIL。教訓 L67（同じ計画・PR のレビューが 3 回続けて FAIL なら止める）により、マージしない・4 回目の修正を回さない・これを前提にした候補 A（jnliang e160 版 2 の写し）の push をしない。同じ中身を別の番号で出し直すこともしない
+- **再計画 v3 は 3 回目の独立レビューで PASS（1・2 回目は FAIL）。ただし注記が 2 つある**（同じ [#365 issuecomment-7529038113](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7529038113) の事実 2 と判断の節）。
+  (1) v3 §5（PASS の条件の反映）はレビューの後に書かれ（ファイルの更新が PASS より後）、**その部分は未レビュー**。(2) **PASS は崩れた前提の上にある**: 関門 f は commit run のログの経過時間で隠れテストの時間を見るが、e160 の commit run は `COMMIT_MODE='smoke'` の 12 分子だけの実行で、隠れテストの時間は読めない。関門 g（1 位の一致 396/400）も同じ穴の疑いがある（レビューアの推論。作者の出力を見る前の指摘）。関門 a（時刻の関門の全列挙）は列挙が未達（漏れ 2 件）。
+  伺い 1（L67 の後の進め方、返答の期限 12/09 12:00 JST・最終の線 12/10 10:00 JST）・伺い 2（A の採点の後の最終 2 本）・伺い 3（画面での選択）・伺い 4（自前学習の停止）は、この節を書いた時点で返事が無い。返事が無い間は、読むだけの事実確認だけを続け、v4 の追補・push はしない
+- **TC 06（A′-fp16 のレシピ）のローカル MPS の試走: 起動前の記録**（[#317 issuecomment-7510931042](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7510931042)、12-08 17:28 JST）。40,000 step の本番の学習は起動しない。起動するのは速さとメモリを測る試走だけ（500 step か、step 0 から壁時計 12 分の早い方で正常終了。合計 30 分以内）。
+  起動器は、このコメントの本文に spec の sha256 があることを `gh api` で確かめてからでないと起動しない。学習の中身（損失・lr の式・バッチ 256・EMA・seed）は変えない
+- **同じ試走の結果**（[#317 issuecomment-7511596540](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/317#issuecomment-7511596540)、12-08 17:56 JST）。fp16 ＋ GradScaler で rc 0、720 s の打ち切りで 373 step。速さは中央値 **0.5177 step/s**（step 50 より後の 25 step の窓 12 個）、peak memory footprint **20,079,103,600 B（18.7 GiB）**。Kaggle T4 の A′-fp16（1.441 it/s）より 2.78 倍遅い。
+  足し算は T_40k = 21.46 h、(A) 提出用 1 本 = 28.5〜47.5 h で残り 66.17 h に「収まる」、(B) fold-safe ＋ 提出用 = 49.9〜68.9 h は上限が残りを超える。**この和には、段 1 のバンクを作る道（`fp-objective-mismatch.md` 135 行では採用された道が無い）と本番の VAL の時間が入っていない**（同じコメントの「足し算に入っていないもの」）。だから「(A) は収まる」は段 1 を除いた和の話。この記録では何も決めていない
+- **上の実測の文書**: `docs/research/tc06-mps-speed.md`（39 行: 中央値 0.5177 step/s、41 行: peak 20,079,103,600 B = 18.7 GiB、47 行: T_40k = 40,000 / 0.5177 = 77,269 s = 21.46 h）。
+  PR [#442](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/442)（Fixes #441、12-08 17:56 JST に MERGED、head 7e96645 → merge f2b6cc0、1 ファイルの追加 +63、削除 0）
+- **12/12 Q0 の伺いの文面（送れる形の下書き）**（[#365 issuecomment-7512159178](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7512159178)、12-08 18:18 JST）。下書きで、何も決めていない。推奨は 1 本目 V1 ＋ CH2（提出 59431552）、2 本目 S（提出 58119572）で、Public は推奨・候補の順・2 本の選びに使っていない。
+  **この推奨は、上のオーナーの回答 (a) で置き換わった**（文面は記録として残る）
+- **最終 2 本を選ばないときの扱いを公式の文書で確かめた**（[#365 issuecomment-7512418402](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7512418402)、12-08 18:27 JST）。規則 3.18.c で、選ばなければ Kaggle が自動で選ぶ。自動で選ぶ基準は、規則・Overview・Kaggle の docs のどれにも書かれていない。選べるのは 2 本まで（規則 2.2.b）、締切は 2026-12-14 23:59 UTC。
+  選んだかどうかを CLI・API から読む手段は見つけていない（確認は画面だけ）。「選ばない分は Public の上位で埋まる」は Kaggle Staff の 13 年前の別のコンペへの答えにあるだけで、このコンペでは未確認
+- **そのレビューの記録と、言い回しの補足 1 件**（[#365 issuecomment-7512427274](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7512427274)、12-08 18:27 JST）。独立レビュー（Opus、読むだけ）は PASS。補足: 上のコメントの「344 行の引用と一致」は、正しくは「344 行の書き方と内容が合う」（344 行は英文の引用ではなく日本語の文）
+- **README に 12/08 昼の記録 7 件、`final-selection-rule.md` に §13**（PR [#444](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/444)、Fixes #443、12-08 18:09 JST に MERGED、head 3dd3d93 → merge d6cb6ec、2 ファイルに追記だけ +33、削除 0）
+- **`final-selection-rule.md` に無い参照**: #365 の 7512159178・7512418402・7512427274・7521032718・7529038113 は、`final-selection-rule.md`（§13 は PR #444 の時点までの 10 件）にまだ入っていない。同じファイルを変える PR #445 が open のまま止めてあるので、このファイルには足さず、参照はこの節に置く（#446）
+
 12/08 昼の事実（#443 で足した。12/08 17:5x JST に 5 つのコメントの原文を `gh api` で、PR #438・#440 を `gh pr view` で取って確かめた。どれも記録と docs の追記だけで、提出・push はしていない）:
 
 - **締切の後の事実と GPU の待ち行列の遅れの報告の記録**（[#365 issuecomment-7503187576](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7503187576)）。この記録では何も決めていない。
