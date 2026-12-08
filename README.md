@@ -35,6 +35,16 @@
 
 12/06 昼〜12/07 朝の事実を最初に書く（12/07 06:2x JST に Issue・PR・`kaggle competitions submissions` で確かめた。次の 12/06 朝〜昼の節の「提出はまだ」「提出」「open の PR」の行、#366 を「draft・マージは 12/7 の回に判断」とする行、「PR #401 は draft のまま」は、この節で置き換わる）。その次が 12/06 朝〜昼の事実（12/06 13:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた。版 1 ＋ CH2 の「push 0」、jointmol・CH3・open の PR の行は、この節で置き換わる）。その次が 12/05 夕〜12/06 0 時台の事実（12/06 00:2x JST に Issue・PR・`kaggle competitions submissions`・poller のログで確かめた）。その次が 12/05 朝〜昼の事実（12/05 12:3x JST に Issue・PR・poller のログで確かめた。版 1 ＋ CH2・#396 のマージ・open の PR の行は最初の節で置き換わる）。その次が 12/03〜12/04 夕の事実（12/04 17:4x JST に Issue・PR・`kaggle competitions submissions` で確かめた。#369 の完走と判定だけは 12/05 00:4x JST に #369 のコメントで足した。「提出は 11-30 が最後」の行は最初の節の提出 59382970 で置き換わる）。その下は 12/02 夜までの記録。
 
+12/08 朝の事実（#437 で足した。12/08 11:4x JST に 3 つのコメントの原文を `gh api` で、PR #436 を `gh pr view` で取って確かめた。提出はしていない。PR の操作は #3 の 4 本を閉じたことと #436 のマージだけ）:
+
+- **棚卸しの「閉じる候補」4 本を閉じた**（[#3 issuecomment-7494835756](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/3#issuecomment-7494835756)）。#414・#358・#349・#338 を CLOSED（マージなし、ブランチは 4/4 残す）。
+  残りの open PR は 21 本 → 17 本で、17 本の state・isDraft・head は前後で一致。戻すときは `gh pr reopen <N>`
+- **最終候補ごとの B5（時間）・B11（推論の工学）の確認表**（[#365 issuecomment-7495132142](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7495132142)、読むだけ）。この記録では何も決めていない。
+  V1 ＋ CH2 の B5 は 12,174.3 s（関門 16,200 s との比 0.7515）、V1 は 12,220.3 s（0.7543、下限）。T・L の B5 と、どの候補の決定性も「見つけていない」
+- **#195 B13（チーム統合の選択肢）の記録とチェック**（[#195 issuecomment-7495916963](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/195#issuecomment-7495916963)）。
+  お願いを出したのは 2026-12-07 23:12 JST（14:12 UTC、締切 12/7 23:59 UTC の約 9 h 47 m 前）、推奨は「しない」、記録の時点で返事は無い。チェックは「1 回出す」という終わりの条件を満たした意味で、統合する・しないを決めたものではない
+- **実験表を第 3 版にした**（PR [#436](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/436)、Fixes #435、12-08 06:13 JST に MERGED、head acfe876 → merge 362a5c9）。`docs/research/experiment-ledger.md` に 1-21〜1-35 の 15 行を足して 35 行（追記だけで 50 行、削除 0）
+
 12/07 夜の事実（#433 で足した。12/08 05:4x JST に 3 つのコメントの原文を `gh api` で取って確かめた。どれも記録だけで、提出・PR の操作はしていない）:
 
 - **主催者の発言を全題で数えた**（[#365 issuecomment-7486579743](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7486579743)）。題の総数 254、commentCount ≥ 1 の題 158 を全部開いて失敗 0。
