@@ -45,11 +45,11 @@
 3. #94 → **行にする（1-38、出典は #97）**: #94 は調査で、最後のコメント 6856560984 は文書の訂正。そこで引かれている #97 の段 pmi は v3 の 4 集合で測って「不採用」（#97 https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/97#issuecomment-6855742885）なので、#97 の判定から写した。#94 の調査そのものは行にしない
 4. #99 → **行にする（1-39）**: 整列チャネルの速度の試走を Kaggle T4 で 1 回走らせ、事前登録の規則で `stop_production`（T_total 10.09 時間 > 6 時間）と判定した（#99 https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/99#issuecomment-6871207778）。v3 の採点はしていない。1-3・1-15 と同じく、前段の関門で止めた行
 5. #129 → 行にしない: 事前登録した数え上げ（LOTUS とプール・train・PubChem 層の重なり）で、結果のコメント 6906927564 に「採否・定数の選択には使わない」とある。判定は無い（「打ち切り」は事前登録の規則の語。最後のコメント https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/129#issuecomment-6906982088 は完了レビューの PASS）
-6. #66 → 行にしない: 調査（使用条件と、MSG と v3 の正解との重なりの数え上げ）。MIST は走らせておらず、結論は「採用の判定ができない」（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/66#issuecomment-6786259684）
-7. #86 → 行にしない: 調査（出どころと再現性）。v3 での測定はしておらず、「今の v3 では採用できない」は測れないことの記述で判定ではない（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/86#issuecomment-6827280961）
+6. #66 → 行にしない: 調査（使用条件と、MSG と v3 の正解との重なりの数え上げ）。MIST は走らせておらず、結論は「採用の判定ができない」。本文で事前に決めた規則（残り 100 分子未満の集合は測定不能）を当てた判定はあるが、測れるかどうかの判定で、手法の採否ではない（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/66#issuecomment-6786259684）
+7. #86 → 行にしない: 調査（出どころと再現性）。v3 での測定はしておらず、「今の v3 では採用できない」は #66 と同じ事前の規則で測定不能とした判定で、手法の採否ではない（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/86#issuecomment-6827280961）
 8. #105 → 行にしない: 調査の文書（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/105#issuecomment-6870533108）。中で読んでいる nbz の値（v3_c1 0.8360 対 0.8535）は #103 の実験（段 nbz。前段の数え上げは #101）で、#105 の行ではない。#103 は CLOSED・ラベル lineage-loop だが、最後のコメント（「完了時の独立レビュー PASS（詳細は PR #104 のコメント）。」）に 3 語が無いので (iii) の 21 件に入っておらず、この版の範囲の外に残る
 9. #169 → 行にしない: 調査と案 rep 段（実行していない）。reporter_reach の天井は測ったが、採否の判定は無い（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/169#issuecomment-7015547301）
-10. #178 → 行にしない: 調査。d_dom などの値は「採否には使わない」とある（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/178#issuecomment-7057036556）
+10. #178 → 行にしない: 調査。d_dom の読み方は測る前に事前登録されていたが（7056824683）、値は「採否には使わない」とある（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/178#issuecomment-7057036556）
 11. #331 → 行にしない: README・CLAUDE.md の文書。jointmol・CH3 の不採の言及は既存の 1-16・1-15 の言い換え（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/331#issuecomment-7451467378）
 12. #411 → 行にしない: 論文の調査。「不採」は papers-index の行 115 で、実験ではない（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/411#issuecomment-7454717884）
 13. #415 → 行にしない: 公開ノートの表の作り直し（調査）。UltraMS の「不採・記録だけ」は papers-index の行（https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/415#issuecomment-7460220103）
