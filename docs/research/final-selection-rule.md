@@ -757,18 +757,23 @@ T・V1 の依存の内訳。
 - A のノートは非公開で push する（他人のノートの写しを自分の名前で公開しない）。コードは 1 バイトも変えない。
 
 ### 14.3 e160 版 2 の時刻の関門（コードから列挙、2026-12-09）
-探し方: コードセル 39 個と、その中に文字列で埋め込まれたモジュール 30 個（800 文字以上の base64/base85 の文字列を復号して Python と読めたもの。lzma 25、zlib 1、そのまま 4。うち 4 個は 2 段目の埋め込み）を対象に、`SESSION_START|NB_T0|time.time()|_SESSION_S|BUDGET_S|_CAP_S|MAX_HOURS|END_HOURS|GUARD_HOURS|max_seconds|time_budget|POST_SECONDS|* 3600|deadline` を grep した。独立レビューの指摘（セル 10・11・12・23・33）を足した後の表。これで全部とは言い切れない（名前の無いリテラルは grep の語に依存する）。
+探し方: コードセル 39 個、その中に base64/base85 で埋め込まれたモジュール 31 個（lzma 25、zlib 1、そのまま 4、凍結パイプラインのノート 1〈コードセルごとに分けて読む〉）、文字列リテラルとして持たれている Python の原文 2 個（セル 8・11 のモジュールの中）の計 117 個の原文を対象に、時間に関わる語を正規表現で grep した。当たった 111 行の全文と正規表現は `docs/research/final-selection-rule/e160_time_gates.txt`。下の表はその要約。独立レビュー 2 回の指摘（セル 10・11・12・23・33・36、凍結ノート）を取り込んだ。**これで全部とは言い切れない**（当たるかは grep の語に依存する）。提出の前の関門 f は、この表と txt の全行に当てる。
+
 | 場所 | 名前 | 値 |
 |---|---|---|
 | セル 1 | TIME_GUARD_HOURS | 7.5 h（これを過ぎると任意の段を飛ばす） |
 | セル 1 | N1C_DL1_SESSION_S / P5_TAIL_SESSION_S / FR325_SESSION_S | 8.2 h / 8.6 h / 8.4 h（二度代入は最後に効く値） |
 | セル 1 | APRIOR_SESSION_S / NPX_SESSION_S / UNIQ_SESSION_S / E180X_SESSION_S | 8.65 h / 8.72 h / 8.75 h / 8.80 h |
 | セル 1 | 段ごとの上限 N1C_DL1 / P5_TAIL / FR325 / APRIOR / UNIQ / UNIQ_FP / NPX / E180X | 1,800 / 5,400 / 2,400 / 1,500 / 1,800 / 1,200 / 1,200 / 900 s |
-| セル 10 | 残り時間での分岐（リテラル）と PHYSICAL_POST_SECONDS | 8.55 h。apply の max_seconds = min(1,500 s, 残り − 120 s) |
-| セル 12（と 11 のモジュール） | 公開リランカーの time_budget | 8.65 h から残りを計算し、min(960 s, 残り − 180 s)。セル 11 のモジュール側の既定値は未確認 |
+| セル 10（と 8 のモジュール） | 残り時間での分岐（リテラル）と PHYSICAL_POST_SECONDS | 8.55 h。残りが 180 s 未満なら飛ばす（skipped_due_to_runtime_budget）。apply の max_seconds = min(1,500 s, 残り − 120 s)。超えた分子は reason=time_budget で元のまま |
+| セル 12（と 11 のモジュール） | 公開リランカーの time_budget | 8.65 h から残りを計算し、240 s 未満なら飛ばす（skipped_because_of_kaggle_runtime）。time_budget = min(960 s, 残り − 180 s)。モジュール側の既定は 900 s |
 | セル 15 | N1C_DL1_SESSION_S の関門 | **働かない**（参照する SESSION_START がノートのどこにも定義されておらず、経過がいつも 0。定義されているのは NB_T0 だけ） |
 | セル 23 | NPF のセッションの関門（リテラル）と _NPF_CAP_S | 8.7 h。cap = min(1,200 s, 残り − 400 s) |
-| セル 33 | VT overlay のセッションの関門と BUDGET_S | 8.75 h − 900 s（実質 8.5 h）。BUDGET_S = min(6,000 s, 残り)。段の上限で最大。中のランナーに STALL_S 900 s |
+| セル 19〜24 のモジュール | 各段の「残りが少なければ飛ばす」線 | FR325 300 s、APRIOR 450 s、UNIQ 300 s、NPX 450 s、NPF 600 s、E180X 180 s 未満で飛ばす。P5 tail に高速版の上限 1,800 s |
+| セル 33 | VT overlay のセッションの関門と BUDGET_S | 8.75 h − 900 s（実質 8.5 h）。BUDGET_S = min(6,000 s, 残り)。段の上限で最大。中のランナーに STALL_S 900 s。残りが 600 s 以下なら assert で止まる |
+| セル 36（e160 本体の融合） | セッションの関門と ICEBERG・GLACIER の予算 | 8.75 h − 300 s から残りを計算。残りが 240 s 未満で rerun のとき、段ごと飛ばす（skipped_session_guard）。予算 _bgt = rerun なら min(1,500 s, max(120 s, (残り − 360 s) × 0.45))、rerun でなければ 240 s。**commit run（rerun でない）と採点の再実行で予算が違うので、commit run の出力は再実行の出力と同じにならない** |
+| セル 32 | analog の子プロセス | timeout 900 s |
+| 凍結パイプライン（セル 6 の中のノート。コードセルの番号で 20・22・24・31） | エンジンの子プロセスと ICE・GL・N1 の予算 | eng_runner・pc_runner は timeout 4 h。GL_BUDGET 4,000 s。N1_BUDGET は rerun なら 1,200 s、でなければ 600 s。ICE_BUDGET の代入は 300 しか見つからない（本番の値は未確認） |
 | セル 32 | ANALOG_MAX_HOURS / ANALOG_END_HOURS / ANALOG_LOOP_CAP_S | 6.5 h / 7.25 h / 2,700 s |
 
 ### 14.4 入力（2026-12-08T15:14 UTC に API で取得）

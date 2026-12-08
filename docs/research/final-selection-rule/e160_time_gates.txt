@@ -1,0 +1,113 @@
+# e160 v2 .ipynb sha256 373dbb42…2ffb / code cells 39 / decoded modules 31 {'lzma': 25, 'zlib': 1, 'plain+ipynb': 1, 'plain': 4} / string-literal sources 2 / sources 117
+# regex: (\*\s*3600|timeout\s*=\s*[\d(]|[A-Za-z_]*(BUDGET|budget|bgt)[A-Za-z_]*\s*=|time_budget|max_seconds|_CAP_S\b.*=|STALL_S|_HOURS\s*=|_SESSION_S\s*=|SECONDS\s*=\s*\d|skipped_[a-z_]*(guard|budget|time|deadline|runtime)|deadline\s*=|_left\w*\s*[<>]|_remaining\s*[<>]|remaining\s*[<>])
+c1:19	TIME_GUARD_HOURS = 7.5        # optional stages are skipped once the session has run this long
+c1:22	PHYSICAL_POST_SECONDS = 1500
+c1:74	N1C_DL1_BUDGET_S = 1800.0     # Max wall-clock budget for D-L1 train library + 2-step reranking
+c1:75	N1C_DL1_SESSION_S = 8.2 * 3600  # Hard session guard before Stage 7/7b/7c & 9h Kaggle GPU limit
+c1:80	P5_TAIL_BUDGET_S = 5400.0     # Max wall-clock budget for Engine 1 P5 rerun + atomic merge
+c1:81	P5_TAIL_SESSION_S = 8.0 * 3600  # Hard session guard leaving time for FR 3-25, APRIOR, UNIQ, and E180X
+c1:84	FR325_BUDGET_S = 2400.0       # Max wall-clock budget for FR 3-25 fragment featurization & scoring
+c1:85	FR325_SESSION_S = 8.2 * 3600  # Hard session guard before APRIOR/UNIQ/E180X and 9h Kaggle GPU limit
+c1:96	APRIOR_BUDGET_S = 1500.0
+c1:97	APRIOR_SESSION_S = 8.65 * 3600
+c1:112	UNIQ_BUDGET_S = 1800.0
+c1:113	UNIQ_FP_BUDGET_S = 1200.0
+c1:114	UNIQ_SESSION_S = 8.75 * 3600
+c1:126	NPX_BUDGET_S = 1200.0
+c1:127	NPX_SESSION_S = 8.72 * 3600
+c1:132	E180X_BUDGET_S = 900.0
+c1:133	E180X_SESSION_S = 8.80 * 3600
+c1:141	FR325_SESSION_S = 8.4 * 3600
+c1:142	P5_TAIL_SESSION_S = 8.6 * 3600
+c10:5	_remaining = max(0, int(8.55 * 3600 - (time.time() - NB_T0)))
+c10:16	elif _remaining < 180:
+c10:17	PARALLAX_DIAGNOSTICS = {'status':'skipped_due_to_runtime_budget','remaining_seconds':_remaining,'control_retained':True}
+c10:19	PARALLAX_DIAGNOSTICS = apply(ROOT, COMP, max_seconds=min(PHYSICAL_POST_SECONDS, _remaining - 120), allow_tail=True, allow_top=True)
+c12:7	_left=max(0,int(8.65*3600-(time.time()-NB_T0)))
+c12:10	elif _left<240:
+c12:11	PROVENANCE_REPORT={'status':'skipped_because_of_kaggle_runtime','seconds_remaining':_left}
+c12:13	PROVENANCE_REPORT=module.run(ROOT,COMP,time_budget=min(960,_left-180))
+c32:13	ANALOG_MAX_HOURS = 6.5
+c32:22	ANALOG_LOOP_CAP_S = 2700        # safe wall cap on per-molecule analog loop
+c32:23	ANALOG_END_HOURS = 7.25         # stop starting new molecules past 7.25h
+c32:46	capture_output=True, text=True, timeout=900)
+c32:106	_an_deadline = min(time.time() + ANALOG_LOOP_CAP_S, NB_T0 + ANALOG_END_HOURS * 3600)
+c2>m1:101	capture_output=True, text=True, timeout=30).stdout.strip()
+c15>m9:32	def _dl1_build_spectra(test, allowed, deadline=None):
+c15>m9:80	def _dl1_mcos(left, right, deadline=None):
+c15>m9:110	def _dl1_build_graph(spectra, deadline=None, tau=0.6):
+c15>m9:155	def _dl1_load_library(path, deadline=None, rows_per_group=8, batch_rows=65536):
+c15>m9:271	def _dl1_library_edges(spectra, library, deadline=None, tau=0.6, top_m=100, min_matches=6, k=5):
+c15>m9:330	def _dl1_network_scores(lists, graph, deadline=None, evidence_lists=None, lib_edges=None, structures=None, deltas=None):
+c15>m9:422	if session_elapsed > float(globals().get("N1C_DL1_SESSION_S", 8.2 * 3600)):
+c15>m9:433	deadline = started + float(globals().get("N1C_DL1_BUDGET_S", 1800.0))
+c18>m11:8	_P5_BUDGET_S = float(globals().get('P5_TAIL_BUDGET_S', 5400.0))
+c18>m11:9	_P5_FAST_BUDGET_S = 1800.0
+c18>m11:10	_P5_SESSION_S = float(globals().get('P5_TAIL_SESSION_S', 8.6 * 3600))
+c18>m11:199	def _p5_select(mids, raw, e1, ident, deadline=None):
+c18>m11:235	status='not started', budget_s=_P5_BUDGET_S, rdkit=None, runner_sha256=_P5_RUNNER_SHA256)
+c18>m11:266	deadline = t0 + allow
+c19>m12:16	_F3_BUDGET_S = float(globals().get('FR325_BUDGET_S', 2400.0))
+c19>m12:17	_F3_SESSION_S = float(globals().get('FR325_SESSION_S', 8.4 * 3600))
+c19>m12:241	def _f3_rerank(ids, raw, spectra, ff, nets, w, budget_s=_F3_BUDGET_S, device='cpu', score_store=None):
+c19>m12:249	n['skipped_budget'] += 1
+c19>m12:358	if session_left is not None and session_left < 300:
+c19>m12:361	allow_budget = _F3_BUDGET_S if session_left is None else min(_F3_BUDGET_S, session_left)
+c19>m12:382	new, audit['counts'] = _f3_rerank(ids, raw, specs, ff, nets, _F3_W, budget_s=allow_budget)
+c19>m12:392	_, audit['dry_counts'] = _f3_rerank(dry, raw, specs, ff, nets, _F3_W, budget_s=min(300.0, allow_budget))
+c20>m13:10	_AP_CAP_S = float(globals().get('APRIOR_BUDGET_S', 1500.0))
+c20>m13:11	_AP_SESSION_S = float(globals().get('APRIOR_SESSION_S', 8.65 * 3600))
+c20>m13:72	def ap_train(train_path, n_train=_AP_N_TRAIN, trees=_AP_TREES, deadline=None, seed=0):
+c20>m13:177	deadline = started + float(cap_s)
+c20>m13:186	models, info = ap_train(_ap_locate(inp, 'train.parquet'), deadline=deadline)
+c20>m13:264	if _ap_left < 450:
+c21>m14:12	_UNIQ_CAP_S = float(globals().get('UNIQ_BUDGET_S', 1800.0))
+c21>m14:16	_UNIQ_FP_CAP_S = float(globals().get('UNIQ_FP_BUDGET_S', 1200.0))
+c21>m14:17	_UNIQ_SESSION_S = float(globals().get('UNIQ_SESSION_S', 8.75 * 3600))
+c21>m14:484	deadline = started + float(cap_s)
+c21>m14:597	if _uq_left < 300:
+c22>m15:11	_NPX_CAP_S = float(globals().get('NPX_BUDGET_S', 1200.0))
+c22>m15:12	_NPX_SESSION_S = float(globals().get('NPX_SESSION_S', 8.72 * 3600))
+c22>m15:101	def npx_train(train_path, inp, n=_NPX_N, deadline=None, seed=0):
+c22>m15:233	deadline = started + float(cap_s)
+c22>m15:240	model, feats, table, info = npx_train(train, inp, deadline=started + 0.7 * float(cap_s))
+c22>m15:309	if _npx_left < 450:
+c23>m16:17	_NPF_CAP_S = 1200.0
+c23>m16:41	def npf_train(train_path, inp, n=_NPF_N, deadline=None, seed=0):
+c23>m16:120	deadline = started + float(cap_s)
+c23>m16:127	model, feats, fams, ratio, fam_of, info = npf_train(train, inp, deadline=started + 0.7 * float(cap_s))
+c23>m16:195	_npf_left = 8.7 * 3600 - (_npf_t.time() - float(globals().get("NB_T0", _npf_t.time())))
+c23>m16:197	if _npf_left < 600:
+c24>m17:4	_EX_CAP_S = float(globals().get('E180X_BUDGET_S', 900.0))
+c24>m17:5	_EX_SESSION_S = float(globals().get('E180X_SESSION_S', 8.80 * 3600))
+c24>m17:9	def ex_sets(train_path, inp, deadline=None):
+c24>m17:99	deadline = started + float(cap_s)
+c24>m17:171	if _ex_left < 180:
+c33>m25:89	_left = 8.75 * 3600 - (time.time() - float(_t0)) - 900   # margin: runner start-up, neural rerank, merge, notebook export
+c33>m25:91	assert _left > 600, 'session nearly over: overlay skipped'
+c36>m26:209	_left_s = (8.75 * 3600.0 - (_ig_time.time() - float(_nb_t0)) - 300.0) if isinstance(_nb_t0, (int, float)) else 3600.0
+c36>m26:211	if _left_s < 240.0 and _is_rerun:
+c36>m26:212	_audit['status'] = 'skipped_session_guard'
+c36>m26:776	_left_now = (8.75 * 3600.0 - (_ig_time.time() - float(_nb_t0)) - 300.0) if isinstance(_nb_t0, (int, float)) else 3600.0
+c36>m26:777	_bgt = min(1500.0, max(120.0, (_left_now - 360.0) * 0.45)) if _is_rerun else 240.0
+c36>m26:783	_ice_out = _ice_fuse.run_ice(_ice_pkg, _items, workdir=str(_root / 'ice_work'), device=_dev, budget_s=_bgt, site=_site_dir)
+c36>m26:784	_gl_out = _gl_fuse.run_gl(_gl_pkg, _gl_items, workdir=str(_root / 'gl_work'), device=_dev, budget_s=_bgt, site=_site_dir, wheels=_ig_os.path.join(_ice_pkg, 'wheels'))
+c36>m26:788	_ice_out = _ice_fuse.run_ice(_stg, _items, workdir=str(_root / 'ice_work'), device=_dev, budget_s=_bgt, site=_site_dir, extra_args=_xargs)
+c36>m26:789	_gl_out = _gl_fuse.run_gl(_gl_pkg, _gl_items, workdir=str(_root / 'gl_work'), device=_dev, budget_s=_bgt, site=_site_dir, wheels=_ig_os.path.join(_stg, 'wheels'), extra_args=_xargs)
+c6>m2>m27nb30:16	ICE_BUDGET = 300
+c6>m2>m27nb32:12	'/kaggle/working/eng_lists.json'], capture_output=True, text=True, timeout=4 * 3600, cwd=ENG_DIR, env={**os.environ, 'PYTHONHASHSEED': '0'})
+c6>m2>m27nb34:13	capture_output=True, text=True, timeout=4 * 3600, env={**os.environ, 'PYTHONHASHSEED': '0'})
+c6>m2>m27nb41:105	ICE_SCORES = ice_fuse.run_ice(ICE_PKG, items, workdir='/kaggle/working/ice_work', device='cuda', budget_s=ICE_BUDGET,
+c6>m2>m27nb41:114	GL_SCORES, gl_stats, GL_LAM, GL_BUDGET = {}, dict(molecules=0, changed_vs_ice_top25=0, changed_vs_ice_top1=0), 1.0, 4000
+c6>m2>m27nb41:123	GL_SCORES = gl_fuse.run_gl(GL_PKG, gl_items, workdir='/kaggle/working/gl_work', device='cuda', budget_s=GL_BUDGET,
+c6>m2>m27nb41:150	N1_BUDGET = 1200.0 if IS_RERUN else 600.0
+c6>m2>m27nb41:829	"    deadline = t_start + a.budget if a.budget > 0 else float('inf')\n",
+c8>m4>lit1:178	def apply(root,comp,max_seconds=1500,allow_tail=True,allow_top=True):
+c8>m4>lit1:199	if time.monotonic()-start>max_seconds:
+c8>m4>lit1:201	rows.append((mid,smiles));audits.append(dict(molecule_id=mid,reason='time_budget',top1_changed=False,tail_changed=False,local_swaps=0))
+c8>m4>lit1:234	'time_budget_exceeded':expired,'elapsed_seconds':round(time.monotonic()-start,2),
+c11>m6>lit2:168	def run(root,comp,time_budget=900):
+c11>m6>lit2:189	if time.monotonic()-t0>time_budget:
+c11>m6>lit2:190	new=arr;meta={'action':'runtime_budget','top1_changed':False,'swaps':0}
+c33>m25>m29:17	NW = int(NW); CFG = json.loads(CFG); BUDGET = float(CFG.pop('BUDGET_S', 1e9)); STALL = float(CFG.pop('STALL_S', 900))
+c33>m25>m29:210	try:                                 # STALL_S without any result = a lost worker: the finished molecules are kept
