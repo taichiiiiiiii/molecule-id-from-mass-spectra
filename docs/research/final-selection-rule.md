@@ -723,7 +723,7 @@ T・V1 の依存の内訳。
 - 範囲: #365 のコメントのうち、このファイルを最後に変えた commit 4401841（2026-12-07 00:07:30 JST）より後に投稿されたもの全部（2026-12-08 17:59 JST に `gh api repos/…/issues/365/comments` で数えて 10 件。投稿者はすべて taichiiiiiiii）
 - 日時は各コメントの `created_at`（UTC）と、それに 9 時間を足した JST。どのコメントも `updated_at` は `created_at` と同じ（編集されていない）
 
-1. 2026-12-06 15:13:40 UTC（2026-12-07 00:13:40 JST）[7459668647](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7459668647): §10 (i) の読み直し（12/05 の取得の後、主催者の新しい回答は無し）、§12 の追記と nit 2 件の直し、PR #366 のマージ（merge cbd5f88）の記録
+1. 2026-12-06 15:13:40 UTC（2026-12-07 00:13:40 JST）[7459668647](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7459668647): §10 (i) の読み直し（12/05 の取得の後、主催者の新しい回答は無し。読んだのは 25 題と一覧 4 ページの範囲で、全題ではない）、§12 の追記と nit 2 件の直し、PR #366 のマージ（merge cbd5f88）の記録
 2. 2026-12-06 15:13:48 UTC（2026-12-07 00:13:48 JST）[7459670547](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7459670547): 直前のコメント 7459668647 の見出し「12/7 夜 #2」を「12/06 夜 #2」に直す訂正（中身は変わらない）
 3. 2026-12-06 15:56:23 UTC（2026-12-07 00:56:23 JST）[7460289932](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7460289932): 版 1 ＋ CH2（59431552）が COMPLETE・Public 0.468 で帯の内（壊れていない）。#387 7447087103 の条件をすべて満たすので、§11 (2) により 1 本目の V1 の位置の推奨の既定は V1 ＋ CH2（確定は 12/12 の Q0）とした記録
 4. 2026-12-06 21:40:35 UTC（2026-12-07 06:40:35 JST）[7465457981](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7465457981): 12/12 Q0 の下書き（何も決めていない）: 規則が今の事実で出す形、候補ごとの §2 の 1〜4、手元の検証・再現性・Public（参考）の表
