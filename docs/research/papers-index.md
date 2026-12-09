@@ -263,3 +263,19 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
   - **範囲内かの判定は未実施（夕の ① の判断節へ渡す）。** 新しい docs/research の文書は作らない・v3 で測る案は書かない。補足: 手法名 "myopic MCES" は docs に 2 か所出る（np-domain-shift.md:49・split-drift.md:17）が、MassSpecGym などの手法の記述で、命中 2 件の DOI・題名は台帳・docs に無い（origin/main 1821fc1 全体を git grep -i: 15013521・15013454・SimMS・Girard = 0 hit）。
 - **bioRxiv**（① の記録）: 窓 2026-12-08〜12-09・total 51・**51 件全取得**（30+21）。厳密語組で**命中 3 件**（① の判定ではすべて範囲外）: 10.64898/2026.12.04.771321（mass spectrom 一致・線虫の IL-25 抑制）・771505（metabolit 一致・AtMYB41 の suberin 形成）・771493（metabolit 一致・窒素制御/FNR 代謝）。3 件とも台帳に DOI なし。`metabolom|proteom` を足した広い語組では **7 件**（追加の 4 件: 771231・771967・770488・771431・いずれも ① の記録では範囲外）。
 - 既読の照合は arXiv 番号・DOI・題名の 3 つ（L55）。checker: `scripts/research/papers_index_check.py` をこの回に回して **missing 0**（実行結果は PR #449 の本文に記録）。
+
+## 検索の記録（2026-12-09 夕）
+
+計画 2026-12-09 夕 項目 2（#452）。夕 ① の調査の記録（report_2026-12-09_eve.md 63〜67 行・リポジトリの外。生データ: research_1209eve/arxiv_cat_eve.xml・arxiv_broad_eve.xml・取得 16:12 JST〈report 63 行〉）の実数と、夕 ① の Claude Q3 の判定（report 98〜100・108 行）を写した。**このカード（#452）は検索をやり直していない・判定を書き足していない**（判定は転記だけ）。昼の記録の「範囲内かの判定は未実施」（現在の 263 行）は当時の記録として残し、判定はこの節に書く。
+
+- **arXiv 2 クエリ**（クエリ文字列はこの節で XML の link から抽出・18:02:52 JST。記録: k1_f95ab6dd/evidence_arxiv.json・リポジトリの外）:
+  - カテゴリ付き: `(cat:q-bio.QM OR (cat:cs.LG OR cat:physics.chem-ph)) AND (abs:"mass spectrometry" OR (abs:"mass spectra" OR (abs:"molecular fingerprint" OR abs:"structure elucidation")))`・max_results=40（totalResults 520・取得 40 件）。
+  - カテゴリなし: `abs:"mass spectrometry" OR (abs:"mass spectra" OR (abs:"molecular fingerprint" OR (abs:"structure elucidation" OR abs:"metabolite identification")))`・max_results=40（totalResults 3240・取得 40 件）。
+  - 取得 16:12 JST（07:12 UTC・report 63 行）。**取得物の中の最新の published は 2026-12-08T12:33:38Z**（2612.13079・カテゴリなしのクエリ。カテゴリ付きの最新は 2026-12-07T22:48:41Z = SOUR）。entries は published の降順（XML の実測）。report 64 行は sortBy=submittedDate と書くが、XML の link に sortBy のパラメータは無い（請求の指定は未確認）。
+  - **クエリが昼と違うことの断り**: 昼は 3 本・各 60 件・q-bio.BM/cs.LG/stat.ML/physics.chem-ph・all: の語（report 65 行）。夕は 2 本・各 40 件・q-bio.QM/cs.LG/physics.chem-ph・abs: の語。「同じ窓で取りこぼした」とは言い切れない（report 65 行・L77）。
+  - **3 つの鍵の照合（L55）**: 取得物 80 件（重複を除いて 68 件）を、現在の台帳（origin/main 2670437）と arXiv 番号・DOI（10.48550/arXiv.〈番号〉）・題名（先頭 6 語の正規化）で照合した（18:02:52 JST・この節で数え直した）: **命中 10 件**（2609.14360, 2610.02249, 2610.06282, 2610.12694, 2610.40264, 2611.03308, 2611.28096, 2611.40614, 2611.40991, 2612.12176。3 つの鍵とも命中・すべて表の行にある）。**58 件は台帳に無い**（番号の一覧は k1_f95ab6dd/evidence_arxiv.json・リポジトリの外）。範囲内かの判定はこのカードでは行わない。夕 ① の判定は**分野内の新着 1 件 SOUR**（report 12・64 行）。
+- **SOUR（arXiv 2612.12176）の新着の記録**: 夕 ① の取得時点で台帳に無かった（git grep 2612.12176 = 0 hit・SOUR の語 0 hit・report 64 行）。判定（report 108 行の文面の転記）: 「読んだ範囲 = arXiv の要旨と GitHub の README ／ 判定 = 範囲内 ／ 採否 = 凍結前は不採。理由は規則の灰色と日程」。表の行は SOUR の文書の PR（[#451](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/451)）で足した（135 番・MERGED 12/09 17:53:51 JST。この節を書くときに数え直した: 現在の 174 行）。research 文書: `sour-spectrum-conditioned-generation.md`（#450）。
+- **Crossref 命中 2 件の判定（昼の持ち越し・夕 ① の Claude Q3 の文面の転記）**:
+  - SimMS-GPU（10.26434/chemrxiv.15013521/v1）: 「読んだ範囲 = Crossref の題名と要旨 ／ 判定 = 周辺（評価・分割の道具） ／ 採否 = 不採 ／ v3 で測る案なし」（report 99 行）。
+  - Girard T（10.26434/chemrxiv.15013454/v1）: 「読んだ範囲 = 題名と要旨 ／ 判定 = 範囲外 ／ 不採」（report 100 行）。
+  - 2 件の DOI は昼の検索記録（現在の 261・262 行）にある。この節は判定の転記だけで、表の行は足さない・新しい判定の文は無い。
