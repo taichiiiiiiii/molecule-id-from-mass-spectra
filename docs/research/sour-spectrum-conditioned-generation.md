@@ -45,7 +45,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 - 【C】Phase 2 の学習の view は、どれも断片ピークを 1 本ずつ確率 0.7 で落とす（「Every training view independently drops each fragment peak with probability 0.7」付録 B.3、T:545。付録 B.1、T:461 は「on every view」。`configs/mist/canopus/phase2.yaml:17-18` は `spectrum_probability: 1.0`・`peak_drop_probability: 0.7`）。照会の view だけに限った操作ではない
 - 著者の記述: 照会の正解の構造・指紋は、候補の並べ方・擬似ラベルの選び方・損失のどれにも使わない（本文 §3 の冒頭・付録 B.2、T:105・T:523。README.md:43 は「Both phases see the test spectra but not their labels」）
 - 【C】単一照会の適応: 照会 1 本ごとに共有の土台から別々に微調整し、指紋を出したら更新した重みを捨てる（本文 §3.3・付録 B.4、T:154・T:550）。Phase 1 の更新は 128（MassSpecGym）・384（NPLIB1）回、Phase 2 は 16・96 回（付録 B.4 表 6、T:572・T:577）
-- 学習の量（全照会をまとめる設定）: Phase 1 は 80,000（MassSpecGym）・30,000（NPLIB1）更新、Phase 2 は 500・400 更新。Phase 1 は bfloat16、Phase 2 は float32（両方のデータセットの値は付録 B.2、T:514-515。NPLIB1 の 30,000・400 と精度は `configs/mist/canopus/phase1.yaml:55,59`・`phase2.yaml:49,53` にもある）
+- 学習の量（全照会をまとめる設定）: Phase 1 は 80,000（MassSpecGym）・30,000（NPLIB1）更新、Phase 2 は 500・400 更新。Phase 1 は bfloat16、Phase 2 は float32（両方のデータセットの値は付録 B.2、T:500（表 5）・T:514-515。NPLIB1 の 30,000・400 と精度は `configs/mist/canopus/phase1.yaml:55,59`・`phase2.yaml:49,53` にもある）
 - エンコーダは 72.3M パラメータ（付録 B.1、T:452）
 
 ### デコーダの側
@@ -54,7 +54,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 - 中間学習（mid-training）: SAFE-GPT から一様に取った 1 億分子で、指紋のビットを誤りの模型 Π で乱して学習する（本文 §4.2 式 8・9、T:164-168）。Π は、**適応の後のエンコーダ E_θ2** がラベル付きの学習スペクトルに出した予測から作り、検証スペクトルで較正する（本文 §4.2・図 3 の説明文・付録 C.1、T:164-167・T:97・T:603-607）。照会のスペクトルは入力にしないが、Π の元の E_θ2 は【C】で作ったもの
 - 事後学習（post-training）: ラベル付きの学習の組 (y, x) に、x の指紋の近傍から誤った構造 x′ を取り、G(x′) と y のピークの一致・不一致から原子ごとの keep・edit の手がかりを作り、足した 2 ブロックと 308 個の feedback トークンだけを学習する。ほかの重みは凍結（本文 §4.3 式 10・付録 C.2、T:170-174・T:660-673）。接頭の指紋は学習スペクトルに対するエンコーダの予測で、`scripts/06_train_decoder.sh:23-26` は適応の後の `mist_${DS}_sour.ckpt` を渡す
 - 学習の量: 事前学習 500,000 更新 × 全体 batch 1,920（6 GPU）、中間学習 78,125 更新 × 1,280（4 GPU）、事後学習 12,000（MassSpecGym）・8,000（NPLIB1）更新 × 128（4 GPU）（付録 C.1 表 7 と直後の段、T:646-658）。修正の組は 1,648,746（MassSpecGym）・1,030,051（NPLIB1）（付録 C.2、T:662-666）
-- 表 7 の事前学習は「per-device batch 64・accumulation 5」（T:649-650）、`configs/sour/pretrain.yaml:11-12` は `per_device_train_batch_size: 40`・`global_batch_size: 1920`。1 GPU あたりの数が論文と設定ファイルで違う（全体 batch 1,920 は同じ）
+- 表 7 の事前学習は「per-device batch 64・accumulation 5」（T:649-650）、`configs/sour/pretrain.yaml:11-12` は `per_device_train_batch_size: 40`・`global_batch_size: 1920`。1 GPU あたりの数が論文と設定ファイルで違う（全体 batch 1,920 は同じ。論文の側は T:651）
 
 ### 推論
 
@@ -84,7 +84,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 - 主催者の回答: 「Yes, automated, unsupervised processing across test spectra at inference time is allowed.」（rules-and-deps.md:71。752297、id 3544964）。同じ形を問うた 751373 への「yes its allowed」（rules-and-deps.md:73）
 - **書いていないこと**: 「推論のときに test のスペクトルだけでモデルの重みや埋め込みを更新すること（test-time adaptation）」（rules-and-deps.md:77）。この点は 748882 で質問が出ていて、「取った 135 件の話題の主催者のコメント 112 件に、この点への答えは無い」（rules-and-deps.md:78。その後に増えた話題は、このカードでは開いていない）。「だから『可』とは書かない。#195 C2 の条件（A6 で可と確かめられたときだけ候補にする）に照らすと、**今は候補にしない**」（rules-and-deps.md:79）
 - 擬似ラベル: 名指しした文は「上の 3 ページにも 135 件の話題の主催者のコメントにも無い」。「unsupervised processing」に入るかは「**解釈になるので決めない**」（rules-and-deps.md:80。範囲は同じ文書を書いた時点のもの）
-- SOUR の段との対応: (b) の【C】の段（D_qry,spec で学習する Phase 1、擬似ラベルで学習する Phase 2、単一照会の適応）は、照会のスペクトルに依って重みを更新する（段の中身の出典は (b) の各行）。**当てはめ（推論）**: これを rules-and-deps.md:77 の「書いていないこと」（test-time adaptation）の側に置く。著者も自分の手法を test-time adaptation・test-time training と呼ぶ（本文 §1・§2、T:36・T:79）。ただし rules-and-deps.md:77 の文は「test のスペクトル**だけ**で」で、SOUR の Phase 1 は照会で選んだ合成データとラベル付きの学習データで（式 4 の前、T:122）、Phase 2 は擬似ラベルを付けた照会とラベル付きの学習データで（式 6、T:145-150）学習するので、文字どおりには同じ形ではない。Phase 2 は rules-and-deps.md:80 の擬似ラベルにも当たる（同じく当てはめ）
+- SOUR の段との対応: (b) の【C】の段（D_real ∪ D_nbr ∪ D_qry,spec で学習する Phase 1〈本文 §3.1、T:122・付録 B.2、T:467。照会に依るのは D_qry,spec で、D_nbr は学習データだけに依る・付録 D.5、T:880〉、擬似ラベルで学習する Phase 2、単一照会の適応）は、照会のスペクトルに依って重みを更新する（段の中身の出典は (b) の各行）。**当てはめ（推論）**: これを rules-and-deps.md:77 の「書いていないこと」（test-time adaptation）の側に置く。著者も自分の手法を test-time adaptation・test-time training と呼ぶ（本文 §1・§2、T:36・T:79）。ただし rules-and-deps.md:77 の文は「test のスペクトル**だけ**で」で、SOUR の Phase 1 は照会で選んだ合成データ（D_qry,spec）・学習の近傍の合成データ（D_nbr）・ラベル付きの学習データで（式 4 の前、T:122）、Phase 2 は擬似ラベルを付けた照会とラベル付きの学習データで（式 6、T:145-150）学習するので、文字どおりには同じ形ではない。Phase 2 は rules-and-deps.md:80 の擬似ラベルにも当たる（同じく当てはめ）
 - この当てはめの下で、【C】の段は rules-and-deps.md:79 の文のとおり**今は候補にしない**（慎重な側に置いた扱い。主催者の回答で決まるまで動かさない）
 - 読み（推論。決定ではない）: 隠れテストは再実行のときにだけ渡る（rules-and-deps.md:66-68）ので、【C】の段をこの競技で動かす形は、合成データの生成とエンコーダの学習をノートの再実行の中で行う形になる。論文どおりに組む場合は、E_θ2 から作る誤りの模型 Π の作り直し・デコーダの中間学習（78,125 更新 × 1,280、4 GPU。付録 C.1、T:646-658）・事後学習（接頭の指紋が E_θ2 の予測。`scripts/06_train_decoder.sh:23-26`）も E_θ2 の後に来る（本文 §4.2、T:164-167。README.md:51）。その所要時間は測っていない
 - 【B】の段（重みを動かさない推論時の修正と並べ替え、本文 §4.4、T:178-179）が rules-and-deps.md のどの文に当たるかは、この文書では決めない
@@ -114,7 +114,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 ## (e) 採否
 
 - **凍結（12/12 00:00 JST）の前は採らない。理由は規則の灰色と日程。**（計画 2026-12-09 夕 項目 1 の文。元は report_2026-12-09_eve.md 108 行「採否 = 凍結前は不採。理由は規則の灰色と日程」）
-- 規則の灰色: (c) のとおり、【C】の段は rules-and-deps.md:77-80 の「書いていないこと」に当たり、同 79 行の文で今は候補にしない
+- 規則の灰色: (c) のとおり、【C】の段を rules-and-deps.md:77-80 の「書いていないこと」の側に置く（**当てはめ（推論）**。(c) 節の「SOUR の段との対応」の行）。この当てはめの下で、同 79 行の文のとおり今は候補にしない
 - 日程にかかわる規模（著者の値。所要時間は**測っていない**）
   - デコーダの事前学習: 約 11.7 億分子のコーパスから 9.6 億回の提示（500,000 更新 × 1,920）、6 GPU（付録 C.1 表 7 と直後の段、T:646-658。README.md:50）
   - 中間学習: 1 億分子・78,125 更新 × 1,280、4 GPU（付録 C.1、T:646-658。README.md:51）
