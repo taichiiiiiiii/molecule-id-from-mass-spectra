@@ -246,3 +246,18 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 - **bioRxiv**（`api.biorxiv.org/details/biorxiv/2026-12-07/2026-12-09`）: 全 **337 件**（うち新規 219）を取得。`mass spectrom|MS/MS|metabolit|spectral librar|structure elucidation|molecular fingerprint` に当たったのは **13 件**。手法の論文は 2 件で、どちらも**範囲外**・台帳に無い（DOI・題名で照合）: `10.64898/2026.12.03.770569`（FLEXploDIA、dia-PASEF の測定の設計。プロテオミクス）、`10.64898/2026.12.04.771382`（Fatty Acylizer、脂質の脂肪酸アシルの組成の推定）。残り 11 件は質量分析を道具に使う生物学の応用
 - **ChemRxiv**: **取得できず**（public API が HTTP 403）。推測で補っていない
 - 既読の照合は arXiv 番号・DOI・題名の 3 つ（L55）。この節を書くときに、上の 4 件の番号・DOI の末尾・呼び名で origin/main（d6cb6ec）の全体を `git grep -i` して 0 件を確かめた
+
+## 検索の記録（2026-12-09 昼）
+
+計画 2026-12-09 昼 項目 3（#448）。12/09 昼 ① の調査の記録（report_2026-12-09_noon.md 65 行・リポジトリの外。生データ: research_noon/papers_1209noon_raw.json・raw_arxiv_*.xml・raw_biorxiv.json・raw_biorxiv_p2.json・chemrxiv_crossref_attempt.json・raw_chemrxiv_crossref_all.json・取得 10:1x〜10:3x JST）の実数を写した。**この回（#448）で arXiv・bioRxiv の検索はやり直していない**。新しい取得は下の Crossref の残りの取り直しだけ。分野内（MS/MS から小分子の構造を当てる話）の新着は 0 件で、この記録から足した行は無い。
+
+- **arXiv**（3 クエリ: カテゴリ付き submitted/updated・カテゴリなし submitted・各 60 件）: 窓内（2026-12-07 12:00 UTC 以降）の新着・改版 **0 件**。カテゴリ付きの最新 published は 2026-11-30 のまま（MS-AGG 2611.40614・GlycoGen 2611.40991・台帳入り済み）。カテゴリなしの最新は 2026-12-07 03:13 UTC の 2612.10252（朝記録済み・範囲外）。
+- **ChemRxiv 直接 API**: 再び HTTP 403（2 回目・未取得）。
+- **ChemRxiv の別経路 Crossref**（prefix 10.26434・from-created-date 2026-12-07・sort=created&order=desc）: ① の 1 回目 10:30 ごろは 429（応答未保存）→ 記録保存つきの再試行で HTTP 200・**30/139 件取得**（10:38 JST・chemrxiv_crossref_attempt.json・すべて created 12-08）。厳密語組の命中 3 件はすべて範囲外（① の判定の記録）: 10.26434/chemrxiv.15013533/v1（SrTiO3 光触媒の H2 生成・ICP-MS は道具）・15013531/v1（抗 Candida 活性の QSAR で植物マトリクスを優先順位づけ）・15013528/v1（ニトロソアミンの SQ-LC-MS 微量定量法）。3 件とも台帳に DOI・タイトルなし。残り 109 件は ① の回では 429×2 で未取得（範囲の欠け）。
+- **残り 109 件の再取得（この回・12/09 11:55:20 JST）**: 同じ問い合わせ（同じ並び sort=created&order=desc）に until-created-date:2026-12-09 を追加固定・offset 30・rows 200。HTTP 200。**total-results T=139（朝の 139 から変わず）・取得 n=109 件・未取得 m=0 件（n + m = T − 30 = 109）**。最初の 30 件との DOI の重複 0。前の 2 試行はローカル TLS エラー（SSL 証明書検証・curl の OCSP オプション）で API 未到達。429 は無し（60 秒あけての再試行は使っていない）。記録: research_noon/chemrxiv_crossref_rest_attempt.json・raw_chemrxiv_crossref_rest.json（sha256 は attempt json に記録）・chemrxiv_crossref_rest_hits.json。
+  - 厳密語組の正規表現 `mass spectrom|MS/MS|metabolit|spectral librar|structure elucidation|molecular fingerprint`（大文字小文字を区別しない・題名＋要旨〈Crossref の abstract は JATS XML のまま〉）で **命中 2 件**:
+    - `10.26434/chemrxiv.15013521/v1`「SimMS-GPU: Fast Exact Myopic MCES at Ten-Million-Pair Scale」（created 2026-12-08T07:11:11Z・一致した語: mass spectrom）。台帳との照合: arXiv id 該当なし（ChemRxiv）・DOI 0 hit・題名 0 hit → **未読**。
+    - `10.26434/chemrxiv.15013454/v1`「Development of a capillary LC-MS platform for sensitive determination of Girard T derivatized oxysterols in human liver organoids」（created 2026-12-07T09:06:46Z・一致した語: mass spectrom, metabolit）。台帳との照合: arXiv id 該当なし（ChemRxiv）・DOI 0 hit・題名 0 hit → **未読**。
+  - **範囲内かの判定は未実施（夕の ① の判断節へ渡す）。** 新しい docs/research の文書は作らない・v3 で測る案は書かない。補足: 手法名 "myopic MCES" は docs に 2 か所出る（np-domain-shift.md:49・split-drift.md:17）が、MassSpecGym などの手法の記述で、命中 2 件の DOI・題名は台帳・docs に無い（origin/main 1821fc1 全体を git grep -i: 15013521・15013454・SimMS・Girard = 0 hit）。
+- **bioRxiv**（① の記録）: 窓 2026-12-08〜12-09・total 51・**51 件全取得**（30+21）。厳密語組で**命中 3 件**（① の判定ではすべて範囲外）: 10.64898/2026.12.04.771321（mass spectrom 一致・線虫の IL-25 抑制）・771505（metabolit 一致・AtMYB41 の suberin 形成）・771493（metabolit 一致・窒素制御/FNR 代謝）。3 件とも台帳に DOI なし。`metabolom|proteom` を足した広い語組では **7 件**（追加の 4 件: 771231・771967・770488・771431・いずれも ① の記録では範囲外）。
+- 既読の照合は arXiv 番号・DOI・題名の 3 つ（L55）。checker: `scripts/research/papers_index_check.py` をこの回に回して **missing 0**（実行結果は PR #448 の本文に記録）。
