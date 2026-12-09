@@ -1,6 +1,6 @@
 # SOUR（arXiv 2612.12176）: 照会のスペクトルに合わせて合成データを選ぶ構造生成 — 読んだ範囲・規則との関係・凍結の後に測るとしたらの形
 
-Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。**この文書では何も決めない・学習しない・事前登録しない・コードを実行しない。** 提出・Kaggle への push・GPU は 0。下の数はすべて論文か README の著者の値で、こちらでは再現していない。
+Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。**この文書では何も決めない・学習しない・事前登録しない・コードを実行しない。** 提出・Kaggle への push・GPU は 0。下の精度・件数・計算の量の数は、論文・README・公開コードの記述の値で、こちらでは再現していない。
 
 略記: 「本文 §x（T:行）」の T は、PDF から取り出した文字のファイル `pdf_text.txt`（891 行）の行番号。`README.md:行` などは、(a) に書いたコミットのファイルの行番号。「照会」は、解釈する対象のスペクトル（論文の test query）。
 
@@ -20,7 +20,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
   - 論文の図（文字の取り出しなので、図は説明文と図の中の文字の断片だけ）。表 2・3・5・6 は取り出しで列がずれた所があり、下の数は本文の文か README の表から取った
   - 取り出しの道具が行の途中で切った 2 か所の後ろ: §5.3 の「Encoder-side improvements」の段の終わり（T:238、「state-of-the-art exact-match accuracies amo」の後ろ）と、付録 A.2 の第 2 段の終わり（T:426、「validation checks confirm that encoder performance i」の後ろ）
   - コード: `src/` の下の Python（`src/sour/download.py` を除く。保存しただけ）・`configs/*/msg/` の yaml・`tests/`・`data/exclude_inchikey.csv`・画像・npz
-  - 取得していないもの: Zenodo の 2 つの記録（README.md:258-263 が挙げる重み・合成データ・前処理済みデータ）、`coleygroup/MIST` と `ms-pred` と `datamol-io/safe` のリポジトリ、GLACIER の論文、SAFE-GPT のデータ、PubChem の `CID-SMILES.gz`
+  - 取得していないもの: Zenodo の 2 つの記録（README.md:256-263 が挙げる重み・合成データ・前処理済みデータ）、`coleygroup/MIST` と `ms-pred` と `datamol-io/safe` のリポジトリ、GLACIER の論文、SAFE-GPT のデータ、PubChem の `CID-SMILES.gz`
 - 保存先（リポジトリの外）: `~/.hermes/profiles/massspec/workspace/casmi_daily/research_1209eve/sour/`
 
 ## (b) 手法の段（著者の記述。1 行ごとに出典）
@@ -42,10 +42,10 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 - 【C】照会の近傍 D_qry,spec: 照会ごとに、中性の前駆体質量の窓（MassSpecGym ±0.01 Da・NPLIB1 ±0.1 Da）に入る P の構造を、照会の付加イオンと装置で GLACIER に出させ、0.1 m/z の bin の cosine で照会のスペクトルに近い順に K_qry 件（64・2,048）取り、5 条件で出し直す（本文 §3.1 式 2・3・付録 A.2、T:114-122・T:426。`scripts/03_build_synthetic.sh:18-21` は「for every test query」と記し `--test-cache data/compact/$DS/test` を渡す。同 37-38 行は `--conditioning test_queries`）
 - 【C】Phase 1: MIST No-aug. から始め、D_real（ラベル付きの学習）∪ D_nbr ∪ D_qry,spec で重みを更新して E_θ1 を得る（本文 §3.1 式 4・付録 B.2、T:124-131・T:467。`configs/mist/canopus/phase1.yaml:28` は `allow_test_conditioning: true`、同 30-32 行が `query` の源）
 - 【C】Phase 2: E_θ1 が照会のスペクトルから出した指紋で、同じ質量の窓の構造を soft Tanimoto で並べ、スペクトルの順位と RRF（κ = 60）で合わせ、上位 10 件の指紋の medoid を照会の擬似ラベルにする。その後、（照会のスペクトル、擬似ラベル）の組とラベル付きの学習データで重みを更新して E_θ2 を得る（本文 §3.2 式 5・6・付録 B.2 式 12、T:136-152・T:519-523。`scripts/04_train_mist.sh:20-28` は test の cache を `--allow-test-input` で読み、`sour-pseudolabel` に `--test-cache` を渡す。`configs/mist/canopus/phase2.yaml:30-32` が `pseudolabels` の源）
-- 【C】Phase 2 の学習では、照会のスペクトルの断片ピークを確率 0.7 で落とした view を使う（付録 B.1、T:461。`configs/mist/canopus/phase2.yaml:18`）
+- 【C】Phase 2 の学習の view は、どれも断片ピークを 1 本ずつ確率 0.7 で落とす（「Every training view independently drops each fragment peak with probability 0.7」付録 B.3、T:545。付録 B.1、T:461 は「on every view」。`configs/mist/canopus/phase2.yaml:17-18` は `spectrum_probability: 1.0`・`peak_drop_probability: 0.7`）。照会の view だけに限った操作ではない
 - 著者の記述: 照会の正解の構造・指紋は、候補の並べ方・擬似ラベルの選び方・損失のどれにも使わない（本文 §3 の冒頭・付録 B.2、T:105・T:523。README.md:43 は「Both phases see the test spectra but not their labels」）
 - 【C】単一照会の適応: 照会 1 本ごとに共有の土台から別々に微調整し、指紋を出したら更新した重みを捨てる（本文 §3.3・付録 B.4、T:154・T:550）。Phase 1 の更新は 128（MassSpecGym）・384（NPLIB1）回、Phase 2 は 16・96 回（付録 B.4 表 6、T:572・T:577）
-- 学習の量（全照会をまとめる設定）: Phase 1 は 80,000（MassSpecGym）・30,000（NPLIB1）更新、Phase 2 は 500・400 更新。Phase 1 は bfloat16、Phase 2 は float32（付録 B.2、T:514-515。`configs/mist/canopus/phase1.yaml:55,59`・`phase2.yaml:49,53`）
+- 学習の量（全照会をまとめる設定）: Phase 1 は 80,000（MassSpecGym）・30,000（NPLIB1）更新、Phase 2 は 500・400 更新。Phase 1 は bfloat16、Phase 2 は float32（両方のデータセットの値は付録 B.2、T:514-515。NPLIB1 の 30,000・400 と精度は `configs/mist/canopus/phase1.yaml:55,59`・`phase2.yaml:49,53` にもある）
 - エンコーダは 72.3M パラメータ（付録 B.1、T:452）
 
 ### デコーダの側
@@ -82,11 +82,11 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 
 - 隠れテストのスペクトルは、再実行のときにだけノートに渡る（rules-and-deps.md:66-68。Data ページの文と、主催者の確認 756064 id 3553096）
 - 主催者の回答: 「Yes, automated, unsupervised processing across test spectra at inference time is allowed.」（rules-and-deps.md:71。752297、id 3544964）。同じ形を問うた 751373 への「yes its allowed」（rules-and-deps.md:73）
-- **書いていないこと**: 「推論のときに test のスペクトルだけでモデルの重みや埋め込みを更新すること（test-time adaptation）」（rules-and-deps.md:77）。この点は 748882 で質問が出ていて、主催者のコメントに答えは無い（rules-and-deps.md:78）。「だから『可』とは書かない。#195 C2 の条件（A6 で可と確かめられたときだけ候補にする）に照らすと、**今は候補にしない**」（rules-and-deps.md:79）
-- 擬似ラベル: 名指しした文は規則のページにも主催者のコメントにも無く、「unsupervised processing」に入るかは「**解釈になるので決めない**」（rules-and-deps.md:80）
-- SOUR の段との対応: (b) の【C】の段（D_qry,spec で学習する Phase 1、擬似ラベルで学習する Phase 2、単一照会の適応）は、照会のスペクトルに依って重みを更新する。これは rules-and-deps.md:77 の「書いていないこと」の形で、Phase 2 は rules-and-deps.md:80 の擬似ラベルの形でもある（段の中身の出典は (b) の各行）
-- したがって【C】の段は、rules-and-deps.md:79 の文のとおり**今は候補にしない**
-- 読み（推論。決定ではない）: 隠れテストは再実行のときにだけ渡る（rules-and-deps.md:66-68）ので、【C】の段をこの競技で動かす形は、合成データの生成とエンコーダの学習をノートの再実行の中で行う形になる。その所要時間は測っていない
+- **書いていないこと**: 「推論のときに test のスペクトルだけでモデルの重みや埋め込みを更新すること（test-time adaptation）」（rules-and-deps.md:77）。この点は 748882 で質問が出ていて、「取った 135 件の話題の主催者のコメント 112 件に、この点への答えは無い」（rules-and-deps.md:78。その後に増えた話題は、このカードでは開いていない）。「だから『可』とは書かない。#195 C2 の条件（A6 で可と確かめられたときだけ候補にする）に照らすと、**今は候補にしない**」（rules-and-deps.md:79）
+- 擬似ラベル: 名指しした文は「上の 3 ページにも 135 件の話題の主催者のコメントにも無い」。「unsupervised processing」に入るかは「**解釈になるので決めない**」（rules-and-deps.md:80。範囲は同じ文書を書いた時点のもの）
+- SOUR の段との対応: (b) の【C】の段（D_qry,spec で学習する Phase 1、擬似ラベルで学習する Phase 2、単一照会の適応）は、照会のスペクトルに依って重みを更新する（段の中身の出典は (b) の各行）。**当てはめ（推論）**: これを rules-and-deps.md:77 の「書いていないこと」（test-time adaptation）の側に置く。著者も自分の手法を test-time adaptation・test-time training と呼ぶ（本文 §1・§2、T:36・T:79）。ただし rules-and-deps.md:77 の文は「test のスペクトル**だけ**で」で、SOUR の Phase 1 は照会で選んだ合成データとラベル付きの学習データで（式 4 の前、T:122）、Phase 2 は擬似ラベルを付けた照会とラベル付きの学習データで（式 6、T:145-150）学習するので、文字どおりには同じ形ではない。Phase 2 は rules-and-deps.md:80 の擬似ラベルにも当たる（同じく当てはめ）
+- この当てはめの下で、【C】の段は rules-and-deps.md:79 の文のとおり**今は候補にしない**（慎重な側に置いた扱い。主催者の回答で決まるまで動かさない）
+- 読み（推論。決定ではない）: 隠れテストは再実行のときにだけ渡る（rules-and-deps.md:66-68）ので、【C】の段をこの競技で動かす形は、合成データの生成とエンコーダの学習をノートの再実行の中で行う形になる。論文どおりに組む場合は、E_θ2 から作る誤りの模型 Π の作り直し・デコーダの中間学習（78,125 更新 × 1,280、4 GPU。付録 C.1、T:646-658）・事後学習（接頭の指紋が E_θ2 の予測。`scripts/06_train_decoder.sh:23-26`）も E_θ2 の後に来る（本文 §4.2、T:164-167。README.md:51）。その所要時間は測っていない
 - 【B】の段（重みを動かさない推論時の修正と並べ替え、本文 §4.4、T:178-179）が rules-and-deps.md のどの文に当たるかは、この文書では決めない
 - 公開の重みについて: 公開の MIST^SOUR の重みは、MassSpecGym と NPLIB1 の test のスペクトルで Phase 1・2 を行ったもの（README.md:269-270・`scripts/04_train_mist.sh:20-28`）。この競技のデータに対する値は論文にも README にも無い（論文の評価はこの 2 つのベンチマークだけ。本文 §5.1、T:183）
 - 再現性とライセンスの条文は rules-and-deps.md:85-89（2.5.a.1・2.5.a.3・2.5.b・2.8.a.1・3.6.c）。SOUR がこれらに当たるかの判定は、この文書ではしない（確かめられた範囲は (d)）
@@ -119,7 +119,7 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
   - デコーダの事前学習: 約 11.7 億分子のコーパスから 9.6 億回の提示（500,000 更新 × 1,920）、6 GPU（付録 C.1 表 7 と直後の段、T:646-658。README.md:50）
   - 中間学習: 1 億分子・78,125 更新 × 1,280、4 GPU（付録 C.1、T:646-658。README.md:51）
   - PubChem のライブラリ: 約 1.19 億構造の標準化・約 60 GB（`scripts/02_build_library.sh:3-6`）
-  - Phase 1 の合成スペクトル: MassSpecGym 500 万本（照会 2,538,635 ＋ 学習の近傍 2,461,365）、NPLIB1 13,205,630 本（照会 7,654,065 ＋ 学習の近傍 5,551,565）（付録 A.2、T:430。README.md:267-268）
+  - Phase 1 の合成スペクトル: MassSpecGym 500 万本（照会 2,538,635 ＋ 学習の近傍 2,461,365）、NPLIB1 13,205,630 本（照会 7,654,065 ＋ 学習の近傍 5,551,565）（付録 A.2、T:430。照会の 7,654,065 は付録 D.5、T:880 と README.md:267）
   - この Mac や Kaggle の GPU での所要時間、ms-pred の DGL の依存がこの Mac で動くかは、測っていない・試していない
 - 公開の重みは MassSpecGym と NPLIB1 向けで、この競技のデータへ移した値は論文にも README にも無い（(c) の「公開の重みについて」の行）
 
@@ -129,9 +129,9 @@ Issue #450（親 #3）。計画 2026-12-09 夕 項目 1（調査の項目）。*
 - 注意（(b) から）: 論文のデコーダの中間学習の Π と事後学習の接頭の指紋は、適応の後の E_θ2 から作られている（本文 §4.2、T:164-167。`scripts/06_train_decoder.sh:23-26`）。【A】だけで組む場合は、Π と接頭の指紋を照会に依らないエンコーダから作り直す形になる（その形の値は論文に無い。T:448 の行も E_θ2 由来のデコーダ）
 - 生成器は候補の源なので、#369 CH2 と同じ形で測る（`c3-ch2-edit-reach.md:26` の C1・C2 の形）
   - v3_c2（正解を候補から除いた集合）で、正解への到達率と順位
-  - v3_c1（正解を残した集合）で、同じ合流による悪化
-- 採否の規則は既存のものを使う: 型すべてで（新 − 対照）の 95% 区間の下限 ≥ −0.02、かつ 1 つ以上で下限 > 0（`glacier-iceberg-provenance.md:99`）
-- 答えの出所 × 参照の有無の全組み合わせを別々に出す: v3_c1・v3_c2・enveda_v1 型（プールにあり・参照なし）・v3_c2n（`diagnostic-reporters.md:104`）
+  - v3_c1（正解を残した集合）で、生成器の候補を既存の候補に足したことによる順位の悪化（C1 の害）
+- 採否の規則は既存のものを使う: 4 集合 v3_c1・v3_c2・enveda_v1・v3_c2n のすべてで（新 − 対照）の 95% CI 下限 ≥ −0.02、かつ 1 つ以上で下限 > 0（`glacier-iceberg-provenance.md:99`）
+- 答えの出所 × 参照の有無の全組み合わせを別々に出す: v3_c1（正解はプールにある・正解の参照は他の装置だけに残る）、v3_c2（正解がプールに無い）、enveda_v1（正解の参照を隠した集合）、v3_c2n（正解はプールにある・参照なし）（定義は `diagnostic-reporters.md:104` の文）
 - 事前登録に書くこと（ここでは項目だけ）
   - 検出の見込み: 動く照会の割合 × 偏り × 動きの大きさを、区間の幅と比べる（lessons.md の L62）
   - fold-safe: 学習に v3 の正解と fold 0 を入れない。全 train で学習した版は v3 に使わない（`spectral-degradation-aug.md:108` と同じ決まり）
