@@ -45,6 +45,18 @@
 - **事実メモ 2 本は #365 に未投稿のまま**: 時刻ゲートの全列挙（facts_af.md r3）と 765989 依存の対応表（r3）は、朝の独立レビュー 2×FAIL で #365 に投稿していない（run_2026-12-09_dawn.md 30・59 行）。
 - **LB**（CSV 2026-12-09T01:10:21 UTC・benchmark 1 行を含む 7,167 行。summary.json を `workspace/casmi_daily/research_noon/` に写した）: 銅の境目 716 位 = **0.531**・**0.531 の同点 1,020 チーム（211〜1230 位）**で境目は塊の内側（朝の 918 から +102）。自チームは 2468 位 taichiiiii **0.511**（TeamMemberUserNames で照合）。Public は採否にも最終 2 本にも使わない（オーナーの規則）。
 
+12/09 夕の事実（#452 で足した。12/09 18:01〜18:05 JST に PR #449・#451 を `gh pr view` で取り直し、research_1209eve/ に写した CSV・XML の数え直しとノートのセル比べで確かめた。どれも記録と docs の追記で、提出・Kaggle への push・Kaggle の GPU は 0）:
+
+- **昼 ③ の項目 1・2（facts_af r3・765989 対応表 r3）は 3 回目の独立レビューがどちらも FAIL**（major 1・minor 6・nit 3 / minor 2・nit 3）。L67 により #365 への投稿 0・直し 0・4 回目 0（run_2026-12-09_noon.md 5・18 行、report_2026-12-09_eve.md 35 行）。数・sha256・行番号・引用の中身に事実誤りの指摘は残っていない（run_noon 8・22 行）。
+- **昼 ③ の項目 3: [PR #449](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/449) MERGED**（merge 3106075・2026-12-09T03:22:37Z = 12:22:37 JST・head 32b5217・CI tests pass 2 回・独立レビュー 2×PASS。run_noon 43〜44・48〜49・51 行、report 36 行。18:04:44 JST に `gh pr view 449` で取り直した）。README・ノート表・台帳の同期＋Crossref 残り 109 件の取得（T=139・n=109・m=0・命中 k=2）。
+- **昼 ③ の項目 4: 未発動**（12:25〜14:01 JST の返事の見張り 105 回・変化なし。run_noon 60 行）。
+- **夕 ①: 提出・学習・判定・実験 0 本**（report_2026-12-09_eve.md 6 行）。**オーナーの返事は無い**（16:07 確認・report 8 行。このカードの関門 18:01:10 JST に再確認: #365 の id > 7529038113 のコメント 0 件・owner_approval 4384 B・PR #445 OPEN・コメント 0・レビュー 0）。
+- **夕 ①: 主催者の新規発言 0 件**（全 274 題の cc 差分＋8 題を開いた範囲。report 55 行）。**公開ノートに baseline（sanpier 0.531 系）より上の新しい構造は無い**（report 56 行。banany338 V3・listenj 2 本・ozertuu 新版・davutkursun 新版をこの PR でノート表に追記した〈19〜23 番〉。どれも定数・規則の変更・写しで、baseline より上の新しい構造は無い）。
+- **夕 ①: 論文の分野内の新着 1 件 SOUR（arXiv 2612.12176）**（範囲内・凍結前は不採。理由は規則の灰色と日程。判定は夕 ① の Claude Q3・report 98・108 行）。research 文書と台帳の 135 番の行は夕 ③ の項目 1（[PR #451](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/451)）で足した。
+- **夕 ③ の項目 1: [PR #451](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/pull/451) MERGED**（merge 2670437・2026-12-09T08:53:51Z = 17:53:51 JST・head 8c1ddf9。run_2026-12-09_eve.md 項目 1 の節、18:04:44 JST に `gh pr view 451` で取り直した）。`docs/research/sour-spectrum-conditioned-generation.md`＋台帳の 135 番の行。
+- **LB**（CSV 2026-12-09T07:08:44 UTC・benchmark 1 行を含む 7,182 行・チーム 7,181。research_1209eve/ に写し、18:02:06 JST に数え直した）: 銅の境目 718 位 = **0.531**・**0.531 の同点 1,085 チーム（231〜1315 位）**で境目は塊の内側。昼の 1,020（211〜1230 位）から **5 時間 58 分で +65**（CSV 01:10:21 → 07:08:44 UTC）。自チームは 2488 位 taichiiiii **0.511**（TeamMemberUserNames で照合・L74。昼 2468 位から 20 後退・チーム +15）。Public は採否にも最終 2 本にも使わない（オーナーの規則）。
+- **GPU 残り 23.43 h**（kaggle quota・report 29 行。昼から変化なし・GPU 実行 0）。
+
 12/08 夕〜12/09 朝の事実（#446 で足した。12/09 06:2x JST に 7 つのコメントの原文を `gh api` で、PR #442・#444・#445 を `gh pr view` で取って確かめた。どれも記録と docs の追記で、提出・Kaggle への push・Kaggle の GPU は 0（TC 06 の試走はローカルの MPS）。**いまの最終 2 本はオーナーの回答 (a) の T 59069840 ＋ 59130845**で、下の「12/12 Q0 の伺いの下書き」の推奨（V1 ＋ CH2 と S）はこの回答で置き換わった。Kaggle の画面で 2 本が選ばれているかは未確認）:
 
 - **オーナーの回答 (a)**（[#365 issuecomment-7521032718](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/365#issuecomment-7521032718)、12-09 00:01 JST）。伺った 3 択は (a) T 0.511（59069840）＋ T に自前スコアラーを入れた版 0.499（59130845）／(b) T ＋ 版 1＋CH2（0.468）／(c) 版 1＋CH2 ＋ 版 1。回答の原文は「a」と「再度計画を立てて、進めて下さい」。
