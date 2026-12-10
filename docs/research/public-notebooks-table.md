@@ -271,7 +271,7 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 >   - L83（12/11 04:00）を「その時刻までに提出する」線と読めば、提出 01:00 前後で収まる。「その時刻までに採点が終わる」線と読めば収まらない。
 >   - 提出区切り 12/11 12:00 には、どちらの読みでも収まる。
 > - つまり時間は決め手でなくなった。それでも出さない理由は、次の規則と適格性の問題が残るから。
-> 
+>
 > (a)〜(e) の再評価
 > - (a) 時間: 弱まった。commit が 50 分になり、L83 を「提出の線」と読めば間に合う。決め手から外す。
 > - (b) ノイズ帯: 書き直す。A との差は +0.006 で、ノイズ帯 0.002 を超える。ただしこれは Public の点数で、オーナー 11/22 の「Public の点数で採否を決めない」に当たる。Private で上か下かを示す証拠はない。採る根拠にならない点は変わらない。
@@ -280,12 +280,12 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 > - (e) fsr §14.2 L750: 変わらず。「0.531 以上の公開系は出さない」と同じ向きで、規則の文言を夜に解釈し直さない。
 > - (f) 新しい理由として、事前登録の規則 §14.1 の 2 で最終 2 本は A+T に確定済み。写しを出しても最終枠には入れられない。入れるなら規則を事後に変えることになる。枠に入らない提出は Public の点を見るだけで、改善ループとして意味がない。
 > - (g) A を置き換えるにはオーナーへの新しい伺いが要る。夜間は返事が見込めず、「新しい伺いは増やさない」方針にも反する。
-> 
+>
 > まとめ: (a)(c) は解けたが、(d)(f) は時刻と関係なく残る。夕 Q2 の判定は維持。
 
 ### LB の 0.531 の同点の塊（2026-12-10T13:14:24 UTC の CSV・12/10 夜に追加）
 
-- 夜 ① が取得した CSV の写し（`workspace/casmi_daily/e1_docs_1210night/nb_lb_1210night/lb_night/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T13:14:24.csv`・sha256 `f9479eadbfd9088a2474afdb8f4bbe58912c0bf0d7842a927fba9f706c0d5d53`・518,919 B〈wc -c〉・7,243 行）からこの節で直接数え直した（12/10 23:5x JST・記録: e1_docs_1210night/recount/recount_1210night.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,242**。
+- 夜 ① が取得した CSV の写し（`workspace/casmi_daily/e1_docs_1210night/nb_lb_1210night/lb_night/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T13:14:24.csv`・sha256 `f9479eadbfd9088a2474afdb8f4bbe58912c0bf0d7842a927fba9f706c0d5d53`・518,919 B〈wc -c〉・7,243 データ行〈ヘッダを除く行数・benchmark 1 行を含む・ファイルはヘッダを入れて 7,244 行・前の節と同じ数え方〉）からこの節で直接数え直した（12/10 23:5x JST・記録: e1_docs_1210night/recount/recount_1210night.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,242**。
 - **0.531 の同点 = 1,335 チーム（376〜1,710 位）**（夕 1,330〈07:22:13Z〉から +5）。**0.532 ちょうど = 115 チーム（261〜375 位）**（夕 83 → **+32/6 h**）。**0.532 以上 = 375 チーム**。**0.526 の同点 = 64 チーム（1,859〜1,922 位）**。**0.511 の同点 = 105 チーム（2,559〜2,663 位）**。
 - **銅の境目（上位 10%）: floor(0.1×N) = 724 位・ceil(0.1×N) = 725 位で、どちらの順位の点も 0.531**（この節で数え直した）。規約の注記: 日報 §1 の **725** は ceil、judge Q2 の **724** は floor（前の節までの規約 int(CSV 行数×0.10) = int(7243×0.10) = 724 とも一致）。**差は丸め規約の差で、点はどちらも 0.531**。この節は両方を記録し、どちらか一方を黙って採用しない（計画 §1・lessons L92 の記録事項）。
 - 自チームは **1915 位 / 7,242・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74。提出 18 回・最終提出 2026-12-09 17:06:16 UTC）。夕 1863/7,232（07:10:24Z CSV）から **52 後退・チーム +10**（report_night §1 の転記）。境目との差 **−0.005**。
@@ -297,3 +297,49 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 ### 参加者の開示題 766292 の削除（12/10 夜に追加）
 
 - **766292（Pink Matter V2 の開示題）は削除された**（report_night §5a の転記。`topics show` の題名 = "[Deleted Topic]"・commentCount 0・証拠: W/k1_topics_1210night/show/topic_766292.json・diff.json の gone_ids）。原因 = 作者側操作（夜 ① の記録）。pws §5.5 にも所在を記録する。
+
+## 取得 2026-12-11 朝（① 19:08〜19:11 UTC 取得・12/11 朝 #467 で追加）
+
+- 計画 2026-12-11 朝 項目 3（#467・カード t_741da72c）。朝 ① の調査（report_2026-12-11_dawn.md §1・§5a〜d・§7・リポジトリの外）の転記＋この節の証拠からの数え直し。証拠の写し: `workspace/casmi_daily/e1_docs_1211dawn/`（manifest.json＋SHA256SUMS・写し 2026-12-11 06:08:05 JST）。数え直しの記録: `e1_docs_1211dawn/recount/recount_1211dawn.json`（リポジトリの外）。前の節は書き換えない（30〜36 番はそのまま）。このカードは browser 0・ページの値は朝 ① の実測の転記。Kaggle API は読み取りの pull 1 回（Twelve-Model のソース保存・L90）。
+
+### 公開ノート top30 の差分（朝 ① の実測＋この節の数え直し）
+
+- **新規 1 = Twelve-Model**（slug `mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion`・題「CASMI26 · Twelve-Model Rank 2–25 Fusion」・作者 Mizero Lucky Gall・lastRunTime 2026-12-10 16:35:41.863000・totalVotes 4 = `t1_topics_1211dawn/kernels_top30_1211dawn.csv` 実測）https://www.kaggle.com/code/mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion 。数値: **ページ実測 Best Score 0.527（V5）・表示版に Public Score 無し（最新版は無採点）・A は 0.526**。Public は採否に使わない（11/22 規則）。ページの値は朝 ① の実測の転記（report §5c・タイトル照合の正の対照つき）。
+- ソース保存（このカードの pull・2026-12-11 06:08:26〜29 JST）: .ipynb sha256 `54592c9cede44613a608e6f454817f1193777844b8cba787f6f26fc49be3ae1a`・1,040,083 B〈wc -c〉・metadata id_no **134601730**・is_private false（公開ノート）。pull は最新版を取り metadata に版の欄が無いので、**V5 と一致するかは未確認**（judgment Q5）。ソースの本体は `workspace/casmi_daily/e1_docs_1211dawn/twelve/` にだけ保存し、PUBLIC リポジトリには置かない（slug・sha256・id_no だけの記録）。
+- 入力の diff（凍結記録 §4 との機械的な diff・この節で数え直した。基準: A = `a_freeze_1210dawn/a_inputs.json`・T = `k5_freeze_1209night/k5_inputs.json`）: **vs A（データセット 23＋カーネル 1）= データセット追加 1（`cosmorin/casmi26-neon-3neural-scorers`）・削除 0・共通 23、カーネル共通 1（`popwenman/casmi26-scorer-train-v80`）**。**vs T（データセット 15＋カーネル 1）= データセット追加 9・削除 0・共通 15、カーネル共通 1（v80）**。追加 9 = ahmedberatozer/casmi26-glacier・ahmedberatozer/casmi26-iceberg・cosmorin/casmi26-neon-3neural-scorers・ishankarnick/casmi26-vtpid・jnliang/casmi26-scorer-v10-fwdfrag・jnliang/casmi26-scorer-v11-isomercross・jnliang/casmi26-scorer-v7-crossphys・jnliang/casmi26-scorer-v7-xinst・jnliang/casmi26-scorer-v9-fwdfrag。
+- 読み（report §5c の転記）: cosmorin 開示の rank2〜25 Z-RRF を 12 スコアラーで実装した形。このカードは metadata と入力の diff だけを読み、セルは通して読んでいない = 中身は未確認。番号付きの表には行を足さない（新しい分類の判定はしない）。
+- 判定 = **記録のみ・写しを作らず push/提出しない**（凍結＋最終 2 本確定の転記・judgment_1211dawn.txt Q5・report §6）。
+- **脱落 1 = `mizeroluckygall/casmi26-e160-0-526-nb12-analog-channel`**（同作者。この節の top30 ref diff: 新規 1・脱落 1）。report_dawn §5c は「0.526 のまま窓外」と書く。**注記（食い違いの記録）**: 最後のページ実測（12/10 夜 `e1_docs_1210night/nb_lb_1210night/top30_measured.json`）は Public 0.527・Best 0.527 V5・Version 5 of 5・lastRunTime 2026-12-07 18:13:47.183000 で、report の「0.526」の表記と合わない（0.526 は slug の題と一致）。このカードはページを読み直していない = 現在の点は未確認。両方を記録し、判定はしない。
+- **top10 の lastRunTime 変化 0**（この節で dawn CSV の top10 を夜 top30_measured.json と ref で照合: 10/10 一致）。**baseline 超え（0.532 超）0**（report §5c の転記。この節で夜の top30_measured.json の最大点を数え直し: 0.532 = cosmorin・0.532 超は 0。Twelve-Model のページ実測は 0.527）。
+
+### LB の同点の塊（2026-12-10T19:08:09 UTC の CSV・12/11 朝に追加）
+
+- 朝 ① が取得した CSV（`workspace/casmi_daily/lb_1211dawn/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T19:08:09.csv`・sha256 `ffa2c75541d7870450eb29233981b6efb00cbdb330412dfc8b21711d065007f1`・519,596 B〈wc -c〉）からこの節で直接数え直した（2026-12-11 06:1x JST・記録: e1_docs_1211dawn/recount/recount_1211dawn.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,251**。
+- **0.531 の同点 = 1,259 チーム（505〜1,763 位）**。**0.532 ちょうど = 231 チーム（274〜504 位）**。**0.532 以上 = 504 チーム**。**0.526 の同点 = 60 チーム（1,903〜1,962 位）**。**0.511 の同点 = 105 チーム（2,573〜2,677 位）**。
+- **銅の境目（上位 10%）: floor(0.1×N) = 725 位・ceil(0.1×N) = 726 位で、どちらの順位の点も 0.531**（この節で数え直した）。規約: floor = floor(0.1×N)・ceil = ceil(0.1×N)。report §1 の「floor 725 / ceil 726」とこの節は一致する。境目は 0.531 の塊の内側。
+- 自チームは **1956 位 / 7,251・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74。提出 18 回・最終提出 2026-12-09 17:06:16 UTC）。
+- **1 位 0.591**（CSV 1 行目実測・TeamName `Aneesh & Yash & Vamshi`・夜から不変）。
+- 01:02 の CSV（`workspace/casmi_daily/lb_1210night_late/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T16:02:54.csv`・sha256 `1685ddcf0c091a31d783488373885f3d74d86f565bc0056fe67a506215d26cec`・519,118 B・N = 7,245・自 1935 位・この節で数え直した）との差分: **チーム +6・自チームの順位 +21（後退・点は不変）**。0.531 塊 **−43**（1,302→1,259）・0.532 塊 **+64**（167→231）・0.526 塊 −3（63→60）・0.511 塊 0（105）・≥0.532 **+68**（436→504）。時刻の差 2 h 58 m（16:02:54→19:08:09 UTC）。report §1・§5a の数はこの節の数え直しと一致する。
+- 前の節と同じ: 同点は先にその点に届いた順に並ぶ。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは位置の記録。
+
+### topics の増分（朝 ① の sweep・証拠 `workspace/casmi_daily/t1_topics_1211dawn/`）
+
+- **280 題（新規 0・削除 0）** = この節の snapshot_old/new の id 集合 diff（new []・gone []）。**Σ commentCount 641→642**（この節で数え直した）。**変化 1 題のみ = 742055 +1**（9→10・diff_changed.json と snapshot の diff が一致）。
+- 新規 1 コメント = 742055 の **3567048**（Sitraka_Forler・postDate 2026-12-10T14:51:50.983000 UTC・礼賛 1 文と自分の順位への発言・手法開示ではない・主催者ではない）。詳細は pws §5.6。
+- 正の対照: **742055 のパース件数 10 = commentCount 10**（この節で topic_742055.json を数え直した・キーは postDate/content・L82）。report §5b の「page1 再取得の id+cc 一致 20/20」は朝 ① の実測の転記。
+- **主催者（Marie Killian）の新規発言 0 件**（report §5b の転記。この節の変化題は 742055 のみで、新規コメントの投稿者は主催者ではない）。765989・765548・762314 の追聞は未回答のまま（report §5b の転記）。
+
+### 朝 ① の Claude 判断 §7 の転記（事実は上の節・この小節は判定の転記で新しい帰結文は 0）
+
+出典: judge ファイルの写し `workspace/casmi_daily/e1_docs_1211dawn/judge_dawn_1211_out.txt`（scratch/judge_dawn_1211_out.txt の写し・sha256 `a2fb6872f6fe8a9086fb8db32e2dcd84b2bf59de12edb6709d56cd2f37681a21`・12,245 B〈wc -c〉・写し 2026-12-11 06:08:05 JST）と report_2026-12-11_dawn.md §7（sha256 `b1bc5d88e8b2089b14ebc6728a73c3f14a8126e25208ca6b7fc08f867c67657e`・13,749 B）。以下は report §7 の原文の転記（Q1・Q2・リスクの行は ①〜③ の全文）:
+
+> - **Q1（766651・766605）: どちらも記録のみ。凍結前の今日も写し・学習・統合・投稿・提出をしない**。766651 の guarded fusion 実装は新規開発に当たり停止裁定と凍結に反する。766605 の alphafill-2d は本文だけでは T/A や 0.532 系統との関係を判定できない（A/T は 12/10 以前に確定した写しなので新データセットが入力である可能性は低い【推定・中身・ライセンス未取得】）。
+> - **Q2: §14 の最終 2 本（A＋T）と計画候補は不変**。銅見込みの一文だけを差し替え: 「19:08Z の Public LB（N=7251）で自チーム A=0.526 は 1956 位、銅の境目は 0.531（725/726 位）で差 0.005・約 1,230 チーム分。≥0.532 は 504 チームに増加（0.532 塊 約 +64/3h）で境目が締切前に 0.532 へ上がる可能性がある。Public 上の銅圏入りは見込めず、Private 変動による入賞にも根拠のある見込みはないため銅メダル見込みは『低（ほぼなし）』。最終 2 本の採否は Public 点数で変えない（11/22 決定維持）」。
+> - 【見落とした前提・リスクへ反映】① 画面選択がされないまま締切ると Auto（Public 上位 2 本と推定）で T が外れる恐れ → 12/14 18:00 JST 前にオーナーが A＋T を明示選択・確認。② 0.532 系統は共通の公開スタック由来で Private でもまとまって上がりうる → 順位変動を楽観しない。③ 元ノートが消えても提出済み 59612265 は消えないが、画面選択時に A・T が残っていることを目で確認。
+
+注記（食い違いの記録・判定はしない）: リスク①の「Auto（Public 上位 2 本と推定）で T が外れる恐れ」は項目 2 の再照合の実測と合わない。submissions の Public 上位 2 本は 59612265（0.526）= A と 59069840（0.511）= T で、その推定どおりなら Auto は A＋T になる（run_2026-12-11_dawn.md 項目 2「気づいた食い違い」・③ 見張りの submissions 実測）。自動選択の基準は規則に無いので、明示の選択を頼む理由は残る。#3 への訂正コメントは未投稿 → 昼 ① に回す（項目 2 の引き継ぎ）。
+
+### fsr §10(iv) 記録の義務のクローズ（12/11 朝 項目 1・投稿 2 件）
+
+- **抜け 2 種は投稿 2 件でクローズした**（項目 1・カード t_8e567c18）: #365（A）= comment **7600282752**・#312（T）= comment **7600283289**（created 2026-12-10T21:00:08Z / 21:00:09Z = 12/11 06:00:08 / 06:00:09 JST・締切 12/11 23:59 JST の約 18 h 前。このカードが 06:07:34 に gh api で実在と本文を確認・編集なし）。
+- 項目 2 の再照合（カード t_571f152c）: **対応表 11 行 = 閉じた 11・残る 0・未実施 0**（うち行 3・8・5・10 の 4 行は投稿 2 件の「記録の単位の解釈の明記」で閉じた・根拠 J2・オーナーの明示の承認は無い）。記録 = `workspace/casmi_daily/fsr_freeze_handoff_1211dawn.md`（19,404 B・sha256 `dd580f0de1c83e088e3c04ab038f17ea11fb30cf19ce7b283ff8654fcd2ee54b`）。最終 2 本の健全性（項目 2 (b)）: A・T とも COMPLETE・ipynb sha256 は凍結の pin と 2/2 一致・submissions の先頭 59612265・0.526・COMPLETE は不変。画面選択の状態は CLI から見えない（未確認）。
