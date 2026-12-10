@@ -217,9 +217,51 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - **終わりの条件の 3 つの対象のそれぞれに、出典つきの節がある。** 足りるかどうかは下の行のとおりここでは決めない。「上位チーム」かどうかは投稿者が自分で書いた点によるもので、LB とは照らしていない（§5.3）。12/08 の版のこの節にあった「ディスカッションでの上位チームの手がかりは未了。だから C3 はチェックしない」のうち、「後半の節が無い」という前提は、この追記で変わった
 - 残る限り: §1.1 と §5.3 の未確認（まとめの論文・開いていない題とコメント・全題は読んでいない）。「整理する」をどこまでで足りるとするか、**#195 の C3 にチェックを付けるかは、この文書では決めない**（計画 2026-12-10 夕 項目 3 のカードが判定する）
 
+### 5.5 12/10 夜の増分（新規 13 コメント・新規題 2・削除 1。12/10 夜 #465 で追加）
+
+- 出典: 夜 ① の topics 増分 sweep（report_2026-12-10_night.md §5a・リポジトリの外。証拠: `workspace/casmi_daily/k1_topics_1210night/`・45 ファイル＋manifest.json＋SHA256SUMS = 実測 47・manifest の generated_utc 2026-12-10T13:15:46Z）。**280 題・Σ commentCount 641**（夕 279/628 → +1 題/+13 コメント・diff.json・この節で数え直した）。**主催者（Marie Killian）の新規発言 0 件**（report §5a の転記。765989・765548 は未回答のまま・762314 の追加質問も未回答・GPU 待ち行列 765862 は cc 10 で運営コメントなし）。
+- 正の対照（この節で show の JSON から数え直した）: 開いた 20 題すべてでパース件数 = commentCount（20/20）。新規 13 コメントは id・postDate・content が show の JSON と一致（13/13）。キーは postDate/content（L82）。記録: e1_docs_1210night/recount/recount_1210night.json。
+- **分類は report_night §5a の転記。report に所見のラベルが無い項目は「未分類（朝 ① が判定）」とし、新しい範囲内/範囲外の判定はしない**。postDate は UTC（時間帯の表記なし・§5.0 と同じ扱い）。証拠パスはすべて `workspace/casmi_daily/k1_topics_1210night/show/topic_<topic id>.json`（13 件の全文は同ディレクトリの new_comments.json にもある）。
+
+**A. cosmorin の 0.532 手法開示 10 件（10:25〜12:44Z。report §5a の分類 =「cosmorin の 0.532 手法開示」。範囲内/周辺/範囲外のラベル: 未分類〈朝 ① が判定〉）**
+
+| topic（URL） | comment id | postDate（UTC） | 証拠 |
+|---|---|---|---|
+| 761171 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/761171 | 3566957 | 2026-12-10T10:29:44.160000 | show/topic_761171.json |
+| 741659 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741659 | 3566958 | 2026-12-10T10:30:15.683000 | show/topic_741659.json |
+| 764460 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/764460 | 3566955 | 2026-12-10T10:28:30.627000 | show/topic_764460.json |
+| 749412 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/749412 | 3566954 | 2026-12-10T10:25:25.390000 | show/topic_749412.json |
+| 749251 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/749251 | 3566992 | 2026-12-10T12:39:46.247000 | show/topic_749251.json |
+| 748068 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/748068 | 3566993 | 2026-12-10T12:40:36.093000 | show/topic_748068.json |
+| 742055 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055 | 3566994 | 2026-12-10T12:41:19.053000 | show/topic_742055.json |
+| 743254 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743254 | 3566995 | 2026-12-10T12:43:28.850000 | show/topic_743254.json |
+| 751689 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/751689 | 3566997 | 2026-12-10T12:44:43.123000 | show/topic_751689.json |
+| 765703 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/765703 | 3566996 | 2026-12-10T12:44:06.030000 | show/topic_765703.json |
+
+要約（report_night §5a の転記。原文との対応はこの節で new_comments.json から照合した）:
+- 「rank1 ハードロック＋12 スコアラーの Z-RRF を ranks 2-25 のみに＋lib shield ≥0.80＋fail-closed」→ 741659（3566958）の原文 "we re-rank only ranks 2–25 with a Z-RRF fusion of twelve scorers … a candidate only moves when its library evidence is strong (score ≥ 0.80), and the whole cell is fail-closed"。同型の記述は 749412・761171・764460 にもある。
+- 「跳躍は新証拠チャネル（自前訓練スコアラー・library 証拠）から」→ 751689（3566997）の原文 "The jumps in this competition came from changing what feeds the fusion … self-trained neural scorers and library-evidence terms … New evidence channels, not new combinations of old ones."
+- 「12% 希釈の変更はノイズ以下」→ 749251（3566992）の原文 "A change diluted to 12% of one engine's blend is below the noise floor here."
+- 「leak-free CV は回避・代替はクラッシュテスト→バイト一致→frozen 出力 holdout・決定は LB」→ 765703（3566996）の原文 "We sidestepped the leak-free CV problem rather than solving it … crash tests … rebuild the target pipeline byte-identically … an offline holdout built from the frozen pipeline's own outputs … Decisions still get made on the LB"。
+- うち 749412・748068・765703 は §5.3 が「開いていない」と挙げた題で、夜 ① が開いてコメント全文を取った（show/）。§5.3 の行は書き換えない（歴史的記録）。761171 = D2・764460 = D1・755319 = D12・746302 = D15 の既存題であり、新規 13 コメントは新しい D 出典ではない。
+
+**B. 他の 3 件**
+
+- **Leslie** topic 746302・comment 3566965・postDate 2026-12-10T10:45:51.747000。原文: "Update: #1 just jumped to 0.591 (+0.013 over #2) with ~5 days left. How soon do you guys think someone breaks 0.60 now?" report §5a の分類 =「Leslie（1 位 0.591 報告）」。所見のラベル: 未分類（朝 ① が判定）。LB CSV（13:14:24Z）の 1 行目 0.591 と一致（nbt 夜節の塊の小節）。証拠: show/topic_746302.json。
+- **deepcsquid** topic 755319・comment 3566895・postDate 2026-12-10T07:48:02.017000。雑談（原文の一部: "the notebook swarm may itself be a distraction towards the true signal in the competition … mixing a mad composite of hyperoptimized bagged models is probably the winner at most kaggle competitions"）。証拠: show/topic_755319.json。
+- **Aurentium Technologies** topic 755319・comment 3566944・postDate 2026-12-10T09:59:31.630000。風刺（原文: "I am waiting someday for the: '1st place write up' 'Yeah I just threw AI at it until something stuck'."〈段落の改行を空白に潰し、内側の二重引用符を単引用符に変換して引用。単語・語順は原文のまま〉）。証拠: show/topic_755319.json。
+- 上の 2 件の report §5a の分類 =「雑談・風刺」（カード本文の扱いは「範囲外」）。所見のラベル: 未分類（朝 ① が判定。report に所見のラベルは無い）。
+
+**C. 新規題 2・削除 1**
+
+- **766651** cosmorin「Running Kaggle with AI agents — workflow exchange」（postDate 2026-12-10 12:34:15.251 UTC = 21:34 JST・cc 0・**本文未読**。計画 項目 5 のカードが別に読む。この PR では存在の記録だけ）。証拠: topics_all.csv の行・diff.json の new_ids。分類: 未分類（朝 ① が判定）。
+- **766605** develuse「Alphafill for you to explore and to learn」（postDate 2026-12-10 08:15:03.130 UTC = 17:15 JST・cc 0・**未読**）。証拠は同じ。分類: 未分類（朝 ① が判定）。
+- **766292（Pink Matter V2 の開示題）は削除された**（show = "[Deleted Topic]"・commentCount 0。証拠: show/topic_766292.json・diff.json の gone_ids。report §5a の転記）。
+
 ## 6. 出典の数
 
 - §1〜§4（12/08 昼）: 範囲の出典 5（R1〜R5）。開いたもの 5（R1 は全文の一部、R2・R3・R4 は表、R5 は表 3）。台帳に足したもの 1（R1 → 133）。R2・R3 は結果のページで論文ではなく、R4・R5 の論文は既読（台帳 34・40）
 - §5（12/10 夕）: ディスカッションの出典 **16**（D1〜D16 = A 4・B 5・C 3・D 4。題の番号は 16 個とも別）。所見の印は 範囲内 4（D1・D2・D3・D8）・周辺 9（D4・D5・D6・D7・D9・D10・D11・D12・D15）・範囲外 3（D13・D14・D16）。D12 は中のコメント 1 件（3564197）だけ範囲内。16 件の外で開いたもの 1（741756、範囲外）。論文ではないので台帳には足していない
 - 数え方: この節の数は、§5.1 の `- **D<番号>**` の行と所見の印を正規表現で数えた値（#461 の PR の本文に出力を載せた）。昼の一覧 `c3_sources_1210noon.md` の `### <番号>.` の見出しも 16
 - 未確認: CASMI 2017・2022 のまとめの論文（検索で見つけていない）、各チームの abstract・方法の抜粋、MVP の本文（以上 12/08）。§5.3 の一覧（12/10）
+- **12/10 夜の増分（§5.5・この節で数え直した）**: 新規 13 コメント（cosmorin 10・Leslie 1・deepcsquid/Aurentium 2）は既存の題へのコメントで、新しい D 出典ではない。新規題 2（766651・766605）は未読・未分類、削除 1（766292）。**D 行は 16 のまま**: §5.1 を `grep -c -P '^- \*\*D\d+\*\*'` で数えて 16。所見の印は `^\s*- 所見: \*\*範囲内\*\*` = 4・`^\s*- 所見: \*\*周辺\*\*` = 8・`^\s*- 所見: \*\*範囲外\*\*` = 3・D12 の行（`^\s*- 所見: 3564197 は\*\*範囲内\*\*`）= 1 を夕の行の規約どおり周辺に数えて、範囲内 4・周辺 9・範囲外 3 で不変。記録: e1_docs_1210night/recount/pws_recount.json
