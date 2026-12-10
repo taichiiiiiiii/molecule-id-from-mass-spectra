@@ -239,3 +239,61 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
   > Use of public competition datasets and code shared by other competitors is allowed, provided they are derived from permissible sources, comply with applicable licensing requirements, and the original training code and access to the permitted training data needed to reproduce them are available.
 - 読み（夕 ① の Claude Q1 の判定の転記・report_2026-12-10_eve.md 71 行。同じ #365 の投稿の 3 節）: **条件つきの許可**。ほかの参加者が公開したデータセット・コードは、許可された出どころ・ライセンスの順守・再現に要る元の学習コードと許可された学習データへのアクセスがそろえば使ってよい。T・A の危険は「回答なしのまま危険」から「条件つきで許可（v80 は一部確認済み・残りは未監査）」に下がったが、消えてはいない。**規則の数・候補の順・最終 2 本（A＋T）は変えない。**
 - この表への当てはめ: 「書き方の決まり」の「規則上の危険」の欄と、これまでの行の判定（`final-selection-rule.md` §0〜§1 の分類）は**書き換えていない**。この裁定で分類を見直すかは、この節では決めない。26 番の「未確認」は、この裁定の条件（元の学習コードと許可された学習データ）を確かめていない、の意味。
+
+## 取得 2026-12-10 夜（① 13:0x〜13:1x UTC 取得・12/10 夜 #465 で追加）
+
+- 計画 2026-12-10 夜 項目 2（#465）。夜 ① の公開ノート再点検（report_2026-12-10_night.md §5b・リポジトリの外。一覧: `nb_lb_1210night/kernels_p1.csv`・2026-12-10T13:0x〜13:1xZ 取得〈findings.md 4 行〉）と LB CSV（13:14:24 UTC）を記録する。前の節は書き換えない（26〜29 番はそのまま残し、夜の変化は新しい番号で足す）。
+- 証拠の写し: scratch/nb_lb_1210night/ を `workspace/casmi_daily/e1_docs_1210night/nb_lb_1210night/` に写した（114 ファイル・写し 2026-12-10 23:54:06 JST・sha256 とバイト数は同じフォルダの上の manifest.json と SHA256SUMS）。この節で sha256・セルの比べ・ページ値・LB の数を写しから数え直した（12/10 23:5x JST・記録: e1_docs_1210night/recount/recount_1210night.json・リポジトリの外）。ページの値は夜 ① が 37 ページを実読したテキスト（`web_*.txt`）の転記で、**このカードはページを読んでいない（browser 0）**。
+- CLI `kernels list` は score 列を返さない（`--format json` でも keys は ref/title/author/lastRunTime/totalVotes のみ・夜 ① 実測・findings.md §0）。点はページ実測による（題の点は作者の申告で、この欄には入れない）。
+
+| # | ノート（版） | 点（ページ） | 比べ相手との差 | 構造か定数か | 学び直せるか | 足した部品の規則上の危険 | 読んだ範囲 |
+|---|---|---|---|---|---|---|---|
+| 30 | cosmorin「How to Reach Silver: CASMI26 0.532 Reproduction」（改名後 slug `how-to-reach-silver-casmi26-0-532-reproduction`・**Version 1 of 1**・.ipynb sha256 `e58fb9d70c2f6f2dc2e55a8eb0d6714a119aa55827c8b84a2b5e0d9cae820f88`〈全文・pull_diffs.json から転記〉・metadata id_no **150918942**・lastRunTime 2026-12-10 03:30:03.727 UTC）https://www.kaggle.com/code/cosmorin/how-to-reach-silver-casmi26-0-532-reproduction | **Public 0.532・Best 0.532 V1（採点済み）**・Runtime **50m 3s · GPU T4 x2**（夜 ① のページ実測 `web_cosmorin_silver.txt` 46〜60 行。夕 26 番は未採点だった）。チーム LB **344 位 / 0.532**（13:14:24Z CSV・提出 35 回・最終提出 2026-12-10 04:06:26 UTC・この節で数え直した） | 夕 26 番（`casmi26-0532-repro-iter17-keep1`）と**同一カーネルの改名**: id_no 150918942 一致・ソース sha256 が夕 pull と一致（全文上）・43 セル（コード 41）一致 = **コード変更なし**（この節で pull_diffs.json と pull ファイルから数え直した。旧 slug は status/pull とも 404 = 夜 ① の記録 findings.md §1）。**判定 = 維持（記録のみ・写しを作らず push・提出もしない）= 夜 ① の Claude Q1 の転記（下の小節）** | 差分なし（改名のみ。構造は 26 番に記録の Iter17 guarded fusion そのまま） | **学び直せない（今ある物からは）**: 8 スコアラーの学習コードは dataset 非搭載のまま（夜 ① findings.md §4 の転記・夕からの監査の継続。**このカードは dataset のファイル一覧を取っていない = 未確認**） | **未確認**（学習コード非公開 = 主催者裁定 763617 の条件を満たさず A/T より適格性が弱い = judge Q1 (d) の転記。ほかの入力は 26 番と同じ） | sha256・セルの比べ・id_no まで（この節で数え直した）。ページの値は夜 ① の実測の転記 |
+| 31 | ozertuu「CASMI26 · Public LB 0.531 \| Neural Rank-1 Swap on」（17・22 番と同じ slug）https://www.kaggle.com/code/ozertuu/casmi26-public-lb-0-531-neural-rank-1-swap-on | **未確認**（ページを読んでいない。夜の top60 から消失・pull 不可） | **消失**: pull **403 Forbidden**（"You don't have access to this resource."・`pulls/ozertuu.err`）・status は "Permission 'kernels.get' was denied"（`status_ozertuu.err`）= **非公開化または削除**（原因 = 作者側操作・夜 ① findings.md §1 の転記） | —（取得不可） | —（取得不可） | —（最後の記録は 22 番） | pull 403・status 拒否の記録まで（この節で写しを読んだ） |
+| 32 | banany338「CASMI26 0.522 explained \| ICE/GL rank-1 lock」（**Version 31 of 31**〈ページ実測〉）https://www.kaggle.com/code/banany338/casmi26-0-522-explained-ice-gl-rank-1-lock | **Public 0.531・Best 0.531 V24**・Runtime 50m 13s · GPU T4 x2（`web_banany_icegl.txt`。夕 29 番は pending → **採点 0.531・改善なし**） | 夕から新版なし（lastRunTime 2026-12-10 01:27:23 不変・findings.md §3 の転記）。夕 29 番の規則変更（等重み fused マージン順位）の版が採点された | 29 番と同じ（規則の変更と定数） | 29 番と同じ | 29 番と同じ（sanpier 系） | ページ値は夜 ① の実測の転記（この節で web ファイルを読んだ） |
+| 33 | banany338「CASMI26 0.531 explained + small experiments」（**Version 6 of 6**〈ページ実測〉）https://www.kaggle.com/code/banany338/casmi26-0-531-explained-small-experiments | **Public 0.527・Best 0.531 V3**・Runtime 49m 7s · GPU T4 x2（`web_banany_smalle.txt`。夕 27 番は未採点 → **採点 0.527・V3 の 0.531 を超えず**） | 夕から新版なし（lastRunTime 2026-12-09 17:46 不変・findings.md §3 の転記） | 27 番と同じ（規則の変更と定数） | 27 番と同じ | 27 番と同じ | ページ値は夜 ① の実測の転記（この節で web ファイルを読んだ） |
+| 34 | evgendvorkin「spectra-to-structures-deep-eda-molecular-clues」（**Version 55 of 55**〈ページ実測〉・この表の行は初）https://www.kaggle.com/code/evgendvorkin/spectra-to-structures-deep-eda-molecular-clues | **Public 0.525・Best 0.531 V54**・Runtime 39m 16s · GPU T4 x2（`web_evgendvorkin__spectra-to-structures-deep-eda-molecular-clues.txt`） | baseline とのセルの比べはしていない（このカードは pull していない = 未確認。夜 ① の top30 実測で 3 位・votes 210→213・top30_measured.json） | 未確認（pull していない） | 未確認 | 未確認 | ページ値のみ（夜 ① の実測の転記） |
+| 35 | abhirupdas10「LB 0.531 Score Notebook」（**Version 12 of 12**〈ページ実測〉・.ipynb sha256 `72975bb500d4e15f0d8789c7d81cc03181abdaab5109d6364785160263413979`〈全文〉・lastRunTime 2026-12-10 06:23:14 UTC）https://www.kaggle.com/code/abhirupdas10/lb-0-531-score-notebook | **未採点**（ページに Public Score の行なし・Best 0.531 V1・Runtime 46m 40s · GPU T4 x2・`web_abhirup.txt`） | **再実行のみ**: sha256 が夕 28 番と一致（全文上）・58 セル（コード 40）の差分 0（この節で pull_diffs.json から数え直した）。lastRunTime 05:27:53 → 06:23:14（findings.md §1） | 差分なし（再実行のみ。内容は夕 28 番の定数 CUSTOM w_top=0.25/w_mid=0.40 のまま） | 該当なし（定数） | 28 番と同じ | sha256・セルの比べまで（この節で数え直した）。ページの値は夜 ① の実測の転記 |
+| 36 | sanpier「🚀 CASMI26 LB 0.531 \| Neural Rank-1 Swap」（**Version 1 of 2**〈ページ実測〉・V2 は実行取消・.ipynb sha256 `266918c6cc6284dadb3c9c4c7dc36ff913508ca76e2efc615a132f3aef06d5e9`〈全文・13 番の記録値と一致〉）https://www.kaggle.com/code/sanpier/casmi26-lb-0-531-neural-rank-1-swap | Public 0.531・Best 0.531 V1・Runtime 47m 28s · GPU T4 x2（`web_sanpier__casmi26-lb-0-531-neural-rank-1-swap.txt`） | **V2 キャンセル**（status `KernelWorkerStatus.CANCEL_ACKNOWLEDGED`・`status_sanpier.txt`）。pull ソースのコード 40 セルが jnliang e167（16 番）と**バイト一致**（`sanpier_kozykappa_check.json` の sanpier_vs_e167_code_diff_regions = []・この節で写しを読んだ）→ 新構造なし。12-07 以降の新規実行なし（findings.md §3） | 構造の差なし（写し） | 該当なし | 13 番と同じ | sha256・コードセルの比べ・status まで（この節で写しを読んだ）。ページの値は夜 ① の実測の転記 |
+
+- **jnliang e160/e159/e167 は新版なし**: pull の sha256 が夕/昼の registry と 3 本とも一致（e160 `373dbb42de22dc1883e098e313bf89d68a762eea5e36f954feab3523ac362ffb`・e159 `6b96a1ca93b52da3932ac216662175882cb4b79e626d4a3ba069b7987a3aa29f`・e167 `13cd79ffce0594f70a919e751995c4eafba39e9c0b0a21129fac44d8eb156df2`・セル同一・この節で pull_diffs.json から数え直した）。ページの値（夜 ① の実測）: e160 = 0.526（Version 2 of 2・`web_jnliang__casmi-e160-0524-strat-keep1-6p-h1n1.txt`）・e159 = 0.526（V1・findings.md §2）・e167 = 0.531（Version 2 of 2・`web_jnliang__casmi-e167-verbatim-sanpier-0531-r1swap.txt`）。
+- **banany338 v66ag**: ページ Version 26 of 27 = V27 存在・未採点・実行なし（lastRun 12-07 不変）・内容差分未取得（夕 pull ベースなし = 未確認）。現表示 V26 = 0.527（findings.md §3・`web_banany338__casmi26-v66ag-explained-public-inputs-only.txt`）。**kozykappa**: 新規実行なし（lastRunTime 12-06 14:31 不変・status COMPLETE・findings.md §3）。
+- 読み（report_2026-12-10_night.md §5b・findings.md §5 の転記）: **baseline より上の新構造は 0**。top30 の唯一の新規 ref は cosmorin repro の改名（コード差分 0）。banany の追試（ICE/GL V31 等重み・small-exp V6）は 0.531 を超えず（V6 は 0.527 に低下）。abhirup V12・v66ag V27 は未採点。夜の実質的進展は cosmorin Iter17（0.532）の公開 repro が採点されたこと（判定は下の小節）。
+
+### cosmorin 0.532 の判定（夜 ① の Claude Q1 の転記。事実は上の表・この小節は判定の転記で新しい帰結文は 0）
+
+出典: `workspace/casmi_daily/e1_docs_1210night/judge_night_claude_ans.md`（W/judge_night_claude_ans.md の写し・sha256 `29e3c215ebeadb63c21d353ac797d5317e0779222bd0e79560e2605f3ac3ae90`・8,418 B〈wc -c〉・写し 2026-12-10 23:54:06 JST）の 2〜19 行と report_2026-12-10_night.md §7（写し sha256 `9361653fbc929d6116ca909d8454f21beca0df5808f28cb8c33d624c9d301284`・17,562 B）。19 行目の Q2 の部分は下の LB 塊の小節に記録する。原文（一字一句そのまま・行 3 のように 1 行に 2 文ある箇所も原文のまま）:
+
+> Q1 判定: 維持（記録のみ。写しを作らず、kernel の push も提出もしない）時刻の再計算（今 12/10 22:30 JST から）
+> - 写しを作って push し、レビューを通す。コード変更扱いなので Qwen 1 回と Opus 1 回が要り、少なく見て 1.0〜1.5h かかる。終わりは 23:30〜24:00。- commit 実行が 50 分で、終わりは 00:20〜00:50。
+> - 採点用の再実行を提出し、採点に 7.7h かかる。終わりは 08:00〜08:30。時間ゲートの上限 8.75h まで使えば 09:05〜09:35。
+> - 時刻だけ見れば収まる:
+>   - L83（12/11 04:00）を「その時刻までに提出する」線と読めば、提出 01:00 前後で収まる。「その時刻までに採点が終わる」線と読めば収まらない。
+>   - 提出区切り 12/11 12:00 には、どちらの読みでも収まる。
+> - つまり時間は決め手でなくなった。それでも出さない理由は、次の規則と適格性の問題が残るから。
+> 
+> (a)〜(e) の再評価
+> - (a) 時間: 弱まった。commit が 50 分になり、L83 を「提出の線」と読めば間に合う。決め手から外す。
+> - (b) ノイズ帯: 書き直す。A との差は +0.006 で、ノイズ帯 0.002 を超える。ただしこれは Public の点数で、オーナー 11/22 の「Public の点数で採否を決めない」に当たる。Private で上か下かを示す証拠はない。採る根拠にならない点は変わらない。
+> - (c) 照合できない: 解けた。repro そのものが公開・採点済みで、ソースの sha も一致する。理由から外す。
+> - (d) 適格性: 変わらず、これが決め手。スコアラー 8 種の学習コードは非公開のまま。主催者裁定 763617 の条件「再現に必要な元訓練コードへのアクセス」を満たさない。A/T より適格性が弱いものを最終候補にする理由はない。
+> - (e) fsr §14.2 L750: 変わらず。「0.531 以上の公開系は出さない」と同じ向きで、規則の文言を夜に解釈し直さない。
+> - (f) 新しい理由として、事前登録の規則 §14.1 の 2 で最終 2 本は A+T に確定済み。写しを出しても最終枠には入れられない。入れるなら規則を事後に変えることになる。枠に入らない提出は Public の点を見るだけで、改善ループとして意味がない。
+> - (g) A を置き換えるにはオーナーへの新しい伺いが要る。夜間は返事が見込めず、「新しい伺いは増やさない」方針にも反する。
+> 
+> まとめ: (a)(c) は解けたが、(d)(f) は時刻と関係なく残る。夕 Q2 の判定は維持。
+
+### LB の 0.531 の同点の塊（2026-12-10T13:14:24 UTC の CSV・12/10 夜に追加）
+
+- 夜 ① が取得した CSV の写し（`workspace/casmi_daily/e1_docs_1210night/nb_lb_1210night/lb_night/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T13:14:24.csv`・sha256 `f9479eadbfd9088a2474afdb8f4bbe58912c0bf0d7842a927fba9f706c0d5d53`・518,919 B〈wc -c〉・7,243 行）からこの節で直接数え直した（12/10 23:5x JST・記録: e1_docs_1210night/recount/recount_1210night.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,242**。
+- **0.531 の同点 = 1,335 チーム（376〜1,710 位）**（夕 1,330〈07:22:13Z〉から +5）。**0.532 ちょうど = 115 チーム（261〜375 位）**（夕 83 → **+32/6 h**）。**0.532 以上 = 375 チーム**。**0.526 の同点 = 64 チーム（1,859〜1,922 位）**。**0.511 の同点 = 105 チーム（2,559〜2,663 位）**。
+- **銅の境目（上位 10%）: floor(0.1×N) = 724 位・ceil(0.1×N) = 725 位で、どちらの順位の点も 0.531**（この節で数え直した）。規約の注記: 日報 §1 の **725** は ceil、judge Q2 の **724** は floor（前の節までの規約 int(CSV 行数×0.10) = int(7243×0.10) = 724 とも一致）。**差は丸め規約の差で、点はどちらも 0.531**。この節は両方を記録し、どちらか一方を黙って採用しない（計画 §1・lessons L92 の記録事項）。
+- 自チームは **1915 位 / 7,242・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74。提出 18 回・最終提出 2026-12-09 17:06:16 UTC）。夕 1863/7,232（07:10:24Z CSV）から **52 後退・チーム +10**（report_night §1 の転記）。境目との差 **−0.005**。
+- **1 位 0.591**（CSV 1 行目実測・TeamName `Aneesh & Yash & Vamshi`。夕の 0.578 から跳躍）。2 位 0.578×2（CSV 2〜3 行目実測・`Shehab Alshehabi`・`Terry and democat`）。参加者 Leslie のコメント 3566965（topic 746302・postDate 2026-12-10T10:45:51.747000 UTC・"Update: #1 just jumped to 0.591 (+0.013 over #2) with ~5 days left."・W/k1_topics_1210night/show/topic_746302.json）と一致。**注記**: report_night §1 は「Leslie の 07:48Z 発言」と書くが、実測の postDate は 10:45:51Z（07:48:02Z は topic 755319 の deepcsquid のコメント 3566895 で、0.591 への言及は無い）。この節は実測値を使う。
+- **cosmorin のチームの行**: **344 位 / 0.532**（提出 35 回・最終提出 2026-12-10 04:06:26 UTC・TeamMemberUserNames `cosmorin,foodwood,gechimo,renmatsushita`・この節で数え直した）。夕 311 位（07:22:13Z）から 33 後退（点は動かず）。
+- 塊の推移: 朝 **1,247**（CSV 2026-12-09T19:08:10）→ 昼 **1,298**（README の記録）→ 夕 **1,328**（07:10:24）/ **1,330**（07:22:13）→ 夜 **1,335**（13:14:24）。
+- 前の節と同じ: 同点は先にその点に届いた順に並ぶので、いまから 0.531 の写しを出すと塊の末尾（約 1711 位）に並び、Public では銅に入らない。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは位置の記録。
+
+### 参加者の開示題 766292 の削除（12/10 夜に追加）
+
+- **766292（Pink Matter V2 の開示題）は削除された**（report_night §5a の転記。`topics show` の題名 = "[Deleted Topic]"・commentCount 0・証拠: W/k1_topics_1210night/show/topic_766292.json・diff.json の gone_ids）。原因 = 作者側操作（夜 ① の記録）。pws §5.5 にも所在を記録する。

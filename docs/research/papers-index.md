@@ -328,3 +328,14 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 - **教訓 L77 の再発 +1（arXiv の索引の遅れ）**: 追加の 4 本は、昼の請求（01:12:38Z）より前に published になっていたのに、昼の応答に無かった。published から応答に現れるまでの遅れは、**下限 約 9.65 h（fpsketch: 01:12:38Z − 前日 15:33:40Z = 9.6494 h。遅れはこれより長い）〜 上限 35.4 h（2612.13926: 07:25:22Z − 20:00:57Z = 35.41 h）**。本ごとの上限は 15.9 h（fpsketch）・24.4 h（PiFA）・26.0 h・35.4 h、下限は 9.65 h・18.2 h・19.8 h・29.2 h より長い（この節の計算。現れた正確な時刻は観測できない。arXiv の `published` は投稿の時刻で、公開・索引の時刻ではない、が原因の読み = report 32 行）。昼の「新着 0 件・id の集合は完全一致」は、sortBy の明示と正の対照（L81）を守った上での取りこぼしだった
 - **決まり（夕 ① の Claude Q4 の転記・report 32・74 行）**: 新着は published の日時で切らず、**前の回の取得との id の集合の差**で判定する。その回の「新着 0」は**暫定**とし、次の回に id の差と totalResults の差で確定する。重複の窓は今の 4 日のまま（48 h に縮めない）
 - bioRxiv: 夕は回していない（report 41 行）。ChemRxiv: 未取得のまま
+
+## 検索の記録（2026-12-10 夜）
+
+計画 2026-12-10 夜 項目 2（#465）。夜 ① の検索の記録（report_2026-12-10_night.md §5c・リポジトリの外。生データ: `workspace/casmi_daily/e1_docs_1210night/papers_1210night/` = scratch/papers_1210night/ の写し〈q1.xml・q2.xml・fetch_log.json・写し 2026-12-10 23:54:06 JST・sha256 は同じフォルダの上の manifest.json〉）の転記。**このカードは検索をやり直していない・判定を書き足していない**。表の行は足さない（新着 0・最大番号 137 のまま）。既存の表の行・凡例は書き換えない。この節で写した XML と fetch_log.json から ID 集合・totalResults・feed updated・X-Cache を数え直した（12/10 23:5x JST・記録: e1_docs_1210night/recount/recount_1210night.json・リポジトリの外）。
+
+- arXiv 2 クエリ（夕と同じクエリ文字列・max 40・**請求の URL に `sortBy=submittedDate&sortOrder=descending` を明示**〈fetch_log.json の url をこの節で確かめた〉）。取得 **2026-12-10T13:31:49Z**（q1・カテゴリなし）・**13:31:54Z**（q2・カテゴリ付き）（fetch_log.json の request_utc）。**X-Cache: MISS 検証つき**（両クエリとも "MISS, MISS, MISS"・Age 0・feed の updated = 13:31:49Z / 13:31:55Z = 請求の時刻・この節で数え直した）。それ以前の 200 応答は夕 07:25Z 応答の varnish キャッシュ HIT だった（feed の updated が 07:25Z のまま）。cb パラメータで MISS を強制し、240 s の冷却後に再取得した（fetch_log.json の freshness_note の転記）。
+- **totalResults 3244（q1）/ 521（q2）= 夕から不変**（この節で XML から数え直した。q1.xml sha256 `9dfd76daba36e47dd164e531fb3e64d8c443656fe19eac6fcda0b02b250dbef9`・100,359 B / q2.xml sha256 `11feabd75c0f4dd1de9bb06f56d40390d874e0bba26ebd09803bf0c285c6a52f`・104,161 B〈wc -c〉）。
+- **ID 集合 69 = 夕と完全一致・追加 0・消失 0**（この節で夜の q1/q2.xml と夕の q1/q2.xml〈e1_docs_1210eve/papers_1210eve/〉の和集合を数え比べた: 69 / 69・added []・dropped []。ID は abs の URL から版の接尾辞〈v1 など〉を除いた番号）。
+- **夕の暫定 +4/-3 の確定**（report_night §5c の転記）: 消失 3（`2608.17567`・`2611.11202`・`2611.14563`・夕の検索記録の 325 行）= abs 200 実在 = ページ窓落ち（取り下げではない）。範囲内 1 = PiFA `2612.14462`・周辺 1 = fpsketch `2612.15163`。**注記 1**: 「abs 200 実在」の生証拠ファイルは証拠写しに無い（papers_1210night/ は q1/q2.xml・fetch_log.json のみ）= **未取得**。このカードは abs を再検証していない（文は report §5c の転記）。**注記 2**: 夕の検索記録（この台帳の 327 行）は「範囲内 2 = fpsketch・PiFA」、夜 report §5c は「範囲内 1 = PiFA・周辺 1 = fpsketch」で文言が違う。この節は夜 report の転記とし、分類の判定はここではしない（表の行 136・137 は夕 PR #462 で追加済み・書き換えない）。
+- **L77 再発 +1 のクローズ**: 夜の再取得（MISS 検証済み）で ID 集合完全一致・追加 0・消失 0・totalResults 不変 → 夕の暫定 +4/-3 が確定した（report_night §5c の転記）。L77 の決まり（新着 0 は暫定・次の回の ID 集合差で確定）が有効に働き、再発はクローズ（lessons.md への転記は計画 項目 4 のカードの担当）。
+- bioRxiv・ChemRxiv: 夜 ① の report §5c に取得の記録は無い（未確認）。
