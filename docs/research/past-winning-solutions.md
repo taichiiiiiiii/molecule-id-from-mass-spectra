@@ -249,8 +249,8 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 
 - **Leslie** topic 746302・comment 3566965・postDate 2026-12-10T10:45:51.747000。原文: "Update: #1 just jumped to 0.591 (+0.013 over #2) with ~5 days left. How soon do you guys think someone breaks 0.60 now?" report §5a の分類 =「Leslie（1 位 0.591 報告）」。所見のラベル: 未分類（朝 ① が判定）。LB CSV（13:14:24Z）の 1 行目 0.591 と一致（nbt 夜節の塊の小節）。証拠: show/topic_746302.json。
 - **deepcsquid** topic 755319・comment 3566895・postDate 2026-12-10T07:48:02.017000。雑談（原文の一部: "the notebook swarm may itself be a distraction towards the true signal in the competition … mixing a mad composite of hyperoptimized bagged models is probably the winner at most kaggle competitions"）。証拠: show/topic_755319.json。
-- **Aurentium Technologies** topic 755319・comment 3566944・postDate 2026-12-10T09:59:31.630000。風刺（原文: "I am waiting someday for the: '1st place write up' 'Yeah I just threw AI at it until something stuck'."）。証拠: show/topic_755319.json。
-- 上の 2 件の report §5a の分類 =「雑談・風刺」= **範囲外**（手法の手がかりではない）。
+- **Aurentium Technologies** topic 755319・comment 3566944・postDate 2026-12-10T09:59:31.630000。風刺（原文: "I am waiting someday for the: '1st place write up' 'Yeah I just threw AI at it until something stuck'."〈段落の改行を空白に潰し、内側の二重引用符を単引用符に変換して引用。単語・語順は原文のまま〉）。証拠: show/topic_755319.json。
+- 上の 2 件の report §5a の分類 =「雑談・風刺」（カード本文の扱いは「範囲外」）。所見のラベル: 未分類（朝 ① が判定。report に所見のラベルは無い）。
 
 **C. 新規題 2・削除 1**
 
