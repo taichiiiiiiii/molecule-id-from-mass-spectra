@@ -1,0 +1,25 @@
+11:23:20 phase hparams 0.09s
+11:23:20 phase equal_check 0.3s
+11:23:22 phase load 2.13s
+11:25:14 phase fit 112.07s
+11:25:23 phase readback_predict 8.74s
+V1_RANKER_FULL_DONE {"wall_s": 123.39, "phases": {"hparams": 0.09, "equal_check": 0.3, "load": 2.13, "fit": 112.07, "readback_predict": 8.74}, "train_rows": 821749, "n_groups_has_truth": 7491, "ranker_sha256": "61d5b8ff7939ab485afdd165aa494273f3e977a369a1abda41f1083ef73ee1c4", "ranker_bytes": 14304689}
+      124.25 real       437.08 user         9.35 sys
+          4540170240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              431884  page reclaims
+                2569  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1472  voluntary context switches
+             2604973  involuntary context switches
+       5914269849729  instructions retired
+       1742972511796  cycles elapsed
+          4280537024  peak memory footprint
+2026-12-05 11:25:24 exit=0
