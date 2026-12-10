@@ -1,0 +1,85 @@
+{
+ "source": {
+  "commit": "99734ee770f7d4f782fdac58b6bffa0b268b60ee",
+  "notebook": "kernels/casmi26-v4b-retrain-ownfp/notebook.ipynb",
+  "notebook_sha256": "12dc899198a1b80ed34153410bcc484cf41259ca0d843b5c2cbdf0bc7ac95a5f",
+  "metadata_sha256": "52a4c5a9880945d08f2725f42ea6140293bd2a2cd9481a38df1da25b8a5472e8",
+  "pushed_as": "taichiiiii/casmi26-v4b-retrain-ownfp v2 (status=ok, #317 issuecomment-7249885493)",
+  "made_by": "make_v4b_stage1_full_kernel.fingerprint"
+ },
+ "module_sim1_trial_sha256": "6d667c749f1cf7a18edd494ec9e9ef7354740f2ccf02bff27e6bc131c740fe1f",
+ "module2_first_line": "\"\"\"Engine 1 ランカー ranker_v4b.pkl の作り直し（版 1、配線）の部品。",
+ "consts": {
+  "SLUG": "0e50ba47bd7fe76543cfea34cba9f3c82dc235e25875e757c84b547d0a274d2c",
+  "MODE": "838d193d073feef8bad152d073cc2f4c3b00ba42bb285783cc1c5cd9f3533b21",
+  "TC_ARGS": "097f39e71180855c853c3143483ed20de684934fb9c5a3f2413f77bb8f44505b",
+  "TRIAL_ARGS": "debf5e1eac370f543c2c00dff8f1e6c0d83f3f401d0be65791879c682a4a3fd0",
+  "TC_ENV": "e5b76dc869c5f70f2ab7d325a236ea7bdc9799035b7f8b471936cbfa8ddbc58c",
+  "PIP": "5077e45670a62b2454e1b3de5ddc5ec228f3ec9deb447eecb11bfadcfee94f90",
+  "EXP_DATA": "f8ae8ba3a8d9011d7d4b51bf24fac2c55223a237507e3670aede7ad5c89066ac",
+  "EXP_CODE": "9ec42f0fe01f3785788f12a025c839a7fc286328f4f87a436410ecf72ddbf32a",
+  "EMBED_SOURCES": "5737712e6c3b1f0fdc4774b55986cede00398ff50d86ba3e334238e4628fb785",
+  "OWN_FPNET": "7322fcf4731bc415201355b794bcc3af96b0945acb14b4b2cfeee5d81981b279",
+  "OWN_SIM_BANK": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
+  "TRIAL1": "90cc2908cb7ea9df7053c35f0569f0a60e7ea8e9994a0d81719671d6458bbb6d",
+  "PARITY_TOL": "9fca51987c96ba92d35f303353b7065f31114501c9f2afa37463ff1fdffe8f1f",
+  "TIED_GIDS": "64f63efdcba591e8895ba35b67c62cc8a6cd3fee0ef2edeaf4bd4efdd43e89dd",
+  "HASH_PROBE_SRC": "ea050f4bdba8d916c32eddfb8389b9982f68ae3ec702603a6effaa77cd046211",
+  "STAGE1_TIMEOUT_S": "a3cd03a12d8f0fb420d0bb92e497baa90d7c7fd6b24727abe8fff5dfa7618594",
+  "STAGE2_TIMEOUT_S": "7c4144b00c0e5d4792647da56e3c9800d4e209f52edc85dd4a086050aab8ac23",
+  "STAGE3_TIMEOUT_S": "4d6e2a50ced2ae0d72d89b9436d2a8753252ba8594f39929aa87b017b222baf7",
+  "PARITY_SRC": "2abbe882bafda20023b8ee838cf4cc33a6a4fc061cba1c460009f83479c49cbd"
+ },
+ "head_sha256": "9cdbb3d6c0b0c4587188400758acb13ca624a6e78aa370c78ffdfb11ab42880e",
+ "head_lines": 110,
+ "steps": [
+  "trial1_ref",
+  "tie_list",
+  "fams_verify",
+  "bank_parity",
+  "stage1_hash_env",
+  "stage1",
+  "rows_vs_trial1_v2",
+  "stage2",
+  "stage3",
+  "stage3_failure",
+  "summary"
+ ],
+ "cmd_lines": [
+  "cmd = [sys.executable, 'work/analysis/fe_v4/simulate_v1ctx.py'] + TC_ARGS + TRIAL_ARGS",
+  "fe_env = dict(os.environ, PYTHONIOENCODING='utf-8', NUMBA_NUM_THREADS='2', OMP_NUM_THREADS='2',",
+  "FE_SIM=str(sim / 'rows'), FE_CTX=str(sim / 'ctx'), FE_FEATS=str(sim / 'feats'))",
+  "fe_env.pop('FE_EXTRA', None)",
+  "p = subprocess.run([sys.executable, 'work/analysis/fe_v4/build_feats.py', '--fams', STAGE2_FAMS, '--procs', '3'],",
+  "p = subprocess.run([sys.executable, 'work/analysis/fe_v4/train_v4_ranker.py', '--no_lock', '--fams', STAGE3_FAMS,",
+  "'--only', only] + STAGE3_ARGS + ['--out', str(outp)],"
+ ],
+ "metadata": {
+  "id": "taichiiiii/casmi26-v4b-retrain-ownfp",
+  "title": "casmi26 v4b retrain ownfp",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+   "gpu",
+   "chemistry"
+  ],
+  "dataset_sources": [
+   "ahmedberatozer/casmi26-training-code",
+   "ahmedberatozer/casmi26-spec-cache",
+   "ahmedberatozer/casmi26-v2-pool",
+   "ahmedberatozer/casmi26-v4b-models"
+  ],
+  "kernel_sources": [
+   "taichiiiii/casmi26-fpnet-full-train-s2",
+   "taichiiiii/casmi26-v4b-sim1-trial/1"
+  ],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+ }
+}
