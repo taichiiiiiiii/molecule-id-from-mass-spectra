@@ -239,7 +239,7 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 | 765703 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/765703 | 3566996 | 2026-12-10T12:44:06.030000 | show/topic_765703.json |
 
 要約（report_night §5a の転記。原文との対応はこの節で new_comments.json から照合した）:
-- 「rank1 ハードロック＋12 スコアラーの Z-RRF を ranks 2-25 のみに＋lib shield ≥0.80＋fail-closed」→ 741659（3566958）の原文 "we re-rank only ranks 2–25 with a Z-RRF fusion of twelve scorers … a candidate only moves when its library evidence is strong (score ≥ 0.80), and the whole cell is fail-closed"。同型の記述は 749412・761171・764460 にもある。
+- 「rank1 ハードロック＋12 スコアラーの Z-RRF を ranks 2-25 のみに＋lib shield ≥0.80＋fail-closed」→ 741659（3566958）の原文 "we re-rank only ranks 2–25 with a Z-RRF fusion of twelve scorers … a candidate only moves when its library evidence is strong (score ≥ 0.80), and the whole cell is fail-closed"。同型の記述（ranks 2–25 の Z-RRF・library score 0.80 のガード）は 749412・761171・764460 にもある。ただし "fail-closed" の語はこの 3 件には無い（741659 の原文にはあり、ほかの 743254・748068・749251・765703 の原文にもある。この節で new_comments.json の content_raw 全 13 件を fail.closed で照合した。749412 は "any failure leaves the file unchanged" と同じ挙動を別の語で書く。show/topic_749412.json とも照合した）。
 - 「跳躍は新証拠チャネル（自前訓練スコアラー・library 証拠）から」→ 751689（3566997）の原文 "The jumps in this competition came from changing what feeds the fusion … self-trained neural scorers and library-evidence terms … New evidence channels, not new combinations of old ones."
 - 「12% 希釈の変更はノイズ以下」→ 749251（3566992）の原文 "A change diluted to 12% of one engine's blend is below the noise floor here."
 - 「leak-free CV は回避・代替はクラッシュテスト→バイト一致→frozen 出力 holdout・決定は LB」→ 765703（3566996）の原文 "We sidestepped the leak-free CV problem rather than solving it … crash tests … rebuild the target pipeline byte-identically … an offline holdout built from the frozen pipeline's own outputs … Decisions still get made on the LB"。
@@ -257,6 +257,20 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - **766651** cosmorin「Running Kaggle with AI agents — workflow exchange」（postDate 2026-12-10 12:34:15.251 UTC = 21:34 JST・cc 0・**本文未読**。計画 項目 5 のカードが別に読む。この PR では存在の記録だけ）。証拠: topics_all.csv の行・diff.json の new_ids。分類: 未分類（朝 ① が判定）。
 - **766605** develuse「Alphafill for you to explore and to learn」（postDate 2026-12-10 08:15:03.130 UTC = 17:15 JST・cc 0・**未読**）。証拠は同じ。分類: 未分類（朝 ① が判定）。
 - **766292（Pink Matter V2 の開示題）は削除された**（show = "[Deleted Topic]"・commentCount 0。証拠: show/topic_766292.json・diff.json の gone_ids。report §5a の転記）。
+
+### 5.6 12/11 朝の増分（新規 1 コメント・新規題 0・削除 0。12/11 朝 #467 で追加）
+
+- 出典: 朝 ① の topics 増分 sweep（report_2026-12-11_dawn.md §5b・リポジトリの外。証拠: `workspace/casmi_daily/t1_topics_1211dawn/`・snapshot_old/new.json・diff_changed.json・topic_742055.json・list_pages 15 ページ）。**280 題・Σ commentCount 641→642**（夜 280/641 → +0 題/+1 コメント・この節で snapshot を数え直した）。**主催者（Marie Killian）の新規発言 0 件**（report §5b の転記。変化題は 742055 のみで、新規コメントの投稿者は主催者ではない）。
+- 正の対照（この節で数え直した）: 742055 のパース件数 10 = commentCount 10（topic_742055.json・キーは postDate/content・L82）。report §5b の「page1 再取得の id+cc 一致 20/20」は朝 ① の実測の転記。
+- 新規 1 コメント（分類は report §5b の転記 =「礼賛」・手法開示ではない）:
+
+| topic（URL） | comment id | postDate（UTC） | 投稿者 | 証拠 |
+|---|---|---|---|---|
+| 742055 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055 | 3567048 | 2026-12-10T14:51:50.983000 | Sitraka_Forler | t1_topics_1211dawn/topic_742055.json |
+
+- 原文: "<p>Dammm I am too low T^T  Wow and thanks for sharing!</p>"〈原文の "T^T " の後の改行を空白に潰した。単語・語順は原文のまま〉（礼賛 1 文と自分の順位への発言・事実の記録・手法の開示は無い）。742055 = starkhushi「Six variants, one plateau at 0.33–0.34: what am I missing?」の既存題で、新しい D 出典ではない。
+- **新規題 0・削除 0**（この節の snapshot の id 集合 diff: new []・gone []）。
+- §6 の出典の数え直し（この節・夜と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**夜から不変なので §6 は書き換えない**。記録: e1_docs_1211dawn/recount/recount_1211dawn.json。
 
 ## 6. 出典の数
 
