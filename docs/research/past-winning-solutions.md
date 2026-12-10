@@ -110,7 +110,7 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - 取得（どれも `kaggle competitions topics show enveda-CASMI26-molecule-id-mass-spectra/<id>`。既定の表の形 = 題の本文用、`--format json` = コメントの全文用）:
   - D1〜D11・D13 の 12 題: 2026-12-10 04:52:00〜04:55:20 UTC の窓（`c3_src_1210noon/manifest.json` の fetch_window_utc。ファイルごとの時刻の記録は無い）
   - D12・D14・D15・D16 の 4 題: 2026-12-10 01:12:57〜01:13:31 UTC（朝の巡回 `k1_topics_1210noon/manifest.json` の fetched_or_created_utc）
-  - 保存先（リポジトリの外）: `workspace/casmi_daily/e1_docs_1210eve/`（下では E と書く）の `c3_src_1210noon/`・`k1_noon/`・`topic_741756/`。sha256 とバイト数は E の `manifest_e1.json` と各フォルダの manifest
+  - 保存先（リポジトリの外）: `workspace/casmi_daily/e1_docs_1210eve/`（下では E と書く）の `c3_src_1210noon/`・`k1_noon/`・`topic_741756/`。sha256 とバイト数は E の `manifest_e1.json`（`c3_src_1210noon/`）と `k1_noon/manifest.json`。`topic_741756/` は取得の開始・終了の時刻のファイルだけで、sha256 の記録は無い
 - このカードが開いて読み直したもの: 16 題すべての保存ファイル（表の形の本文 12 題と、下に id を挙げたコメントの JSON の全文）。**読んでいないもの**は §5.3
 - コメントの数の照合（昼のカードの記録の転記）: JSON を開いた題は「一覧の commentCount = 題の commentCount = 取り出したコメント数」が一致（764460 3・741597 4・756504 6・750330 15・764804 2・755319 22・762314 4・746302 17・741359 16）。このカードが新しく開いた 741756 も 3 = 3 = 3
 - 投稿の日時は `postDate`（時間帯の表記なし。UTC として扱う = 推定）。投稿者は表示名（`topics show`）で、括弧の中がユーザー名（一覧の CSV）
@@ -157,7 +157,7 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - **D8** topic 741597「Using 250 enveda-np-examples structures as CV doesn't seem very helpful (CV-LB thread)」Adarsh（madarshbb）、2026-09-16 03:21:53。 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741597 取得 2026-12-10（同じ窓）。コメント 4 件（id 3524874・3524962・3525011・3525047。JSON で全文を読んだ）
   - 手がかり: 3524874（haideptry）: enveda-np-examples をライブラリの名前で外しても、250 構造は全部ほかのライブラリ（riken・gnps・mona・massbank・pluskal_ms2）にあるので、ライブラリ検索が同じ構造を見つけて CV が約 0.33〜0.37 に膨らむ。test はクラス 2・3 が多い（クラス 1 約 16%・2 約 45%・3 約 39%）。3525011（haideptry）: **この比率は主催者の開示ではない**。prvsiyan の公開ノートの分析で、ライブラリ検索だけの提出の LB 0.151 を、装置・ライブラリをまたぐクラス 1 の模擬の MRR@25 約 0.92〜0.93 で割って約 16.2%。クラス 2 は式だけからは約 18% になり、約 45% は別の仮定による。3525047（Adarsh: 公開 LB を探った値だと了解）
   - 所見: **範囲内**（haideptry は D3 の作者）。ただし比率は LB を探って割った値。「クラスの比率の公式の情報は無い」ことの出典として置く
-- **D9** topic 743974「All you need is a good ranker」Adarsh（madarshbb）、2026-09-28 05:11:05。 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743974 取得 2026-12-10（同じ窓）。コメント 3 件（表の形で読んだ。手法の話は無い）
+- **D9** topic 743974「All you need is a good ranker」Adarsh（madarshbb）、2026-09-28 05:11:05。 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743974 取得 2026-12-10（同じ窓）。コメント 3 件（表の形で読んだ。手法の開示は無い。特徴の作り方の質問が 1 件）
   - 手がかり: 「詰まりは候補ではなくランカー（Regime C を除く）」。作者の CV の MRR@25 は Regime A 0.846・Regime B 0.584、上位 25 に正解が無い分子は少ない（同 `topic_743974_table.txt` 6〜8 行）
   - 所見: **周辺**（9 月の値。投稿の時点の順位は確かめていない）。作者の CV の分け方は書かれていないので、D5・D7 の言う重なりがあるかは分からない（未確認）
 
@@ -171,7 +171,7 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
   - 所見: **周辺**（点の記載なし）。写しの運用の手がかり。題の番号は origin/main c543cba の docs に無かった（`git grep 760172` 0 件）
 - **D12** topic 755319「So tired of fork..」อธิคม หวังเจริญวงศ์（newwang12）、2026-11-03 08:08:26。 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/755319 取得 2026-12-10 01:13:31 UTC。コメント 22 件（下の 4 件の全文を JSON で読んだ。ほかの 18 件は読んでいない）
   - 手がかり（コメントごと）: 3564142（Edwin Hauwert M.Sc.、12/04: クラス 2・3 で詰まったら、まず候補の recall を測る。test の領域に似た dev の集合〈timsTOF・文献の少ない分子〉を作る。文献の多さの事前分布は、その集合で確かめられるまで疑う）。3564143（同、12/04 13:25 UTC の公開 LB から: 6,774 チーム。0.48〜0.53 に 2,881 チーム〈42.5%〉で、点の種類は 51 だけ。同点の塊は 0.521 が 482・0.520 が 331・0.509 が 265・0.511 が 216。上位 10% の境目は 0.520、5% は 0.521 で、境目は fork の塊の中）。3564197（AADIGUPTA、12/04: 自前のデータセットで 0.521 の塊を抜け、約 650 位 → 約 150 位）。3566362（Raymond Yuen、12/09: 公開の点は手元の検証と相関しない）
-  - 所見: 3564197 は**範囲内**（上位帯に入ったという作者の申告。何を足したかは書かれていない）。ほかは**周辺**。塊の数は投稿者が数えた値で、こちらの数え（`public-notebooks-table.md` の各回の塊の節）とは日時が違う
+  - 所見: 3564197 は**範囲内**（上位帯に入ったという作者の申告。「自前のデータセット」とだけあり、その中身は書かれていない）。ほかは**周辺**。塊の数は投稿者が数えた値で、こちらの数え（`public-notebooks-table.md` の各回の塊の節）とは日時が違う
 
 **D. 主催者の裁定と規則の質問（所在の記録だけ）**
 
