@@ -319,12 +319,12 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 - **銅の境目（上位 10%）: floor(0.1×N) = 725 位・ceil(0.1×N) = 726 位で、どちらの順位の点も 0.531**（この節で数え直した）。規約: floor = floor(0.1×N)・ceil = ceil(0.1×N)。report §1 の「floor 725 / ceil 726」とこの節は一致する。境目は 0.531 の塊の内側。
 - 自チームは **1956 位 / 7,251・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74。提出 18 回・最終提出 2026-12-09 17:06:16 UTC）。
 - **1 位 0.591**（CSV 1 行目実測・TeamName `Aneesh & Yash & Vamshi`・夜から不変）。
-- 01:02 の CSV（`workspace/casmi_daily/lb_1210night_late/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T16:02:54.csv`・sha256 `1685ddcf0c091a31d783488373885f3d74d86f565bc0056fe67a506215d26cec`・519,118 B・N = 7,245・自 1935 位・この節で数え直した）との差分: **チーム +6・自チームの順位 +21（後退・点は不変）**。0.531 塊 **−43**（1,302→1,259）・0.532 塊 **+64**（167→231）・0.526 塊 −3（63→60）・0.511 塊 0（105）・≥0.532 **+68**（436→504）。時刻の差 2 h 58 m（16:02:54→19:08:09 UTC）。report §1・§5a の数はこの節の数え直しと一致する。
+- 01:02 の CSV（`workspace/casmi_daily/lb_1210night_late/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-10T16:02:54.csv`・sha256 `1685ddcf0c091a31d783488373885f3d74d86f565bc0056fe67a506215d26cec`・519,118 B・N = 7,245・自 1935 位・この節で数え直した）との差分: **チーム +6・自チームの順位 +21（後退・点は不変）**。0.531 塊 **−43**（1,302→1,259）・0.532 塊 **+64**（167→231）・0.526 塊 −3（63→60）・0.511 塊 0（105）・≥0.532 **+68**（436→504）。時刻の差 3 h 05 m 15 s（16:02:54→19:08:09 UTC・この節の計算）。report §1・§5a の塊の数はこの節の数え直しと一致する。注記: report §5a の時刻差「2 h 58 m」は誤記（§1・§7 Q2 の「+64/3h」は実測と時間単位で合う）。
 - 前の節と同じ: 同点は先にその点に届いた順に並ぶ。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは位置の記録。
 
 ### topics の増分（朝 ① の sweep・証拠 `workspace/casmi_daily/t1_topics_1211dawn/`）
 
-- **280 題（新規 0・削除 0）** = この節の snapshot_old/new の id 集合 diff（new []・gone []）。**Σ commentCount 641→642**（この節で数え直した）。**変化 1 題のみ = 742055 +1**（9→10・diff_changed.json と snapshot の diff が一致）。
+- **280 題（新規 0・削除 0）** = この節の snapshot_old/new の id 集合 diff（new []・gone []）。**Σ commentCount 641→642**（この節で数え直した）。**commentCount の変化 1 題のみ = 742055 +1**（9→10・diff_changed.json と snapshot の cc の diff が一致。votes の変動はコメント増分の追跡対象外）。
 - 新規 1 コメント = 742055 の **3567048**（Sitraka_Forler・postDate 2026-12-10T14:51:50.983000 UTC・礼賛 1 文と自分の順位への発言・手法開示ではない・主催者ではない）。詳細は pws §5.6。
 - 正の対照: **742055 のパース件数 10 = commentCount 10**（この節で topic_742055.json を数え直した・キーは postDate/content・L82）。report §5b の「page1 再取得の id+cc 一致 20/20」は朝 ① の実測の転記。
 - **主催者（Marie Killian）の新規発言 0 件**（report §5b の転記。この節の変化題は 742055 のみで、新規コメントの投稿者は主催者ではない）。765989・765548・762314 の追聞は未回答のまま（report §5b の転記）。
