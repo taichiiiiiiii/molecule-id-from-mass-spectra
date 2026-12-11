@@ -350,12 +350,12 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 
 ### 公開ノート top30 の差分と Twelve-Model V6 の監査（昼 ① の実測＋この節の数え直し）
 
-- **top30 の実質新規 0**。最大変化 = Twelve-Model **26 位 → 1 位**（votes 4→35）。banany338 の「0-532」は朝の「0-531」のリネーム（votes 67 引き継ぎ・実測 Best 0.531 V3・表示版 V8 は無採点）= 新規 0.532 として数えない（report §5b の転記）。
+- **top30 の実質新規 0**。最大変化 = Twelve-Model **26 位 → 1 位**（votes 4→35）。banany338 の「0-532」は朝の「0-531」のリネーム（votes 67 引き継ぎ・実測 Best 0.531 V3・表示版 V8 は無採点）= 新規 0.532 として数えない（report「調査が要ること」項目 3〈25 行〉と summary_1211noon.md §1〈10〜11 行〉・43 行の転記）。
 - **Twelve-Model V6**（`mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion`・id_no 134601730）: ページ実測 **Public Score 0.532・Best Score 0.532 V6・Version 6 of 6・Runtime 46m 29s · GPU T4 x2・votes 35** = cosmorin 0.532（V1・votes 196）と並び**公開最良タイ**。CLI の lastRunTime は朝と同一だがページ版 V6 が最新 → ページ実測優先（report §5b の転記）。
 - **V6 監査 4 点**（`nb_lb_1211noon/twelve_model_v5_v6_diff.json` をこの節で数え直した）:
   1. **dataset_sources の追加・削除 0（V5=V6=24 件・集合完全一致）**。kernel_sources も同じ（`popwenman/casmi26-scorer-train-v80`）。注記（食い違いの記録）: summary_1211noon.md 41 行は「V5 は 23 datasets」と書くが、diff JSON の実測は V5=V6=24 件。この節は実測に従う（23 は A のデータセット数〈朝節〉と一致・混同とみられる・判定はしない）。
   2. **pull = V6 で確定**（pull_equals_v6_cells=True・pull の sha256 `54592c9cede44613a608e6f454817f1193777844b8cba787f6f26fc49be3ae1a` = V6 の sha256）。朝節の「pull は最新版で V5 かどうかは未確認」はこれで解消。
-  3. **追加分 = e160 埋め込み blob の更新（code35・+1/−1）と neural rank-1 swap（code38 置換・+337/−25・C2 arm a）＋新規コード 2 セル（code39 = 12 アーキテクチャ fusion・code40 = final checks）＋タイトル変更（markdown セル 0）**。セル数 V5 61（code 39）→ V6 65（code 41）。0.532 への寄与の内訳（swap 単独 vs fusion 単独）は未確認（アブレーション公開なし・report §5b の転記）。
+  3. **追加分 = e160 埋め込み blob の更新（code35・+1/−1）と neural rank-1 swap（code38 置換・+337/−25・C2 arm a）＋新規コード 2 セル（code39 = 12 アーキテクチャ fusion・code40 = final checks）＋タイトル変更（markdown セル 0）**。セル数 V5 61（code 39）→ V6 65（code 41）。0.532 への寄与の内訳（swap 単独 vs fusion 単独）は未確認（アブレーション公開なし・report 結論〈6 行〉と summary_1211noon.md 42 行の転記）。
   4. **最終 2 本に影響なし（A 59612265・T 59069840 は提出済み・V6 は不採・記録のみ）**。採否は Public で変えない（11/22 規則）。
 - A 比の dataset 追加 1（`cosmorin/casmi26-neon-3neural-scorers`・CC0・11 checkpoints・学習コード未監査）は朝 PR #468 で記録済み（上の朝節の入力 diff の行・README 12/10 夕の節）。
 - **jnliang e160 = 変化なし**（ページ Version 2 of 2・Public 0.526・CLI lastRunTime 2026-12-06 20:04:27.463000 は 12/10 夜スナップショットと完全一致 → A の写しの基準は維持）。e167 0.531・cosmorin 0.532 V1 は不変（votes 169→196）。
