@@ -272,6 +272,33 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - **新規題 0・削除 0**（この節の snapshot の id 集合 diff: new []・gone []）。
 - §6 の出典の数え直し（この節・夜と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**夜から不変なので §6 は書き換えない**。記録: e1_docs_1211dawn/recount/recount_1211dawn.json。
 
+### 5.7 12/11 夕の増分（新規 3 コメント・新規題 1・削除 0。12/11 夕 #471 で追加）
+
+- 出典: 夕 ① の topics 増分 sweep（report_2026-12-11_eve.md §b・リポジトリの外。証拠: `workspace/casmi_daily/t1_topics_1211eve/`・show_766886/766558/758541.json・diff_meta.json・list_pages 16 ページ）。**281 題・Σ commentCount 649→652**（昼 280/649 → +1 題/+3 コメント・この節で list_pages を数え直した）。**主催者の新規発言 0 件**（report §b の転記。新規コメントの投稿者 = Maria Aqdas・cosmorin・Yan で、いずれも主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉に無い）。
+- 正の対照（この節で数え直した）: 3/3 題でパース件数 = commentCount（show_766886/766558/758541.json・キーは postDate/content・L82: 0=0・3=3・4=4）。
+
+**A. 事実（新規 3 コメント・新規題 1・削除 0）**
+
+| topic（URL） | comment id | postDate（UTC） | 投稿者 | 証拠 |
+|---|---|---|---|---|
+| 766558 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/766558 | 3567336 | 2026-12-11T01:57:30.497000 | Maria Aqdas | t1_topics_1211eve/show_766558.json |
+| 766558（同上） | 3567351 | 2026-12-11T03:18:43.863000 | cosmorin | t1_topics_1211eve/show_766558.json |
+| 758541 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/758541 | 3567404 | 2026-12-11T06:45:41.977000 | Yan | t1_topics_1211eve/show_758541.json |
+
+- 766558 = cosmorin「Reproduction + extension: public 0.531 stack + a guarded ranks-2-25 fusion = LB 0.532」の既存題（cc 1→3）。3567336 = Maria Aqdas が cosmorin の 0.532 再現（CASMI26 Neon 3 Self-Trained Neural Scorers データセットと CASMI26 0.532 Iter17 Method Note ノートブック）を称賛（分類は report eve §b の転記 = 称賛）。3567351 = cosmorin の返信。原文（抜粋・show_766558.json の content と一致を assert した）: "the 0.532 still stands, but the board kept moving and we are 382nd of 7,257 as of this morning's check, so the silver line (362nd) is 20 places away. With 69% of the final ranking private, it is not decided yet."（数字はコメント投稿者のもの）。
+- 758541 = mdmobashirrahman「How do you check your ideas locally before submitting?」の既存題（cc 3→4）。3567404 = Yan。原文（抜粋・show_758541.json の content と一致を assert した）: "Don’t rely too heavily on the public leaderboard as the definitive standard"（この後に「参加 2 日目では意味のある洞察はまだ出せない」の文が続く）。
+- **新規題 1 = 766886** "External Data & Pretrained Model Disclosure"（authorName: list = tule12345 / show = imissher・postDate 2026-12-11T02:50:10.128000〈show_766886.json・キーは postDate/content〉・commentCount 0・votes −1）。外部データ開示の定型題（分類は report eve §b の転記）。**本文未読**（show JSON に題の本文は無い・存在の記録だけ）。削除 0（diff_meta.json の gone []）。
+
+**B. 注記（裁定ではない）**
+
+- **Maria Aqdas は同一性未確認**（主催者アカウントの確認済みリストに無い）。**裁定として扱わない**（report eve §b の転記）。
+- cosmorin の「382/7,257・銀線 362 の 20 下・Private 69% で未決」は投稿者自身の主張の転記で、このカードは LB CSV と照合していない（夕 CSV の N=7,265・自チーム 2046 位は別の測定〈nbt の夕節〉）。記録のみ。
+
+**C. 帰結（新しい帰結文 0）**
+
+- 新規 3 コメントは既存の題へのコメントで、新しい D 出典ではない。新規題 766886 は未読・未分類（分類は report の転記 = 定型開示題）。**D 行は 16 のまま**。
+- §6 の出典の数え直し（この節・朝/夜と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**朝から不変なので §6 は書き換えない**。記録: e1_docs_1211eve/pws_recount_card.json。
+
 ## 6. 出典の数
 
 - §1〜§4（12/08 昼）: 範囲の出典 5（R1〜R5）。開いたもの 5（R1 は全文の一部、R2・R3・R4 は表、R5 は表 3）。台帳に足したもの 1（R1 → 133）。R2・R3 は結果のページで論文ではなく、R4・R5 の論文は既読（台帳 34・40）

@@ -377,3 +377,50 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 - **主催者（Marie Killian）の新規 0 件**。内容のある 4 件はすべて cosmorin（上位公開作者・主催者ではない）: 3567300 = 766558「0.532 不変だが板が動いた。366/7,253・銀線 362 の 4 つ下」・3567303 = 766651「Enveda 再現ノートが Code gold（186 votes）」・3567308 = 758541 と 3567309 = 752846 で「凍結した 300 分子 holdout」「local と LB が双方向に食い違う」検証構成の開示（引用は report §5a の転記・数字はコメント投稿者のもの）。**記録のみ（開発は凍結・採用しない）**。残り 3 件 = 短い反応 2（3567281・3567304）と作者空欄 1（3567302・cc には計上）。
 - 正の対照: **11/11 題でパース件数 = commentCount**（show/topic_*.json を postDate/content キーで数え直した・L82）。votes の変動 2 件（741359: 31→32・766558: −1→−2）はコメント増分の追跡対象外（diff_meta.json の other_field_changes）。
 - **回答待ち 762314・765989・765548・766605 は回答なし継続**（4 題とも cc は朝から不変。762314 の主催者コメント 3565261 は 12/07 のもの〈記録済み〉で新規ではない）。
+
+## 取得 2026-12-11 夕（① 07:08〜07:12 UTC 取得・12/11 夕 #471 で追加）
+
+- 計画 2026-12-11 夕 項目 2（#471・カード t_1a249c92）。夕 ① の調査（report_2026-12-11_eve.md §1・§b〜e・リポジトリの外）の転記＋この節の証拠からの数え直し。証拠の写し: `workspace/casmi_daily/e1_docs_1211eve/`（manifest.json＋SHA256SUMS・65 ファイル・写し 2026-12-11 17:52 JST・写し前後 sha256 一致 assert）。数え直しの記録: `e1_docs_1211eve/lb_recount_card.json`・`nb_recount_card.json`・`topics_recount_card.json`・`arxiv_recount_card.json`・`pws_recount_card.json`（リポジトリの外）。前の節は書き換えない。このカードは browser 0・Kaggle API 0（証拠はローカル）・ページの値は夕 ① の実測の転記。
+
+### 公開ノート top60 の差分（夕 ① の実測＋この節の数え直し）
+
+- **新規 ref 0・脱落 0・lastRunTime の変化 0**（夕の top30_1211eve.csv＋top30_p2_1211eve.csv〈30+30=60 ref〉と昼の kernels_top30_p1/p2_1211noon.csv〈60 ref〉をこの節で突合: new []・gone []・lastRunTime 変化 0 = diff_noon_eve.json と一致）。
+- **votes の変化 7 件**（diff_noon_eve.json と CSV からこの節で数え直した。**votes は点数ではない**〈L88〉。LB の点は CSV 実測〈下の LB 塊の節〉）:
+  - report eve §c が名指しした 3 件: Twelve-Model（`mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion`）35→**78**・cosmorin silver（`cosmorin/how-to-reach-silver-casmi26-0-532-reproduction`）196→**211**・banany338（`banany338/casmi26-0-532-explained-small-experiments`）67→**72**。
+  - ほか 4 件（小幅・同じ diff の数え直し）: `mizeroluckygall/casmi26-six-model-fusion-neural-rank-1-swap` 176→178・`evgendvorkin/spectra-to-structures-deep-eda-molecular-clues` 217→218・`sanpier/casmi26-lb-0-531-neural-rank-1-swap` 271→274・`alexchilton/casmi26-0-527-what-moved-the-board-79-arms` 118→119。
+- **jnliang e160（A の基準）は lastRunTime 不変**（report eve §c の転記: 昼の実測〈Version 2 of 2〉のまま）。ページでの点数・版の確認は今回していない（CLI 一次・report eve §c の転記）。
+- 判定 = **記録のみ・写しを作らず push/提出しない**（凍結＋最終 2 本確定の転記）。
+
+### LB の同点の塊（2026-12-11T07:08:12 UTC の CSV・12/11 夕に追加）
+
+- 夕 ① が取得した CSV（`workspace/casmi_daily/lb_1211eve/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-11T07:08:12.csv`・sha256 `fa881c7bf592a7eb15d3d5ccc95c5068de8e21c673c30703872f365b69e51d58`・520,622 B〈wc -c〉）からこの節で直接数え直した（記録: e1_docs_1211eve/lb_recount_card.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,265**。
+- **0.532 ちょうど = 537 チーム（301〜837 位）— 昼 422 → +115**（ラベル: 0.532 ちょうど）。
+- **≥0.532 = 837 チーム — 昼 714 → +123**（ラベル: ≥0.532。0.532 ちょうどの +115 とは別の量）。
+- **0.531 の同点 = 1,023 チーム（838〜1,860 位・昼 1,102 → −79）**。**0.526 の同点 = 57 チーム（1,995〜2,051 位）**。**0.511 の同点 = 101 チーム（2,622〜2,722 位）**。
+- **銅の境目（上位 10%）: floor(0.1×N) = 726 位・ceil(0.1×N) = 727 位で、どちらの順位の点も 0.532**（昼 0.531〈floor 725/ceil 726〉→ 上昇。規約: 境目 = 0.1×N の floor/ceil 順位の点）。**1 位 0.591**（CSV 1 行目実測・昼から不変）。
+- 自チームは **2046 位 / 7,265・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74）。昼 CSV（2026-12-11T01:10:16 UTC・sha256 `eb0ff7af5607a388ed0e780a77159bc1513c8b2651d36dab037c160186a17c96`・N 7,257・自 2003）との差: **自 −43（後退・点は不変）・N +8**。CSV 時刻差 **5 h 57 m 56 s**（この節の計算）。
+- 前の節と同じ: 同点は先にその点に届いた順に並ぶ。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは位置の記録。
+
+### topics の増分（夕 ① の sweep・証拠 `workspace/casmi_daily/t1_topics_1211eve/`）
+
+- **280→281 題・Σ commentCount 649→652（+3）**（この節で list_pages 16 ページ〈page16 は "No topics found" の 0 行〉を数え直した: 281 題・Σ652。昼の 280/649 も t1_topics_1211noon/list_pages から数え直した）。
+- **新規題 1 = 766886** "External Data & Pretrained Model Disclosure"（authorName: list = tule12345 / show = imissher・postDate 2026-12-11T02:50:10.128000〈show_766886.json〉・commentCount 0・votes −1）。外部データ開示の定型題（分類は report eve §b の転記）。
+- **増 2 題**: 766558 cc 1→3（+2 = Maria Aqdas 3567336〈2026-12-11T01:57:30.497000・cosmorin の 0.532 再現の称賛〉と cosmorin 3567351〈03:18:43.863000・「382/7,257・銀線 362 の 20 下・Private 69% で未決」〉）・758541 cc 3→4（+1 = Yan 3567404〈06:45:41.977000・「Public を最終基準にしすぎるな」〉）。原文の引用は past-winning-solutions.md §5.7。
+- **Maria Aqdas は同一性未確認**（主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉に無い）。**裁定として扱わない**（report eve §b の転記）。
+- **主催者の新規発言 0 件**（report eve §b の転記。この節の show 3 ファイルの新規コメント投稿者 = Maria Aqdas・cosmorin・Yan で、いずれも主催者ではない）。
+- **回答待ち 765989・765548・762314・766605 は回答なし継続**（昼/夕の list から cc を数え直した: 0/0/4/0 で不変）。
+- 正の対照: **3/3 題でパース件数 = commentCount**（show_766886/766558/758541.json を postDate/content キーで数え直した: 0=0・3=3・4=4・L82）。
+
+### fr3to25-clean の実測と T pin の被覆（夕 ① の実測＋項目 1 の投稿）
+
+- **3/3 sha 一致**: taeyangg4/casmi26-fr3to25-clean の fragfeat.py `7b54023d89617fafebbd052e500dba30a7825d8e6893e8bf6567fe11ab7f8ecf`・model.py `b6276a285903181455df40bfe1215788f31f3ed6466066152efa68d2f21f596d`・fr_model.pt `4888123625bfff8b56ee631b4048a402c5620ab5e7d403132de39814687443df` が T ノートブック plaintext pin cell 18:36-38 と一致（この節でコード再計算・W/e1_fr3pin_1211eve/verification.json とも一致）→ **plaintext 層 22/22 被覆完了**（昼 ③: 被覆 19・未被覆 3 → 夕実測 3）。
+- データセット内蔵 SHA256SUMS **10/10**（内訳: 9 エントリと対応ファイルの再計算 sha256 が 9/9 一致＋SHA256SUMS 自身〈10 番目のファイル〉の sha256 `b64a82748e50ea98c40dab3a6f9b1492af79ef0dee90ed67e1c47b393851bf61` が夕 ① のダウンロード時実測記録と一致 1/1。項目 1 の投稿 7615132610 の内訳の転記・この節で 9/9 と自身 sha を再計算）。
+- SOURCE.md の要約: fr_model.pt は作者自前の学習（fr_train_clean_v1.py 同梱・sha `ea363ad5143d49beb49d5622c8f85d6bb8c18a9a88c1e296e1f2dc98928d4f3c` 一致・train 254,971 クエリ・val group MRR 0.8892・GPU 3,182 s）。fragfeat.py/model.py は agentili/casmi26-fr-reranker-blend の公開コードのバイト写し（その重みは未使用）。
+- ライセンス **CC-BY-NC-SA-4.0**（CLI 出力のまま）。**版数は未確認**（API が current_version_number=None を返す）。T 提出時（2026-11-28）の内容 = 現在の内容、は**【推論】**。
+- fr3to25-clean は T の dataset_sources 15 件に入る（k5_freeze_record_1209night.md 38・44 行・リポジトリの外）。同 85 行に「版 1・last_updated 2026-11-14 13:12:14.013000・licence CC BY-NC-SA 4.0」は凍結時点（2026-12-09 夜）の記録として既存。
+- 項目 1 の投稿: [#312 issuecomment-7615132610](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7615132610) （2026-12-11 17:48:46 JST・個別 sha256 全文 3・SOURCE/ライセンス詳細・記録の単位は変更しない）。
+
+### t_pins 記録の引用（昼 ③ 引継ぎ・run_2026-12-11_noon.md 項目 3）
+
+- 引用: `workspace/casmi_daily/t_pins_1211noon/pins_table.md`（全 38 pin の表・カード t_a06ae23b・2026-12-11 12:34 JST 作成）: **plaintext 層 22 出現 / 22 distinct = 被覆 19 → 22（夕実測 3）**・**埋め込み層 17 出現 / 16 distinct = 被覆 10＋provenance 宣言 6**（埋め込み層は 22 に含めない）。証拠: t_pins_1211noon/pins.json・t_pins_1211eve/（pins_hex.txt・ds/ 10 ファイル）。
+- 昼 ③ 引継ぎの「pins_table.md の docs 引用は次の docs 同期で」= この節。
