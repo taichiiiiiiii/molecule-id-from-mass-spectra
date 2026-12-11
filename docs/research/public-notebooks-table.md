@@ -458,3 +458,41 @@ kaggle datasets download jnliang/casmi26-scorer-v10-fwdfrag -f v10_fwdfrag_kit.p
 - **増 2 題**: 752846 cc 1→3（+2）・766651 cc 4→6（+2）= 新規 4 件。内訳と原文は past-winning-solutions.md §5.8（本文なし 2〈投稿者特定不能〉・Marco Pereira〈752846・20:43:08 JST・頑健性選択の意見 = 第三者の意見として記録のみ〉・Osaka〈766651・21:28:29 JST・本題と無関係〉）。**主催者の新規発言 0 件**（新規 4 件は主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉のいずれも不在）。
 - **回答待ち 765989・765548・762314・766605 は 4 題とも回答なし継続**（夕/夜の list から cc を数え直した: 0/0/4/0 で不変）。
 - 正の対照: **2/2 題でパース件数 = commentCount**（show/topic_752846.json・topic_766651.json を postDate/content キーで数え直した: 3=3=3・6=6=6・L82）。votes の変動 5 題（742055: 3→4・752846: −2→−3・758541: 2→3・765862: 16→17・766558: −6→−7）はコメント増分の追跡対象外（diff_meta.json の数え直し）。
+
+## 取得 2026-12-12 朝（① 19:07〜19:11 UTC 取得・12/12 朝 #475 で追加）
+
+- 計画 2026-12-12 朝 項目 3（#475・カード t_dab76369）。今朝 ① の調査（report_2026-12-12_dawn.md §調査結果・リポジトリの外）の転記＋この節の証拠からの数え直し。証拠の写し: `workspace/casmi_daily/docs_sync_1212dawn/evidence/`（SHA256SUMS・72 ファイル・写し 2026-12-12 06:55 JST・写し前後 sha256 一致 assert）。数え直しの記録: `docs_sync_1212dawn/recount_card.json`（158 checks FAIL 0・リポジトリの外）。前の節は書き換えない。このカードは browser 0・Kaggle API 0（証拠はローカル）・ページの値は ① の実測の転記。
+
+### 公開ノート top60 の差分（① の実測＋この節の数え直し）
+
+- **新規 ref 0・脱落 0・lastRunTime の変化 0・タイトル変更 0**（朝の top30_1212dawn.csv＋top30_p2_1212dawn.csv〈30+30=60 ref〉と夜の top30_1211night.csv＋top30_p2_1211night.csv〈60 ref〉をこの節で突合: new []・gone []・lastRunTime 変化 0・title 変化 0 = diff.json と一致）。
+- **votes の変化 10 件**（diff.json と CSV からこの節で数え直した。**votes は点数ではない**〈L88〉。LB の点は CSV 実測〈下の LB 塊の節〉）:
+  - Twelve-Model（`mizeroluckygall/casmi26-twelve-model-rank-2-25-fusion`）108→**125**
+  - banany338（`banany338/casmi26-0-532-explained-small-experiments`）77→**85**
+  - cosmorin silver（`cosmorin/how-to-reach-silver-casmi26-0-532-reproduction`）216→**220**
+  - six-model（`mizeroluckygall/casmi26-six-model-fusion-neural-rank-1-swap`）178→**179**
+  - deep-EDA（`evgendvorkin/spectra-to-structures-deep-eda-molecular-clues`）220→**221**
+  - sanpier（`sanpier/casmi26-lb-0-531-neural-rank-1-swap`）275→**276**
+  - jnliang e167（`jnliang/casmi-e167-verbatim-sanpier-0531-r1swap`）2→**3**
+  - davutkursun（`davutkursun/casmi26-v66ag-guarded-overlay-cell`）31→**32**
+  - 6-scorer（`mizeroluckygall/casmi26-6-scorer-rank-1-locked-fusion`）41→**43**
+  - jnliang e159（`jnliang/casmi-e159-0524-strat-keep1-6p-as355`）41→**42**
+- **0.532 超の新しい構造なし・baseline 乗り換えなし**（report §調査結果の転記。Public は採否にも最終 2 本にも使わない〈オーナー 11/22 の規則〉）。Twelve-Model のソース pull はしていない（① が新規 0 と確認済み・L90 の保存は ① の記録を参照）。自チーム taichiiiii の新ノート・新 version 0（own_taichiiiii_1212dawn.csv 34 行・max lastRunTime 2026-12-09 14:30:06.390000 = casmi26-a-e160v2-copy・diff.json own と一致）。
+- 判定 = **記録のみ・写しを作らず push/提出しない**（凍結＋最終 2 本確定＋オーナー 12/11 夜「ノートの写しは不要です」〈owner_approval 57〜59 行〉の転記）。
+
+### LB の同点の塊（2026-12-11T19:07:39 UTC の CSV・12/12 朝に追加）
+
+- ① が取得した CSV（`workspace/casmi_daily/lb_1212dawn/enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-12-11T19:07:39.csv`・sha256 `d7ad36d6def88983ca41c4a19f4b492757ba64e910075043145639e705f2654d`・521,583 B〈wc -c〉・zip sha256 `6a7e331c12aed8567a2a9d1a0447fe32a574dff10c871d764b111ed7391c3aa6`）からこの節で直接数え直した（記録: docs_sync_1212dawn/recount_card.json）。Rank が 0 の benchmark 1 行は除去し、Rank 列が 1..n であることを assert した（PASS）。**チーム数 N = 7,276**。
+- **0.532 ちょうど = 798 チーム（352〜1,149 位）— 夜 732 → +66**（ラベル: 0.532 ちょうど）。
+- **≥0.532 = 1,149 チーム — 夜 1,067 → +82**（ラベル: ≥0.532。0.532 ちょうどの +66 とは別の量）。
+- **0.531 の同点 = 791 チーム（1,150〜1,940 位・夜 849 → −58）**。**0.526 の同点 = 50 チーム（2,062〜2,111 位・夜 51 → −1）**。**0.511 の同点 = 98 チーム（2,662〜2,759 位・夜 100 → −2）**。
+- **銅の境目（上位 10%）: floor(0.1×N) = 727 位・ceil(0.1×N) = 728 位で、どちらの順位の点も 0.532**（夜から不変。規約: 境目 = 0.1×N の floor/ceil 順位の点）。**境目は 0.532 の塊（352〜1,149 位・798 チーム）の内側**。**1 位 0.591**（CSV 1 行目実測・TeamName `Aneesh & Yash & Vamshi`・夜から不変）。
+- 自チームは **2,104 位 / 7,276・taichiiiii 0.526**（TeamMemberUserNames の完全一致 1 行・L74。提出 18 回・最終提出 2026-12-09 17:06:16 UTC）。夜 CSV（2026-12-11T14:17:37 UTC・sha256 `1dcd4ab48028093888e80ffd07977c2cdee6c4a482214c6dbe53ac86ce18cd2c`・N 7,269・自 2085）との差: **自 −19（後退・点は不変）・N +7**。CSV 時刻差 **4 h 50 m 02 s**（この節の計算）。
+- 前の節と同じ: 同点は先にその点に届いた順に並ぶ。Public は採否にも最終 2 本にも使わない（オーナーの規則）ので、これは位置の記録。
+
+### topics の増分（① の sweep・証拠 `workspace/casmi_daily/t1_topics_1212dawn/`）
+
+- **281 題不変（新規 0・削除 0）・Σ commentCount 656→661（+5）**（この節で list_pages 16 ページ〈page16 は "No topics found" の 0 行〉を数え直した: 281 題・Σ661。夜の 281/656 も t1_topics_1211night/list_pages から数え直した）。
+- **増 3 題**: 752846 cc 3→4（+1）・759307 cc 0→1（+1）・766651 cc 6→9（+3）= 新規 5 件。内訳と原文は past-winning-solutions.md §5.9（cosmorin 2・fireaideveloper 1・Starright 2）。**主催者の新規発言 0 件**（新規 5 件の投稿者はいずれも主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉に不在）。
+- **回答待ち 765989・765548・762314・766605 は 4 題とも回答なし継続**（夜/朝の list から cc を数え直した: 0/0/4/0 で不変）。
+- 正の対照: **3/3 題でパース件数 = commentCount**（show/topic_752846.json・topic_759307.json・topic_766651.json を postDate/content キーで数え直した: 4=4=4・1=1=1・9=9=9・L82）。votes の変動 5 題（741659: 3→4・748068: 15→16・755319: 45→46・759307: 0→1・766651: −1→−3）はコメント増分の追跡対象外（diff_meta.json の数え直し）。

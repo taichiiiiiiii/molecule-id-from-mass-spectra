@@ -314,3 +314,33 @@ fragnn は v1 が不採用（#120）、v2 も R1 で不採用（#196、11/24）�
 - 部品ごとに主催者が確かめたかどうか: していない、と主催者自身が書いている（3558031・3557917）
 - `dmitriigluzdov/casmi26-identity-disjoint-validation-folds` の生成コード（C3 の入力）、spec-cache の `03_build_spec_cache.py` の中身、v80 カーネルのライセンス、ICEBERG/GLACIER のランナーのライセンス、S1: いずれも未確認
 - Code Competition FAQ と Kaggle の Terms of Service は読んでいない
+
+## fr3to25 ライセンス判定（2026-12-12 朝・J1）
+
+朝 ① の割り当て J3（fr3to25 ライセンス問題）の判定の記録。判断 = Claude 一回限りセッション（judgment_1212dawn.txt J1・2026-12-12 04:13:49〜04:14:53 JST・rc 0・「判断おわり」到達）、Rules 原文条項の確認 = 朝 ①（license_judgment_fr3to25_1212dawn.md）。この節はその判定文と原文の転記で、**新しい判断・帰結文は足さない**。出典: `workspace/casmi_daily/license_judgment_fr3to25_1212dawn.md`・`workspace/casmi_daily/judgment_1212dawn.txt` J1（ともにリポジトリの外）・Rules スナップショット = `workspace/casmi_daily/docs_sync_1212dawn/evidence/rules_snapshot_1212dawn.md`（2026-12-12 04:1x JST 取得・sha256 `c5bce717e104960cacfeeb9ede4fb381a948d13bc36ef53e45b79f3afcfa62f8`・39,625 B〈wc -c〉）。
+
+### 事実（原文・実測）
+
+- **Competition-Specific Rules §2.5.a.3（原文・スナップショット 101 行目）**: "In the event that input data or pretrained models with an incompatible license are used to generate your winning solution, you do not need to grant an open source license in the preceding Section for that data and/or model(s)."
+- §1.6 WINNER LICENSE TYPE: 「Open Source - MIT」（スナップショット 55〜57 行目。本ファイル §1(c) の 84 行目に記録済み）。
+- §1.7 DATA ACCESS AND USE: 「Competition Use and Non-Commercial & Academic Research (NC) - CC BY-NC 4.0」（スナップショット 59〜61 行目）。Competition Data 自体が CC BY-NC 4.0。
+- 750330（David Healey・2026-10-17・題の本文。本ファイル §1(a) の 36 行目に記録済み）: 「solutions can use external data that is open sourced with noncommercial provisions」（非商用条項付きオープンデータを明示許可）。
+- 763617（Marie Killian・2026-12-10 04:24 UTC・comment 3566847。judgment_1212dawn.txt 80〜84 行の転記）: "Use of public competition datasets and code shared by other competitors is allowed, provided they are derived from permissible sources, comply with applicable licensing requirements, and the original training code and access to the permitted training data needed to reproduce them are available."
+- fr3to25-clean（taeyangg4/casmi26-fr3to25-clean）の事実: **CC BY-NC-SA 4.0**・版 1・last_updated 2026-11-14・**A・T の両方の入力**（T 側は 15 件の dataset_sources の 1 つ・fsr 表行 40/51）。同じライセンスの taeyangg4/casmi26-extlib-gnps-full も両方の入力。fr_model.pt は作者 taeyangg4 が自前学習（訓練コード fr_train_clean_v1.py 同梱・公開）。fragfeat.py / model.py は agentili/casmi26-fr-reranker-blend の公開コードのバイト写し（重み未使用）。3 ファイルの個別 sha256 は [#312 issuecomment-7615132610](https://github.com/taichiiiiiiii/molecule-id-from-mass-spectra/issues/312#issuecomment-7615132610) （2026-12-11 17:48 JST）に記録済み。現在の版数は未確認（API が current_version_number=None を返す）。出典: judgment_1212dawn.txt 65〜73 行・README 12/11 夕の節（fr3to25-clean の事実）。
+
+### 判定の要旨（license ファイルの判定文の転記・新しい帰結文 0）
+
+- **提出適格: 実質的な懸念なし。** 主催者 750330（David Healey・10/17 本文）が「solutions can use external data that is open sourced with noncommercial provisions」と非商用条項付きオープンデータを明示的に許可しており、CC BY-NC-SA 4.0 はこれに該当する。再現性条件（763617・Marie Killian 12/10）も「訓練コード fr_train_clean_v1.py 同梱・公開」で充足側。残る未確認は fr_model.pt の訓練データの到達性のみ（=clean と名付けた作者のデータが許容由来という読みが有力だが未確認。A・T は凍結済みで変更しない）。
+- **賞金適格: 障害にならない読みが有力（断定はしない）。** Rules 原文の実測で、障害になり得る最大点（MIT 化義務 vs SA 条項の衝突）は本コンペの規則に免除条項があることが確認できた（Competition-Specific Rules §2.5.a.3・原文は上の事実の節）。つまり winning solution を MIT で開放する義務は、非互換ライセンスの入力データ・事前学習済みモデル（fr3to25-clean・extlib-gnps-full を含む）には及ばない。§1.7 の Competition Data 自体が CC BY-NC 4.0 であり、NC 資産を含む解が賞金圏と両立する前提の作りになっている。残る手順面: §2.8 の勝者義務（コード納品・再現手順の説明・ライセンス文書への署名）は入賞時に別途遂行が必要。これは全参加者に共通で、fr3to25 固有の障害ではない。
+- **確率の実測背景: A は Public 2,104 位/7,276・銅境目 0.532 の塊（352〜1,149 位）の外側の 0.526。賞金圏（5 位まで）に入る現実的な確率はほぼ 0（Public 基準・Private 不明）。**
+
+### 残る未確認
+
+- fr_model.pt の訓練データの到達性（許容由来という読みが有力だが未確認 = 推測・judgment J1）。
+- fr3to25-clean の現在の版数（API が current_version_number=None を返す。版 1・last_updated 2026-11-14 は凍結時点の記録）。
+
+### 行動（license ファイルの転記）
+
+- #365/#312 への補足投稿はしない（最終 2 本の判断に影響しないため。判断セッション同意）。
+- 主催者への問いもしない（賞金確率ほぼ 0・§8 の伺いと混線するため）。
+- 記録: license ファイル＋朝 ① 日報（#3 投稿文に要約）。docs/research への反映 = この節（この PR）。
