@@ -328,6 +328,37 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - 新規 4 コメントは既存の題へのコメントで、新しい D 出典ではない。新規題 0・削除 0。**D 行は 16 のまま**。
 - §6 の出典の数え直し（この節・夕と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**夕から不変なので §6 は書き換えない**。記録: docs_sync_1211night/pws_recount_card.json。
 
+### 5.9 12/12 朝の増分（新規 5 コメント・新規題 0・削除 0。12/12 朝 #475 で追加）
+
+- 出典: 今朝 ① の topics 増分 sweep（report_2026-12-12_dawn.md §調査結果・リポジトリの外。証拠: `workspace/casmi_daily/t1_topics_1212dawn/`・show/topic_752846.json・topic_759307.json・topic_766651.json・diff_meta.json・show_results.json・list_pages 16 ページ）。**281 題・Σ commentCount 656→661**（夜 281/656 → +0 題/+5 コメント・この節で list_pages を数え直した）。**主催者の新規発言 0 件**（新規 5 コメントの投稿者 = cosmorin 2・fireaideveloper 1・Starright 2 で、いずれも主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉に無い）。
+- 正の対照（この節で数え直した）: 3/3 題でパース件数 = commentCount（show/topic_752846.json・topic_759307.json・topic_766651.json・キーは postDate/content・L82: 4=4=4・1=1=1・9=9=9）。新規 5 件は夜の show JSON（759307 は夜 cc 0）との comment id 差分で機械的に抽出した（記録: docs_sync_1212dawn/new_comments_1212dawn.json）。
+
+**A. 事実（新規 5 コメント・新規題 0・削除 0）**
+
+| topic（URL） | comment id | postDate（UTC） | 投稿者 | 証拠 |
+|---|---|---|---|---|
+| 752846 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752846 | 3567595 | 2026-12-11T15:26:25.743000 | cosmorin | t1_topics_1212dawn/show/topic_752846.json |
+| 759307 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/759307 | 3567694 | 2026-12-11T17:59:08.577000 | fireaideveloper | t1_topics_1212dawn/show/topic_759307.json |
+| 766651 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/766651 | 3567555 | 2026-12-11T13:57:04.897000 | Starright | t1_topics_1212dawn/show/topic_766651.json |
+| 766651（同上） | 3567558 | 2026-12-11T13:59:47.100000 | Starright | t1_topics_1212dawn/show/topic_766651.json |
+| 766651（同上） | 3567601 | 2026-12-11T15:34:37.483000 | cosmorin | t1_topics_1212dawn/show/topic_766651.json |
+
+- 752846 = marcofpereira「Why the visible split says 0.99 and the leaderboard says 0.41: twenty negative results from CASMI26, with controls」の既存題（cc 3→4）。3567595 = cosmorin（2026-12-11T15:26:25 UTC = 12/12 00:26:25 JST）の Marco Pereira の 3567515 への返信 = **第三者相互検証の続き（主催者関与なし・ホストの立場表明なし）**。要旨（コメント投稿者自身の主張の転記）: 2.45 倍ギャップが visible split での自己採点だったという明確化は双方の読みを強め、disjoint holdout でもギャップが残る点が引き続き焦点。原文（抜粋・show/topic_752846.json の content と一致を assert した）: "Your clarification cuts both ways: knowing the 2.45x was self-grading on the visible split confirms our reading as well. The gap surviving a disjoint holdout is the part we keep coming back to."
+- 759307 = arsenii228「SpectralHybridEncoder (Div/Mul Chains + Metadata Tails): Public LB 0.057 → 0.089」の既存題（cc 0→1）。3567694 = **fireaideveloper のコメントのみ**（2026-12-11T17:59:08 UTC = 12/12 02:59:08 JST・題の著者 arsenii228 ではない）。要旨: v2 が複数の変更を同時に入れたため、0.057→0.089 の改善のうち encoder 自体の寄与がどれほどかの問い。スコア 0.089 は自チームの baseline（0.511/0.526）と無関係の低水準（report §調査結果の転記）。原文（抜粋・content と一致を assert した）: "Since v2 introduced several changes at once, I'm curious how much of the improvement from 0.057 to 0.089 came from the encoder itself"
+- 766651 = cosmorin「Running Kaggle with AI agents — workflow exchange」の既存題（cc 6→9）。3567555・3567558 = Starright（2026-12-11T13:57:04 = 22:57:04 JST・13:59:47 = 22:59:47 JST）の第三者短反応 2（agent workflow への意見・記録のみ）。3567601 = cosmorin の返信（2026-12-11T15:34:37 UTC = 12/12 00:34:37 JST）。原文（抜粋・content と一致を assert した）: "Thanks for raising it — the subject is worth discussing, bot or not." votes −1→−3（diff_meta.json・記録のみ）。
+- votes の変動 5 題（741659: 3→4・748068: 15→16・755319: 45→46・759307: 0→1・766651: −1→−3）はコメント増分の追跡対象外（diff_meta.json の数え直し）。
+
+**B. 注記（裁定ではない）**
+
+- cosmorin↔Marco の相互検証は第三者の意見の続きとして記録のみ（§5.8 の J6 の扱いを継続）。最終 2 本はオーナー確定済み（A 59612265 ＋ T 59069840）で、この意見を採用・再選択の判断材料にしない。自チームへの当てはめの評価は書かない。
+- Starright の短反応・fireaideveloper のコメントも第三者の意見として記録のみ。本競技の裁定・採用とは無関係。
+- 759307 の Public 0.089 は題の著者の自己申告スコア（タイトルの転記）。Public は採否に使わない（オーナー 11/22 の規則）。
+
+**C. 帰結（新しい帰結文 0）**
+
+- 新規 5 コメントは既存の題へのコメントで、新しい D 出典ではない。新規題 0・削除 0。**D 行は 16 のまま**。
+- §6 の出典の数え直し（この節・夜と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**夜から不変なので §6 は書き換えない**。記録: docs_sync_1212dawn/recount_card.json（pws_counts）。
+
 ## 6. 出典の数
 
 - §1〜§4（12/08 昼）: 範囲の出典 5（R1〜R5）。開いたもの 5（R1 は全文の一部、R2・R3・R4 は表、R5 は表 3）。台帳に足したもの 1（R1 → 133）。R2・R3 は結果のページで論文ではなく、R4・R5 の論文は既読（台帳 34・40）

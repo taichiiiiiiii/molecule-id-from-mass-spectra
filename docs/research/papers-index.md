@@ -389,3 +389,15 @@ grep で拾ったが論文ではないので一覧に入れない（Crossref に
 - **経緯（キャッシュ応答と 429・notes.md/control.json の転記）**: 完全同一 URL（cb=63710658/63710659 据え置き）＋Cache-Control: no-cache の試行は Varnish が no-cache を無視して夕キャッシュ HIT（13:11:33Z q1・age=21560 ≈ 6 h・夕 XML とバイト同一・やり直しも HIT）→ 13:13Z 頃から **429 が約 49 分継続**（13:14:47Z・13:19:28Z・13:24:47Z・13:35:14Z・13:36:17Z〈curl UA 変形含む〉いずれも 429・75 s/5 分/10 分のクールダウンでも即時 429）→ **cb のみ更新**（noon 回前例）＋約 25 分の無通信後に 14:01:45Z q1 が 200＋全 MISS で成功。15 秒後の q2 は 429 → 約 14 分の無通信後に 14:16:07Z q2 が 200＋全 MISS で成功。教訓 L97（arXiv 短間隔再取得の 429・増分調査は 6 h 間隔でも cb 更新＋クールダウン余裕を前提）の台帳転記は項目 6（カード t_637f11bc・23:37:38 完了）の担当。
 - bioRxiv・ChemRxiv: 今夜 ① の report に取得の記録は無い（未確認）。
 - topics の増分（今夜 ① の sweep・詳細は public-notebooks-table.md の「取得 2026-12-11 夜」の節）: 281 題不変・Σ commentCount 652→656（+4）・新規題 0・主催者 0 件・正の対照 2/2。topics のための表の行は足さない。
+
+## 検索の記録（2026-12-12 朝）
+
+計画 2026-12-12 朝 項目 3（#475）。今朝 ① の検索の記録（report_2026-12-12_dawn.md §調査結果・リポジトリの外。生データ: `workspace/casmi_daily/papers_1212dawn/`〈q1.xml・q2.xml・q1.h・q2.h・stats.json・check.py〉・証拠写し = `workspace/casmi_daily/docs_sync_1212dawn/evidence/papers_1212dawn/`〈SHA256SUMS・写し前後 sha256 一致 assert〉）の転記。**このカードは検索をやり直していない・判定を書き足していない**。表の行は足さない（新着 0・最大番号 139 のまま）。既存の表の行・凡例は書き換えない。この節で写した XML とヘッダから ID 集合・totalResults・feed updated・X-Cache・published の並びを数え直した（2026-12-12 06:55 JST・記録: docs_sync_1212dawn/recount_card.json〈158 checks FAIL 0〉・リポジトリの外）。
+
+- arXiv 2 クエリ（夜と同じクエリ文字列〈stats.json の url を夜の stats.json の q1_meta/q2_meta の url とこの節で突合・cb 以外完全一致・URL デコード後に比較〉・max 40・**請求の URL に `sortBy=submittedDate&sortOrder=descending` を明示**〈stats.json の url をこの節で確かめた〉）。取得 **2026-12-11T19:10:30Z**（q1・feed の updated）/ **19:10:31Z**（q2・feed の updated）（写した XML の `<updated>` からこの節で実測。応答ヘッダの date = q1/q2 とも 19:10:31 GMT〈q1.h/q2.h〉。stats.json の fetched_at_utc = 2026-12-11T19:10:31Z = 12/12 04:10:31 JST）。**X-Cache: MISS 検証つき**（両クエリとも "MISS, MISS, MISS"・Age 0・q1.h/q2.h をこの節で数え直した）。cb = 1797016231（q1）/ 1797016232（q2）（stats.json の url・夜の 1796997690/1796998566 から更新）。
+- **totalResults 3247（q1）/ 523（q2）= 夜から不変**（この節で XML から数え直した。q1.xml sha256 `3abb1aa2f374fb382d623992b8380bfc5e7188cbe66e35c13a956e010745be86`・100,218 B / q2.xml sha256 `91c60d56a0807e8f72813522904d9ae38f1a380cc7aafbb5a66c7ce676053742`・104,494 B〈wc -c〉）。
+- **ID 集合 40/40 完全一致 ×2 クエリ・追加 0・消失 0**（この節で朝の q1/q2.xml と夜の q1/q2.xml〈papers_1211night/〉をクエリごとに数え比べた: 40/40・added []・gone []。**比べる前に各 XML のパース件数 40 件を assert した**〈L82〉。ID は abs の URL から版の接尾辞〈v1 など〉を除いた番号。和集合 67 = 夜の 67 と完全一致）。
+- entries は 2 本とも published の降順（この節で数え直した）。取得物の中の最新の published = **2026-12-09T15:33:40Z（2612.15163 = fpsketch）= 夜と同一・分野内の新着 0 件（確定）**。朝の新着登録は 0（夜の新着 2〈138 CodeSpec 2612.15597・139 2612.15588〉は PR #472 で登録済み）。
+- bioRxiv・ChemRxiv: 今朝 ① の report に取得の記録は無い（未確認）。
+- topics の増分（今朝 ① の sweep・詳細は public-notebooks-table.md の「取得 2026-12-12 朝」の節）: 281 題不変・Σ commentCount 656→661（+5）・新規題 0・主催者 0 件・正の対照 3/3。topics のための表の行は足さない。
+- 注記: papers_1212dawn/ に fetch_log.json は無い（ls 実測）。取得時刻は stats.json の fetched_at_utc と q1.h/q2.h の date ヘッダを出所とした。
