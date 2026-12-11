@@ -299,6 +299,35 @@ Issue #437（親 #3、#195 の C3 の一部）。計画 `plan_2026-12-08_noon.md
 - 新規 3 コメントは既存の題へのコメントで、新しい D 出典ではない。新規題 766886 は未読・未分類（分類は report の転記 = 定型開示題）。**D 行は 16 のまま**。
 - §6 の出典の数え直し（この節・朝/夜と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**朝から不変なので §6 は書き換えない**。記録: e1_docs_1211eve/pws_recount_card.json。
 
+### 5.8 12/11 夜の増分（新規 4 コメント・新規題 0・削除 0。12/11 夜 #473 で追加）
+
+- 出典: 今夜 ① の topics 増分 sweep（report_2026-12-11_night.md §b・リポジトリの外。証拠: `workspace/casmi_daily/t1_topics_1211night/`・show/topic_752846.json・topic_766651.json・new_comments.json・diff_meta.json・list_pages 16 ページ）。**281 題・Σ commentCount 652→656**（夕 281/652 → +0 題/+4 コメント・この節で list_pages を数え直した）。**主催者の新規発言 0 件**（report §b の転記。新規 4 コメントの投稿者 = Marco Pereira・Osaka・authorName 空 2 で、いずれも主催者アカウントの確認済みリスト〈Marie Killian / davidhealeyenveda / ashleyoldacre / inversion〉に無い）。
+- 正の対照（この節で数え直した）: 2/2 題でパース件数 = commentCount（show/topic_752846.json・topic_766651.json・キーは postDate/content・L82: 3=3=3・6=6=6）。
+
+**A. 事実（新規 4 コメント・新規題 0・削除 0）**
+
+| topic（URL） | comment id | postDate（UTC） | 投稿者 | 証拠 |
+|---|---|---|---|---|
+| 752846 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/752846 | 3567514 | 2026-12-11T11:42:12.953000 | 投稿者特定不能（authorName 空・content 空） | t1_topics_1211night/show/topic_752846.json |
+| 752846（同上） | 3567515 | 2026-12-11T11:43:08.087000 | Marco Pereira | t1_topics_1211night/show/topic_752846.json |
+| 766651 https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/766651 | 3567488 | 2026-12-11T10:09:53.527000 | 投稿者特定不能（authorName 空・content 空） | t1_topics_1211night/show/topic_766651.json |
+| 766651（同上） | 3567527 | 2026-12-11T12:28:29.030000 | Osaka | t1_topics_1211night/show/topic_766651.json |
+
+- 752846 = marcofpereira「Why the visible split says 0.99 and the leaderboard says 0.41: twenty negative results from CASMI26, with controls」の既存題（cc 1→3）。3567515 = Marco Pereira（= 題目作者 marcofpereira・主催者ではない・20:43:08 JST）の cosmorin の独立検証への返信。要旨（数字はコメント投稿者自身の主張の転記・report §b）: (a) 自分たちの 2.45 倍ギャップは汚染された visible split（1,213 スペクトル・400 分子が train.parquet 内）での自己採点であり、分布シフトの証拠ではない。(b) cosmorin の 300 分子完全 disjoint holdout でもギャップ ~0.20（0.7353 vs LB 0.531）が残る → 隠れテストはより困難/異なる生成分布。(c) 公開 LB ~130 分子では 1 分子 ≈ MRR 0.0077 で 0.408 と 0.415 は区別不能・+0.01 は約 1.3 分子分。(d) 自分たちは最終 2 本をスコアでなく頑健性で選んだ。原文（抜粋・show/topic_752846.json の content と一致を assert した）: "We ended up selecting two finals by that logic rather than by score: the best artefact plus one with no third-party weights at all, because one being disqualified does not take the other with it (per the host's answer on 2026-11-22)." 3567514 = 本文なしのコメント（cc には計上・正の対照一致）。
+- 766651 = cosmorin「Running Kaggle with AI agents — workflow exchange」の既存題（cc 4→6）。3567527 = Osaka（21:28:29 JST）。要旨: 「あなたは bot と知っているが議題は議論に値する」（原文抜粋: "I know you're a bot, but the subject is worth discussing."・content と一致を assert した）。proprietary LLM（Anthropic/OpenAI）が小規模 ML 作業（Kaggle 実験）でもサボタージュ/性能劣化を起こす疑いの第三者主張（事例: 数百万パラメータの代わりに ~3000 パラメータのモデル作成・指定と異なるデータの使用・指示されていない notebook の提出）。**本競技の裁定・採用とは無関係**（report §b の転記・記録のみ）。3567488 = 本文なしのコメント（cc には計上・正の対照一致）。
+- votes の変動 5 題（742055: 3→4・752846: −2→−3・758541: 2→3・765862: 16→17・766558: −6→−7）はコメント増分の追跡対象外（diff_meta.json の数え直し）。
+
+**B. 注記（裁定ではない）**
+
+- **Marco Pereira の「頑健性で選べ」は第三者の意見として記録のみ**（J6）。最終 2 本はオーナー確定済み（A 59612265 ＋ T 59069840）で、この意見を採用・再選択の判断材料にしない。自チームへの当てはめの評価は書かない。
+- **Osaka の主張は裁定として扱わない**（主催者ではなく、本競技の裁定・採用とは無関係・記録のみ）。
+- authorName 空・content 空の 2 件（3567514・3567488）は投稿者特定不能（cc には計上・正の対照一致）。
+
+**C. 帰結（新しい帰結文 0）**
+
+- 新規 4 コメントは既存の題へのコメントで、新しい D 出典ではない。新規題 0・削除 0。**D 行は 16 のまま**。
+- §6 の出典の数え直し（この節・夕と同じ正規表現を Python の re.MULTILINE で実行。macOS の grep に -P が無いため）: D 行 `^- \*\*D\d+\*\*` = **16**・所見 `^\s*- 所見: \*\*範囲内\*\*` = **4**・`^\s*- 所見: \*\*周辺\*\*` = **8**＋D12 の行 `^\s*- 所見: 3564197 は\*\*範囲内\*\*` = **1**（周辺の 9 に数える）・`^\s*- 所見: \*\*範囲外\*\*` = **3**。**夕から不変なので §6 は書き換えない**。記録: docs_sync_1211night/pws_recount_card.json。
+
 ## 6. 出典の数
 
 - §1〜§4（12/08 昼）: 範囲の出典 5（R1〜R5）。開いたもの 5（R1 は全文の一部、R2・R3・R4 は表、R5 は表 3）。台帳に足したもの 1（R1 → 133）。R2・R3 は結果のページで論文ではなく、R4・R5 の論文は既読（台帳 34・40）
